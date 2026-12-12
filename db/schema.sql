@@ -1,0 +1,35 @@
+CREATE TABLE IF NOT EXISTS products (
+  id          serial PRIMARY KEY,
+  name        text NOT NULL,
+  brand       text,
+  notes       text,
+  archived    boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS variants (
+  id          serial PRIMARY KEY,
+  product_id  int NOT NULL REFERENCES products(id),
+  size_ml     int NOT NULL CHECK (size_ml > 0),
+  sell_cents  int NOT NULL CHECK (sell_cents >= 0),
+  cost_cents  int NOT NULL CHECK (cost_cents >= 0),
+  stock       int NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  archived    boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (product_id, size_ml)
+);
+
+CREATE TABLE IF NOT EXISTS sales (
+  id                serial PRIMARY KEY,
+  variant_id        int NOT NULL REFERENCES variants(id),
+  qty               int NOT NULL CHECK (qty > 0),
+  unit_sell_cents   int NOT NULL,
+  unit_cost_cents   int NOT NULL,
+  extra_cost_cents  int NOT NULL DEFAULT 0,
+  buyer_name        text,
+  sold_at           timestamptz NOT NULL,
+  created_at        timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS variants_product_id_idx ON variants (product_id);
+CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at);

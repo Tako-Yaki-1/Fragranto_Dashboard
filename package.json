@@ -1,0 +1,36 @@
+{
+  "name": "fragranto",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0",
+    "test": "node --import tsx --test tests/unit/calc.test.ts",
+    "test:db": "node --import tsx --test --test-concurrency=1 tests/db/products.test.ts",
+    "db:setup": "node scripts/db-setup.mjs",
+    "db:backup": "node scripts/db-backup.mjs",
+    "seed": "node scripts/seed.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "next": "^16.5.1",
+    "next-themes": "^0.4.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
