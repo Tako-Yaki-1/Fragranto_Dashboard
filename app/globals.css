@@ -1,1 +1,81 @@
 @import "tailwindcss";
+
+:root {
+  --bg: #f4eee5;
+  --surface: #fbf7f0;
+  --ink: #1e1b18;
+  --muted: #6b5a47;
+  --line: #ded2c1;
+  --accent: #b42318;
+  --accent-soft: #f6e2de;
+  --gold: #8a6a34;
+  --chart-revenue: #b42318;
+  --chart-profit: #8a6a34;
+}
+
+.dark {
+  --bg: #0c0b0d;
+  --surface: #141216;
+  --ink: #f1eae0;
+  --muted: #a89d8f;
+  --line: #2a252c;
+  --accent: #ff5c5c;
+  --accent-soft: #2a1518;
+  --gold: #c9a46a;
+  --chart-revenue: #ff5c5c;
+  --chart-profit: #c9a46a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-chart-revenue: var(--chart-revenue);
+  --color-chart-profit: var(--chart-profit);
+  --font-display: var(--font-cormorant);
+  --font-sans: var(--font-montserrat);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility transition-theme {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

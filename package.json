@@ -6,7 +6,7 @@
     "dev": "next dev -H 0.0.0.0",
     "build": "next build",
     "start": "next start -H 0.0.0.0",
-    "test": "node --import tsx --test tests/unit/calc.test.ts",
+    "test": "node --import tsx --test tests/unit/calc.test.ts tests/unit/session.test.ts",
     "test:db": "node --import tsx --test --test-concurrency=1 tests/db/products.test.ts",
     "db:setup": "node scripts/db-setup.mjs",
     "db:backup": "node scripts/db-backup.mjs",
