@@ -42,3 +42,28 @@ export type SaleRow = {
   revenueCents: number;
   profitCents: number;
 };
+
+export type Range = "day" | "week" | "month" | "year";
+
+export type Bucket = {
+  label: string;
+  revenueCents: number;
+  profitCents: number;
+  units: number;
+};
+
+export type LowStock = {
+  variantId: number;
+  productName: string;
+  sizeMl: number;
+  stock: number;
+};
+
+export type Dashboard = {
+  buckets: Bucket[];
+  revenueCents: number;
+  profitCents: number;
+  units: number;
+  margin: number;
+  lowStock: LowStock[];
+};

@@ -1,8 +1,81 @@
-export default function DashboardPage() {
+import Link from "next/link";
+import { StatCard } from "@/components/stat-card";
+import { formatPeso } from "@/lib/calc";
+import { getDashboard } from "@/lib/queries";
+import type { Range } from "@/lib/types";
+
+const RANGES: Range[] = ["day", "week", "month", "year"];
+
+const HINTS: Record<Range, string> = {
+  day: "Last 30 days",
+  week: "Last 12 weeks",
+  month: "Last 12 months",
+  year: "Last 5 years",
+};
+
+function percent(value: number): string {
+  return `${(value * 100).toFixed(1).replace(/\.0$/, "")}%`;
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ range?: string }>;
+}) {
+  const { range: raw } = await searchParams;
+  const range = RANGES.find((r) => r === raw) ?? "day";
+  const dash = await getDashboard(range);
+  const hint = HINTS[range];
+
   return (
-    <div>
-      <h1 className="font-display text-3xl font-semibold sm:text-4xl">Dashboard</h1>
-      <p className="mt-2 text-sm text-muted">Overview arrives in the next task.</p>
+    <div className="space-y-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Dashboard</h1>
+      </header>
+
+      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+        <StatCard label="Revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
+        <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={hint} />
+        <StatCard label="Margin" value={percent(dash.margin)} hint={hint} />
+        <StatCard label="Units sold" value={String(dash.units)} hint={hint} />
+      </section>
+
+      <section aria-label="Chart" className="card grid min-h-72 place-items-center">
+        <p className="text-sm text-muted">Chart arrives in the next task.</p>
+      </section>
+
+      <section aria-labelledby="low-stock" className="card">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 id="low-stock" className="font-display text-xl font-semibold">
+            Low stock
+          </h2>
+          <Link href="/products" className="text-xs text-muted underline hover:text-accent">
+            All products
+          </Link>
+        </div>
+
+        {dash.lowStock.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {dash.lowStock.map((item) => (
+              <li key={item.variantId} className="flex items-center justify-between gap-3 py-2">
+                <span className="text-sm">
+                  {item.productName}
+                  <span className="text-muted"> · {item.sizeMl} ml</span>
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    item.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
+                  }`}
+                >
+                  {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

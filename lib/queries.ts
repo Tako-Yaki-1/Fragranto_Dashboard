@@ -1,5 +1,5 @@
 import { query } from "./db";
-import type { ProductWithVariants, SaleRow, SellableVariant } from "./types";
+import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -166,4 +166,68 @@ export async function deleteSale(id: number): Promise<void> {
      UPDATE variants v SET stock = v.stock + s.qty FROM s WHERE v.id = s.variant_id`,
     [id],
   );
+}
+
+// Bucket size per range. Values are code constants, never user input.
+const RANGES: Record<Range, { unit: string; step: string; count: number }> = {
+  day: { unit: "day", step: "1 day", count: 30 },
+  week: { unit: "week", step: "7 days", count: 12 },
+  month: { unit: "month", step: "1 month", count: 12 },
+  year: { unit: "year", step: "1 year", count: 5 },
+};
+
+export async function getDashboard(range: Range, now: Date = new Date()): Promise<Dashboard> {
+  const spec = RANGES[range];
+  const { rows } = await query<{
+    label: string;
+    revenueCents: string;
+    profitCents: string;
+    units: string;
+  }>(
+    `WITH bounds AS (
+       SELECT date_trunc($2::text, $1::timestamptz AT TIME ZONE 'Asia/Manila') AS end_bucket
+     ),
+     b AS (
+       SELECT generate_series(end_bucket - ($3 - 1) * $4::interval, end_bucket, $4::interval) AS bucket
+       FROM bounds
+     )
+     SELECT to_char(b.bucket, 'YYYY-MM-DD') AS label,
+            COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)::text AS "revenueCents",
+            COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text
+              AS "profitCents",
+            COALESCE(SUM(s.qty), 0)::text AS units
+     FROM b
+     LEFT JOIN sales s ON date_trunc($2::text, s.sold_at AT TIME ZONE 'Asia/Manila') = b.bucket
+     GROUP BY b.bucket
+     ORDER BY b.bucket`,
+    [now, spec.unit, spec.count, spec.step],
+  );
+
+  const buckets: Bucket[] = rows.map((row) => ({
+    label: row.label,
+    revenueCents: Number(row.revenueCents),
+    profitCents: Number(row.profitCents),
+    units: Number(row.units),
+  }));
+  const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
+  const profitCents = buckets.reduce((sum, b) => sum + b.profitCents, 0);
+  const units = buckets.reduce((sum, b) => sum + b.units, 0);
+
+  const { rows: lowStock } = await query<LowStock>(
+    `SELECT v.id AS "variantId", p.name AS "productName", v.size_ml AS "sizeMl", v.stock
+     FROM variants v
+     JOIN products p ON p.id = v.product_id
+     WHERE NOT v.archived AND NOT p.archived AND v.stock <= 2
+     ORDER BY v.stock, p.name, v.size_ml
+     LIMIT 5`,
+  );
+
+  return {
+    buckets,
+    revenueCents,
+    profitCents,
+    units,
+    margin: revenueCents === 0 ? 0 : profitCents / revenueCents,
+    lowStock,
+  };
 }

@@ -1,0 +1,129 @@
+import assert from "node:assert/strict";
+import test, { before } from "node:test";
+import { resetDb, useTestDb } from "./helper";
+
+useTestDb();
+
+let q: typeof import("../../lib/queries");
+
+before(async () => {
+  q = await import("../../lib/queries");
+});
+
+const now = new Date("2026-03-15T12:00:00+08:00");
+
+async function seedSale(soldAt: Date, qty: number, stock = 10): Promise<void> {
+  const productId = await q.createProduct({ name: "Test Noir", brand: null, notes: null });
+  const variantId = await q.addVariant({
+    productId,
+    sizeMl: 50,
+    sellCents: 250000,
+    costCents: 120000,
+    stock,
+  });
+  const result = await q.createSale({
+    variantId,
+    qty,
+    unitSellCents: 250000,
+    extraCostCents: 5000,
+    buyerName: null,
+    soldAt,
+  });
+  assert.equal(result.ok, true);
+}
+
+test("day buckets split sales by Manila day and total them", async () => {
+  await resetDb();
+  // 23:30 and 00:10 Manila fall on different local days, one UTC day apart.
+  await seedSale(new Date("2026-03-14T23:30:00+08:00"), 1);
+  await seedSale(new Date("2026-03-15T00:10:00+08:00"), 2);
+  // 10:00 and 23:30 the same local day share a bucket.
+  await seedSale(new Date("2026-03-01T10:00:00+08:00"), 1);
+
+  const dash = await q.getDashboard("day", now);
+  assert.equal(dash.buckets.length, 30);
+  assert.equal(dash.buckets[0].label, "2026-02-14");
+  assert.equal(dash.buckets.at(-1)?.label, "2026-03-15");
+
+  const byLabel = new Map(dash.buckets.map((b) => [b.label, b]));
+  assert.deepEqual(byLabel.get("2026-03-14"), {
+    label: "2026-03-14",
+    revenueCents: 250000,
+    profitCents: 125000,
+    units: 1,
+  });
+  assert.deepEqual(byLabel.get("2026-03-15"), {
+    label: "2026-03-15",
+    revenueCents: 500000,
+    profitCents: 255000,
+    units: 2,
+  });
+  assert.deepEqual(byLabel.get("2026-03-01"), {
+    label: "2026-03-01",
+    revenueCents: 250000,
+    profitCents: 125000,
+    units: 1,
+  });
+
+  assert.equal(dash.revenueCents, 1000000);
+  assert.equal(dash.profitCents, 505000);
+  assert.equal(dash.units, 4);
+  assert.equal(dash.margin, 0.505);
+});
+
+test("other ranges use Monday weeks, months and years", async () => {
+  await resetDb();
+  await seedSale(new Date("2026-03-15T10:00:00+08:00"), 1);
+
+  const week = await q.getDashboard("week", now);
+  assert.equal(week.buckets.length, 12);
+  assert.equal(week.buckets.at(-1)?.label, "2026-03-09");
+  assert.equal(week.buckets.at(-1)?.units, 1);
+
+  const month = await q.getDashboard("month", now);
+  assert.equal(month.buckets.length, 12);
+  assert.equal(month.buckets[0].label, "2025-04-01");
+  assert.equal(month.buckets.at(-1)?.label, "2026-03-01");
+  assert.equal(month.buckets.at(-1)?.units, 1);
+
+  const year = await q.getDashboard("year", now);
+  assert.equal(year.buckets.length, 5);
+  assert.equal(year.buckets[0].label, "2022-01-01");
+  assert.equal(year.buckets.at(-1)?.label, "2026-01-01");
+  assert.equal(year.buckets.at(-1)?.units, 1);
+});
+
+test("no sales gives zeroed buckets and zero margin", async () => {
+  await resetDb();
+  const dash = await q.getDashboard("day", now);
+  assert.equal(dash.buckets.length, 30);
+  assert.ok(dash.buckets.every((b) => b.revenueCents === 0 && b.profitCents === 0 && b.units === 0));
+  assert.equal(dash.revenueCents, 0);
+  assert.equal(dash.profitCents, 0);
+  assert.equal(dash.units, 0);
+  assert.equal(dash.margin, 0);
+});
+
+test("low stock lists active variants at or below two, smallest first", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  const add = (sizeMl: number, stock: number) =>
+    q.addVariant({ productId, sizeMl, sellCents: 100000, costCents: 50000, stock });
+  await add(10, 3);
+  await add(30, 2);
+  await add(50, 0);
+  await add(100, 1);
+  const hidden = await add(200, 1);
+  await q.archiveVariant(hidden, true);
+
+  const archivedProduct = await q.createProduct({ name: "Gone", brand: null, notes: null });
+  await q.addVariant({ productId: archivedProduct, sizeMl: 10, sellCents: 1, costCents: 0, stock: 0 });
+  await q.archiveProduct(archivedProduct, true);
+
+  const dash = await q.getDashboard("day", now);
+  assert.deepEqual(dash.lowStock, [
+    { variantId: 3, productName: "Noir Oud", sizeMl: 50, stock: 0 },
+    { variantId: 4, productName: "Noir Oud", sizeMl: 100, stock: 1 },
+    { variantId: 2, productName: "Noir Oud", sizeMl: 30, stock: 2 },
+  ]);
+});
