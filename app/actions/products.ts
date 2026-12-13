@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { pesosToCentavos } from "@/lib/calc";
+import { idFrom, text, wholeNumber } from "@/lib/validate";
 import {
   addVariant,
   adjustStock,
@@ -13,22 +14,6 @@ import {
 } from "@/lib/queries";
 import type { FormState } from "@/lib/types";
 
-function text(fd: FormDataEntryValue | null, max: number): string | null | undefined {
-  const value = String(fd ?? "").trim();
-  if (value === "") return null;
-  return value.length <= max ? value : undefined;
-}
-
-function wholeNumber(fd: FormDataEntryValue | null, min: number, max: number): number | null {
-  const value = String(fd ?? "").trim();
-  if (!/^\d+$/.test(value)) return null;
-  const n = Number(value);
-  return n >= min && n <= max ? n : null;
-}
-
-function idFrom(fd: FormDataEntryValue | null): number | null {
-  return wholeNumber(fd, 1, Number.MAX_SAFE_INTEGER);
-}
 
 function refresh() {
   revalidatePath("/products");

@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { SoldForm } from "@/components/sold-form";
+import { manilaToday } from "@/lib/calc";
+import { listSellableVariants } from "@/lib/queries";
+
+export default async function SoldPage() {
+  const variants = await listSellableVariants();
+  const today = manilaToday();
+
+  return (
+    <div className="mx-auto max-w-2xl space-y-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Record a sale</h1>
+        <p className="mt-1 text-sm text-muted">
+          One press records one item and takes it out of stock.
+        </p>
+      </header>
+
+      {variants.length === 0 ? (
+        <div className="card text-center">
+          <p className="text-sm text-muted">No sellable sizes yet.</p>
+          <Link href="/products" className="btn btn-primary mt-4">
+            Add perfumes and stock
+          </Link>
+        </div>
+      ) : (
+        <SoldForm variants={variants} today={today} />
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,41 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { manilaDateToTimestamp, pesosToCentavos } from "@/lib/calc";
+import { createSale } from "@/lib/queries";
+import type { FormState } from "@/lib/types";
+import { idFrom, wholeNumber } from "@/lib/validate";
+
+export async function recordSale(_prev: FormState, fd: FormData): Promise<FormState> {
+  const variantId = idFrom(fd.get("variantId"));
+  const qty = wholeNumber(fd.get("qty"), 1, 100);
+  const unitSellCents = pesosToCentavos(String(fd.get("unitSell") ?? ""));
+  const extraRaw = String(fd.get("extraCost") ?? "").trim();
+  const extraCostCents = extraRaw === "" ? 0 : pesosToCentavos(extraRaw);
+  const buyer = String(fd.get("buyer") ?? "").trim();
+  const soldAt = manilaDateToTimestamp(String(fd.get("soldDate") ?? ""));
+
+  if (!variantId) return { error: "Choose a perfume and size." };
+  if (!qty) return { error: "Quantity must be 1–100." };
+  if (unitSellCents === null) return { error: "Enter a valid amount." };
+  if (extraCostCents === null) return { error: "Enter a valid shipping or packaging cost." };
+  if (buyer.length > 80) return { error: "Buyer name must be 80 characters or fewer." };
+  if (!soldAt) return { error: "That date is in the future or invalid." };
+
+  const result = await createSale({
+    variantId,
+    qty,
+    unitSellCents,
+    extraCostCents,
+    buyerName: buyer === "" ? null : buyer,
+    soldAt,
+  });
+  if (!result.ok) return { error: result.error };
+
+  revalidatePath("/sales");
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/sold");
+  redirect("/sales");
+}

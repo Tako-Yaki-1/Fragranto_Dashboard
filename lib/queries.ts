@@ -1,5 +1,5 @@
 import { query } from "./db";
-import type { ProductWithVariants } from "./types";
+import type { ProductWithVariants, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -93,4 +93,40 @@ export async function archiveProduct(id: number, archived: boolean): Promise<voi
 
 export async function archiveVariant(id: number, archived: boolean): Promise<void> {
   await query("UPDATE variants SET archived = $2 WHERE id = $1", [id, archived]);
+}
+
+export async function listSellableVariants(): Promise<SellableVariant[]> {
+  const { rows } = await query<SellableVariant>(
+    `SELECT v.id AS "variantId", p.id AS "productId", p.name AS "productName", p.brand,
+            v.size_ml AS "sizeMl", v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock
+     FROM variants v
+     JOIN products p ON p.id = v.product_id
+     WHERE NOT v.archived AND NOT p.archived
+     ORDER BY p.name, v.size_ml`,
+  );
+  return rows;
+}
+
+export async function createSale(input: {
+  variantId: number;
+  qty: number;
+  unitSellCents: number;
+  extraCostCents: number;
+  buyerName: string | null;
+  soldAt: Date;
+}): Promise<{ ok: true; id: number } | { ok: false; error: string }> {
+  const { rows } = await query<{ id: number }>(
+    `WITH sold AS (
+       UPDATE variants AS v SET stock = v.stock - $2
+       WHERE v.id = $1 AND v.stock >= $2 AND NOT v.archived
+         AND NOT EXISTS (SELECT 1 FROM products p WHERE p.id = v.product_id AND p.archived)
+       RETURNING v.id, v.cost_cents
+     )
+     INSERT INTO sales (variant_id, qty, unit_sell_cents, unit_cost_cents, extra_cost_cents, buyer_name, sold_at)
+     SELECT sold.id, $2, $3, sold.cost_cents, $4, $5, $6 FROM sold
+     RETURNING id`,
+    [input.variantId, input.qty, input.unitSellCents, input.extraCostCents, input.buyerName, input.soldAt],
+  );
+  if (rows.length === 0) return { ok: false, error: "Not enough stock for that size." };
+  return { ok: true, id: rows[0].id };
 }
