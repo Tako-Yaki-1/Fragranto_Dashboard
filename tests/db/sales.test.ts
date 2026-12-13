@@ -110,6 +110,8 @@ test("sellable list excludes archived and keeps zero stock", async () => {
     sellCents: 200000,
     costCents: 120000,
     stock: 0,
+    hasImage: false,
+    imageVersion: null,
   });
 
   await q.archiveVariant(variantId, true);

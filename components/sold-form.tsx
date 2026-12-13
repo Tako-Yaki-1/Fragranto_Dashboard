@@ -99,6 +99,15 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
               {selected.stock} in stock
             </span>
           )}
+          {selected?.hasImage && (
+            <img
+              src={`/products/${selected.productId}/image?v=${encodeURIComponent(selected.imageVersion ?? "")}`}
+              width={40}
+              height={40}
+              alt={`${selected.productName} photo`}
+              className="mt-2 h-10 w-10 rounded-lg border border-line object-cover"
+            />
+          )}
         </label>
 
         <label>

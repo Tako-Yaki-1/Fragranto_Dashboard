@@ -36,7 +36,8 @@ npm run dev        # http://localhost:3000
 - **Dashboard** (`/`) — revenue, profit, margin and units for the chosen range, a
   revenue/profit chart (Day / Week / Month / Year), and the low-stock list (stock ≤ 2).
 - **Products** (`/products`) — perfumes and their sizes. Set sell price, cost and stock;
-  adjust stock with + / −; archive a perfume or size instead of deleting it.
+  adjust stock with + / −; add one photo per perfume; archive a perfume or size instead
+  of deleting it.
 - **Sold** (`/sold`) — record a sale: perfume, size, quantity, optional buyer, editable
   unit price, optional shipping/packaging cost, and a sale date (today by default, past
   allowed, future rejected). Stock drops and the sale appears everywhere at once.
@@ -45,6 +46,10 @@ npm run dev        # http://localhost:3000
 
 Money is shown in Philippine pesos and all dates group by Asia/Manila days. Sales are
 never edited: delete and re-record instead.
+
+Photos are downscaled in the browser and stored in Postgres, so `npm run db:backup`
+includes them and nothing extra needs to be uploaded when you deploy. After pulling a
+change that adds tables, run `npm run db:setup` once; it is safe to re-run.
 
 ## Phone access
 

@@ -9,10 +9,15 @@ import {
   archiveProduct,
   archiveVariant,
   createProduct,
+  deleteProductImage,
+  setProductImage,
   updateProduct,
   updateVariant,
 } from "@/lib/queries";
 import type { FormState } from "@/lib/types";
+
+const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+const MAX_IMAGE_BYTES = 1024 * 1024;
 
 
 function refresh() {
@@ -113,5 +118,25 @@ export async function archiveVariantAction(fd: FormData): Promise<void> {
   const id = idFrom(fd.get("id"));
   if (!id) return;
   await archiveVariant(id, String(fd.get("archived")) === "true");
+  refresh();
+}
+
+export async function setProductImageAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const id = idFrom(fd.get("id"));
+  const file = fd.get("file");
+  if (!id) return { error: "Invalid product." };
+  if (!(file instanceof File) || file.size === 0) return { error: "Choose an image file." };
+  if (!IMAGE_TYPES.has(file.type)) return { error: "That file isn't a JPEG, PNG or WebP image." };
+  if (file.size > MAX_IMAGE_BYTES) return { error: "Photo must be under 1 MB." };
+
+  await setProductImage(id, file.type, Buffer.from(await file.arrayBuffer()));
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteProductImageAction(fd: FormData): Promise<void> {
+  const id = idFrom(fd.get("id"));
+  if (!id) return;
+  await deleteProductImage(id);
   refresh();
 }

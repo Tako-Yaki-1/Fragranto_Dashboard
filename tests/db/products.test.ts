@@ -105,3 +105,55 @@ test("inventory counts skip archived rows and zero stock", async () => {
   await resetDb();
   assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
 });
+
+test("product images round-trip and show up on the product list", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  await q.addVariant({ productId, sizeMl: 50, sellCents: 1, costCents: 0, stock: 1 });
+
+  const [before] = await q.listProducts();
+  assert.equal(before.hasImage, false);
+  assert.equal(before.imageVersion, null);
+  assert.equal(await q.getProductImage(productId), null);
+
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
+  await q.setProductImage(productId, "image/jpeg", jpeg);
+  const stored = await q.getProductImage(productId);
+  assert.equal(stored?.mime, "image/jpeg");
+  assert.deepEqual(stored?.bytes, jpeg);
+
+  const [withImage] = await q.listProducts();
+  assert.equal(withImage.hasImage, true);
+  assert.ok(withImage.imageVersion && !Number.isNaN(Date.parse(withImage.imageVersion)));
+
+  const png = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
+  await q.setProductImage(productId, "image/png", png);
+  const replaced = await q.getProductImage(productId);
+  assert.equal(replaced?.mime, "image/png");
+  assert.deepEqual(replaced?.bytes, png);
+
+  await q.deleteProductImage(productId);
+  assert.equal(await q.getProductImage(productId), null);
+  await q.deleteProductImage(productId); // deleting twice is harmless
+
+  const [after] = await q.listProducts();
+  assert.equal(after.hasImage, false);
+  assert.equal(after.imageVersion, null);
+});
+
+test("sellable variants carry the image flags", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Rose Oud", brand: null, notes: null });
+  await q.addVariant({ productId, sizeMl: 50, sellCents: 1, costCents: 0, stock: 1 });
+
+  const [without] = await q.listSellableVariants();
+  assert.equal(without.hasImage, false);
+  assert.equal(without.imageVersion, null);
+
+  await q.setProductImage(productId, "image/webp", Buffer.from([1, 2, 3]));
+  const [withImage] = await q.listSellableVariants();
+  assert.equal(withImage.hasImage, true);
+  assert.ok(withImage.imageVersion);
+
+  await resetDb();
+});

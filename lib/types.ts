@@ -6,6 +6,8 @@ export type Product = {
   brand: string | null;
   notes: string | null;
   archived: boolean;
+  hasImage: boolean;
+  imageVersion: string | null;
 };
 
 export type Variant = {
@@ -28,6 +30,8 @@ export type SellableVariant = {
   sellCents: number;
   costCents: number;
   stock: number;
+  hasImage: boolean;
+  imageVersion: string | null;
 };
 
 export type SaleRow = {

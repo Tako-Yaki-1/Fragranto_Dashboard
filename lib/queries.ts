@@ -5,6 +5,8 @@ type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWit
 
 const PRODUCT_SELECT = `
   SELECT p.id, p.name, p.brand, p.notes, p.archived,
+         (i.product_id IS NOT NULL) AS "hasImage",
+         i.updated_at::text AS "imageVersion",
          COALESCE(
            json_agg(
              json_build_object(
@@ -15,12 +17,13 @@ const PRODUCT_SELECT = `
            '[]'
          ) AS variants
   FROM products p
+  LEFT JOIN product_images i ON i.product_id = p.id
   LEFT JOIN variants v ON v.product_id = p.id
 `;
 
 export async function listProducts(): Promise<ProductWithVariants[]> {
   const { rows } = await query<ProductRow>(
-    `${PRODUCT_SELECT} GROUP BY p.id ORDER BY p.archived, p.name`,
+    `${PRODUCT_SELECT} GROUP BY p.id, i.product_id, i.updated_at ORDER BY p.archived, p.name`,
   );
   return rows;
 }
@@ -95,12 +98,38 @@ export async function archiveVariant(id: number, archived: boolean): Promise<voi
   await query("UPDATE variants SET archived = $2 WHERE id = $1", [id, archived]);
 }
 
+export async function setProductImage(productId: number, mime: string, bytes: Buffer): Promise<void> {
+  await query(
+    `INSERT INTO product_images (product_id, mime, bytes, updated_at)
+     VALUES ($1, $2, $3, now())
+     ON CONFLICT (product_id)
+     DO UPDATE SET mime = EXCLUDED.mime, bytes = EXCLUDED.bytes, updated_at = clock_timestamp()`,
+    [productId, mime, bytes],
+  );
+}
+
+export async function deleteProductImage(productId: number): Promise<void> {
+  await query("DELETE FROM product_images WHERE product_id = $1", [productId]);
+}
+
+export async function getProductImage(
+  productId: number,
+): Promise<{ mime: string; bytes: Buffer } | null> {
+  const { rows } = await query<{ mime: string; bytes: Buffer }>(
+    "SELECT mime, bytes FROM product_images WHERE product_id = $1",
+    [productId],
+  );
+  return rows[0] ?? null;
+}
+
 export async function listSellableVariants(): Promise<SellableVariant[]> {
   const { rows } = await query<SellableVariant>(
     `SELECT v.id AS "variantId", p.id AS "productId", p.name AS "productName", p.brand,
-            v.size_ml AS "sizeMl", v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock
+            v.size_ml AS "sizeMl", v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock,
+            (i.product_id IS NOT NULL) AS "hasImage", i.updated_at::text AS "imageVersion"
      FROM variants v
      JOIN products p ON p.id = v.product_id
+     LEFT JOIN product_images i ON i.product_id = p.id
      WHERE NOT v.archived AND NOT p.archived
      ORDER BY p.name, v.size_ml`,
   );

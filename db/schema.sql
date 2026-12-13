@@ -31,5 +31,12 @@ CREATE TABLE IF NOT EXISTS sales (
   created_at        timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS product_images (
+  product_id  int PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+  mime        text NOT NULL,
+  bytes       bytea NOT NULL,
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
 CREATE INDEX IF NOT EXISTS variants_product_id_idx ON variants (product_id);
 CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at);
