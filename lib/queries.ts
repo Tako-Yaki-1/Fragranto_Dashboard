@@ -107,6 +107,29 @@ export async function listSellableVariants(): Promise<SellableVariant[]> {
   return rows;
 }
 
+export async function inventoryCounts(): Promise<{
+  perfumes: number;
+  available: number;
+  units: number;
+}> {
+  const { rows } = await query<{ perfumes: number; available: number; units: number }>(
+    `SELECT count(*)::int AS perfumes,
+            count(*) FILTER (WHERE EXISTS (
+              SELECT 1 FROM variants v
+              WHERE v.product_id = p.id AND NOT v.archived AND v.stock > 0
+            ))::int AS available,
+            COALESCE((
+              SELECT sum(v.stock)
+              FROM variants v
+              JOIN products ap ON ap.id = v.product_id
+              WHERE NOT v.archived AND NOT ap.archived
+            ), 0)::int AS units
+     FROM products p
+     WHERE NOT p.archived`,
+  );
+  return rows[0];
+}
+
 export async function createSale(input: {
   variantId: number;
   qty: number;

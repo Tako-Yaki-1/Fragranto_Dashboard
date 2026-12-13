@@ -3,7 +3,7 @@ import { RangeToggle } from "@/components/range-toggle";
 import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso } from "@/lib/calc";
-import { getDashboard } from "@/lib/queries";
+import { getDashboard, inventoryCounts } from "@/lib/queries";
 import type { Range } from "@/lib/types";
 
 const RANGES: Range[] = ["day", "week", "month", "year"];
@@ -26,7 +26,7 @@ export default async function DashboardPage({
 }) {
   const { range: raw } = await searchParams;
   const range = RANGES.find((r) => r === raw) ?? "day";
-  const dash = await getDashboard(range);
+  const [dash, counts] = await Promise.all([getDashboard(range), inventoryCounts()]);
   const hint = HINTS[range];
 
   return (
@@ -40,6 +40,26 @@ export default async function DashboardPage({
         <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={hint} />
         <StatCard label="Margin" value={percent(dash.margin)} hint={hint} />
         <StatCard label="Units sold" value={String(dash.units)} hint={hint} />
+      </section>
+
+      <section aria-labelledby="inventory" className="card">
+        <h2 id="inventory" className="font-display text-xl font-semibold">
+          Inventory
+        </h2>
+        <dl className="mt-3 flex flex-wrap gap-x-10 gap-y-3">
+          <div>
+            <dt className="label">Perfumes</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums">{counts.perfumes}</dd>
+          </div>
+          <div>
+            <dt className="label">In stock</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums">{counts.available}</dd>
+          </div>
+          <div>
+            <dt className="label">Units</dt>
+            <dd className="font-display text-2xl font-semibold tabular-nums">{counts.units}</dd>
+          </div>
+        </dl>
       </section>
 
       <section aria-labelledby="chart" className="card">

@@ -77,3 +77,31 @@ test("archiving persists and keeps the row listed", async () => {
   const [restored] = await q.listProducts();
   assert.equal(restored.archived, false);
 });
+
+test("inventory counts skip archived rows and zero stock", async () => {
+  await resetDb();
+
+  const noir = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  await q.addVariant({ productId: noir, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 0 });
+  await q.addVariant({ productId: noir, sizeMl: 50, sellCents: 200000, costCents: 100000, stock: 3 });
+  const archivedSize = await q.addVariant({
+    productId: noir,
+    sizeMl: 100,
+    sellCents: 300000,
+    costCents: 150000,
+    stock: 5,
+  });
+  await q.archiveVariant(archivedSize, true);
+
+  const rose = await q.createProduct({ name: "Rose Oud", brand: null, notes: null });
+  await q.addVariant({ productId: rose, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 0 });
+
+  const gone = await q.createProduct({ name: "Gone", brand: null, notes: null });
+  await q.addVariant({ productId: gone, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 9 });
+  await q.archiveProduct(gone, true);
+
+  assert.deepEqual(await q.inventoryCounts(), { perfumes: 2, available: 1, units: 3 });
+
+  await resetDb();
+  assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
+});

@@ -1,18 +1,18 @@
 import { createProductAction } from "@/app/actions/products";
 import { ProductCard } from "@/components/product-card";
 import { ProductForm } from "@/components/product-form";
-import { listProducts } from "@/lib/queries";
+import { inventoryCounts, listProducts } from "@/lib/queries";
 
 export default async function ProductsPage() {
-  const products = await listProducts();
-  const active = products.filter((p) => !p.archived).length;
+  const [products, counts] = await Promise.all([listProducts(), inventoryCounts()]);
 
   return (
     <div className="space-y-6">
       <header>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Products</h1>
         <p className="mt-1 text-sm text-muted">
-          {products.length} perfume{products.length === 1 ? "" : "s"} · {active} active
+          {counts.perfumes} perfume{counts.perfumes === 1 ? "" : "s"} · {counts.available} in
+          stock · {counts.units} unit{counts.units === 1 ? "" : "s"}
         </p>
       </header>
 
