@@ -1,0 +1,132 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { pesosToCentavos } from "@/lib/calc";
+import {
+  addVariant,
+  adjustStock,
+  archiveProduct,
+  archiveVariant,
+  createProduct,
+  updateProduct,
+  updateVariant,
+} from "@/lib/queries";
+import type { FormState } from "@/lib/types";
+
+function text(fd: FormDataEntryValue | null, max: number): string | null | undefined {
+  const value = String(fd ?? "").trim();
+  if (value === "") return null;
+  return value.length <= max ? value : undefined;
+}
+
+function wholeNumber(fd: FormDataEntryValue | null, min: number, max: number): number | null {
+  const value = String(fd ?? "").trim();
+  if (!/^\d+$/.test(value)) return null;
+  const n = Number(value);
+  return n >= min && n <= max ? n : null;
+}
+
+function idFrom(fd: FormDataEntryValue | null): number | null {
+  return wholeNumber(fd, 1, Number.MAX_SAFE_INTEGER);
+}
+
+function refresh() {
+  revalidatePath("/products");
+  revalidatePath("/");
+  revalidatePath("/sold");
+}
+
+export async function createProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const name = text(fd.get("name"), 80);
+  const brand = text(fd.get("brand"), 200);
+  const notes = text(fd.get("notes"), 200);
+  if (!name) return { error: "Enter a perfume name (1–80 characters)." };
+  if (brand === undefined) return { error: "Brand must be 200 characters or fewer." };
+  if (notes === undefined) return { error: "Notes must be 200 characters or fewer." };
+
+  await createProduct({ name, brand, notes });
+  refresh();
+  return { ok: true };
+}
+
+export async function updateProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const id = idFrom(fd.get("id"));
+  const name = text(fd.get("name"), 80);
+  const brand = text(fd.get("brand"), 200);
+  const notes = text(fd.get("notes"), 200);
+  if (!id) return { error: "Invalid product." };
+  if (!name) return { error: "Enter a perfume name (1–80 characters)." };
+  if (brand === undefined) return { error: "Brand must be 200 characters or fewer." };
+  if (notes === undefined) return { error: "Notes must be 200 characters or fewer." };
+
+  await updateProduct(id, { name, brand, notes });
+  refresh();
+  return { ok: true };
+}
+
+export async function addVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const productId = idFrom(fd.get("productId"));
+  const sizeMl = wholeNumber(fd.get("sizeMl"), 1, 1000);
+  const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
+  const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
+  const stock = wholeNumber(fd.get("stock"), 0, 100000);
+
+  if (!productId) return { error: "Invalid product." };
+  if (!sizeMl) return { error: "Size must be whole millilitres, 1–1000." };
+  if (sellCents === null) return { error: "Enter a valid selling price." };
+  if (costCents === null) return { error: "Enter a valid cost." };
+  if (stock === null) return { error: "Stock must be 0–100000." };
+
+  try {
+    await addVariant({ productId, sizeMl, sellCents, costCents, stock });
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") {
+      return { error: `A ${sizeMl} ml size already exists for this perfume.` };
+    }
+    throw error;
+  }
+  refresh();
+  return { ok: true };
+}
+
+export async function updateVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const id = idFrom(fd.get("id"));
+  const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
+  const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
+
+  if (!id) return { error: "Invalid size." };
+  if (sellCents === null) return { error: "Enter a valid selling price." };
+  if (costCents === null) return { error: "Enter a valid cost." };
+
+  await updateVariant(id, { sellCents, costCents });
+  refresh();
+  return { ok: true };
+}
+
+export async function adjustStockAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const id = idFrom(fd.get("id"));
+  const qty = wholeNumber(fd.get("qty"), 1, 10000);
+  const op = String(fd.get("op") ?? "");
+  if (!id) return { error: "Invalid size." };
+  if (!qty) return { error: "Quantity must be 1–10000." };
+  if (op !== "in" && op !== "out") return { error: "Choose add or remove." };
+
+  const result = await adjustStock(id, op === "out" ? -qty : qty);
+  if (!result.ok) return { error: result.error };
+  refresh();
+  return { ok: true };
+}
+
+export async function archiveProductAction(fd: FormData): Promise<void> {
+  const id = idFrom(fd.get("id"));
+  if (!id) return;
+  await archiveProduct(id, String(fd.get("archived")) === "true");
+  refresh();
+}
+
+export async function archiveVariantAction(fd: FormData): Promise<void> {
+  const id = idFrom(fd.get("id"));
+  if (!id) return;
+  await archiveVariant(id, String(fd.get("archived")) === "true");
+  refresh();
+}

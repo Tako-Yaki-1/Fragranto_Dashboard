@@ -1,0 +1,96 @@
+import { query } from "./db";
+import type { ProductWithVariants } from "./types";
+
+type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
+
+const PRODUCT_SELECT = `
+  SELECT p.id, p.name, p.brand, p.notes, p.archived,
+         COALESCE(
+           json_agg(
+             json_build_object(
+               'id', v.id, 'sizeMl', v.size_ml, 'sellCents', v.sell_cents,
+               'costCents', v.cost_cents, 'stock', v.stock, 'archived', v.archived
+             ) ORDER BY v.size_ml
+           ) FILTER (WHERE v.id IS NOT NULL),
+           '[]'
+         ) AS variants
+  FROM products p
+  LEFT JOIN variants v ON v.product_id = p.id
+`;
+
+export async function listProducts(): Promise<ProductWithVariants[]> {
+  const { rows } = await query<ProductRow>(
+    `${PRODUCT_SELECT} GROUP BY p.id ORDER BY p.archived, p.name`,
+  );
+  return rows;
+}
+
+export async function createProduct(input: {
+  name: string;
+  brand: string | null;
+  notes: string | null;
+}): Promise<number> {
+  const { rows } = await query<{ id: number }>(
+    "INSERT INTO products (name, brand, notes) VALUES ($1, $2, $3) RETURNING id",
+    [input.name, input.brand, input.notes],
+  );
+  return rows[0].id;
+}
+
+export async function updateProduct(
+  id: number,
+  input: { name: string; brand: string | null; notes: string | null },
+): Promise<void> {
+  await query("UPDATE products SET name = $2, brand = $3, notes = $4 WHERE id = $1", [
+    id,
+    input.name,
+    input.brand,
+    input.notes,
+  ]);
+}
+
+export async function addVariant(input: {
+  productId: number;
+  sizeMl: number;
+  sellCents: number;
+  costCents: number;
+  stock: number;
+}): Promise<number> {
+  const { rows } = await query<{ id: number }>(
+    `INSERT INTO variants (product_id, size_ml, sell_cents, cost_cents, stock)
+     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+    [input.productId, input.sizeMl, input.sellCents, input.costCents, input.stock],
+  );
+  return rows[0].id;
+}
+
+export async function updateVariant(
+  id: number,
+  input: { sellCents: number; costCents: number },
+): Promise<void> {
+  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3 WHERE id = $1", [
+    id,
+    input.sellCents,
+    input.costCents,
+  ]);
+}
+
+export async function adjustStock(
+  id: number,
+  delta: number,
+): Promise<{ ok: true; stock: number } | { ok: false; error: string }> {
+  const { rows } = await query<{ stock: number }>(
+    "UPDATE variants SET stock = stock + $2 WHERE id = $1 AND stock + $2 >= 0 RETURNING stock",
+    [id, delta],
+  );
+  if (rows.length === 0) return { ok: false, error: "Not enough stock to remove that many." };
+  return { ok: true, stock: rows[0].stock };
+}
+
+export async function archiveProduct(id: number, archived: boolean): Promise<void> {
+  await query("UPDATE products SET archived = $2 WHERE id = $1", [id, archived]);
+}
+
+export async function archiveVariant(id: number, archived: boolean): Promise<void> {
+  await query("UPDATE variants SET archived = $2 WHERE id = $1", [id, archived]);
+}

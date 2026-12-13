@@ -1,0 +1,37 @@
+import { createProductAction } from "@/app/actions/products";
+import { ProductCard } from "@/components/product-card";
+import { ProductForm } from "@/components/product-form";
+import { listProducts } from "@/lib/queries";
+
+export default async function ProductsPage() {
+  const products = await listProducts();
+  const active = products.filter((p) => !p.archived).length;
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="font-display text-3xl font-semibold sm:text-4xl">Products</h1>
+        <p className="mt-1 text-sm text-muted">
+          {products.length} perfume{products.length === 1 ? "" : "s"} · {active} active
+        </p>
+      </header>
+
+      <section className="card">
+        <h2 className="mb-3 font-display text-xl font-semibold">Add a perfume</h2>
+        <ProductForm action={createProductAction} submitLabel="Add perfume" />
+      </section>
+
+      {products.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
+          No perfumes yet — add your first.
+        </p>
+      ) : (
+        <div className="space-y-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

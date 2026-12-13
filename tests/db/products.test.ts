@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import test, { before } from "node:test";
+import { resetDb, useTestDb } from "./helper";
+
+useTestDb();
+
+let q: typeof import("../../lib/queries");
+
+before(async () => {
+  q = await import("../../lib/queries");
+  await resetDb();
+});
+
+test("creates a product with variants ordered by size", async () => {
+  const productId = await q.createProduct({ name: "Noir Oud", brand: "Maison", notes: "smoky" });
+  await q.addVariant({ productId, sizeMl: 100, sellCents: 500000, costCents: 300000, stock: 3 });
+  await q.addVariant({ productId, sizeMl: 10, sellCents: 80000, costCents: 40000, stock: 5 });
+
+  const products = await q.listProducts();
+  assert.equal(products.length, 1);
+  assert.equal(products[0].name, "Noir Oud");
+  assert.equal(products[0].brand, "Maison");
+  assert.equal(products[0].archived, false);
+  assert.deepEqual(
+    products[0].variants.map((v) => v.sizeMl),
+    [10, 100],
+  );
+  assert.equal(products[0].variants[1].sellCents, 500000);
+  assert.equal(products[0].variants[1].stock, 3);
+});
+
+test("stock adjustment and floor at zero", async () => {
+  const [product] = await q.listProducts();
+  const variant = product.variants[0];
+
+  assert.deepEqual(await q.adjustStock(variant.id, 3), { ok: true, stock: 8 });
+  assert.deepEqual(await q.adjustStock(variant.id, -2), { ok: true, stock: 6 });
+
+  const refused = await q.adjustStock(variant.id, -7);
+  assert.equal(refused.ok, false);
+
+  const [after] = await q.listProducts();
+  assert.equal(after.variants.find((v) => v.id === variant.id)?.stock, 6);
+});
+
+test("adjusting a missing variant is refused", async () => {
+  const result = await q.adjustStock(999999, 1);
+  assert.equal(result.ok, false);
+});
+
+test("updates product metadata and variant price", async () => {
+  const [product] = await q.listProducts();
+  await q.updateProduct(product.id, { name: "Noir Oud Intense", brand: null, notes: "smoky, amber" });
+  const variant = product.variants[0];
+  await q.updateVariant(variant.id, { sellCents: 95000, costCents: 41000 });
+
+  const [updated] = await q.listProducts();
+  assert.equal(updated.name, "Noir Oud Intense");
+  assert.equal(updated.brand, null);
+  assert.equal(updated.notes, "smoky, amber");
+  assert.equal(updated.variants.find((v) => v.id === variant.id)?.sellCents, 95000);
+  assert.equal(updated.variants.find((v) => v.id === variant.id)?.costCents, 41000);
+});
+
+test("archiving persists and keeps the row listed", async () => {
+  const [product] = await q.listProducts();
+  const variant = product.variants[0];
+
+  await q.archiveVariant(variant.id, true);
+  await q.archiveProduct(product.id, true);
+
+  const [after] = await q.listProducts();
+  assert.equal(after.archived, true);
+  assert.equal(after.variants.find((v) => v.id === variant.id)?.archived, true);
+
+  await q.archiveProduct(product.id, false);
+  const [restored] = await q.listProducts();
+  assert.equal(restored.archived, false);
+});
