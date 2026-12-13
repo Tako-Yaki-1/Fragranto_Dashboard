@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { manilaDateToTimestamp, pesosToCentavos } from "@/lib/calc";
-import { createSale } from "@/lib/queries";
+import { createSale, deleteSale } from "@/lib/queries";
 import type { FormState } from "@/lib/types";
 import { idFrom, wholeNumber } from "@/lib/validate";
 
@@ -38,4 +38,14 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
   revalidatePath("/products");
   revalidatePath("/sold");
   redirect("/sales");
+}
+
+export async function deleteSaleAction(fd: FormData): Promise<void> {
+  const id = idFrom(fd.get("id"));
+  if (!id) return;
+  await deleteSale(id);
+  revalidatePath("/sales");
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/sold");
 }

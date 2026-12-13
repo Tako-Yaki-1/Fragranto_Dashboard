@@ -1,5 +1,5 @@
 import { query } from "./db";
-import type { ProductWithVariants, SellableVariant } from "./types";
+import type { ProductWithVariants, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -129,4 +129,41 @@ export async function createSale(input: {
   );
   if (rows.length === 0) return { ok: false, error: "Not enough stock for that size." };
   return { ok: true, id: rows[0].id };
+}
+
+export async function listSales(limit = 100): Promise<SaleRow[]> {
+  const { rows } = await query<
+    Omit<SaleRow, "soldAt" | "revenueCents" | "profitCents"> & {
+      soldAt: Date;
+      revenueCents: string;
+      profitCents: string;
+    }
+  >(
+    `SELECT s.id, s.sold_at AS "soldAt", p.name AS "productName", v.size_ml AS "sizeMl",
+            s.qty, s.unit_sell_cents AS "unitSellCents", s.extra_cost_cents AS "extraCostCents",
+            s.buyer_name AS "buyerName",
+            (s.qty::bigint * s.unit_sell_cents)::text AS "revenueCents",
+            (s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents)::text AS "profitCents"
+     FROM sales s
+     JOIN variants v ON v.id = s.variant_id
+     JOIN products p ON p.id = v.product_id
+     ORDER BY s.sold_at DESC, s.id DESC
+     LIMIT $1`,
+    [limit],
+  );
+  return rows.map((row) => ({
+    ...row,
+    soldAt: row.soldAt.toISOString(),
+    revenueCents: Number(row.revenueCents),
+    profitCents: Number(row.profitCents),
+  }));
+}
+
+/** Deletes the sale and returns its quantity to stock; a second delete changes nothing. */
+export async function deleteSale(id: number): Promise<void> {
+  await query(
+    `WITH s AS (DELETE FROM sales WHERE id = $1 RETURNING variant_id, qty)
+     UPDATE variants v SET stock = v.stock + s.qty FROM s WHERE v.id = s.variant_id`,
+    [id],
+  );
 }

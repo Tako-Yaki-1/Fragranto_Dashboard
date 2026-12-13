@@ -115,3 +115,43 @@ test("sellable list excludes archived and keeps zero stock", async () => {
   await q.archiveVariant(variantId, true);
   assert.equal((await q.listSellableVariants()).length, 0);
 });
+
+test("sales list is newest first with revenue and profit", async () => {
+  const { variantId } = await seed(3);
+  await q.createSale({ ...saleInput(variantId, 2), soldAt: new Date("2026-03-01T12:00:00+08:00") });
+  await q.createSale({ ...saleInput(variantId, 1), soldAt: new Date("2026-03-10T12:00:00+08:00") });
+
+  const list = await q.listSales();
+  assert.equal(list.length, 2);
+  assert.deepEqual(list[0], {
+    id: list[0].id,
+    soldAt: "2026-03-10T04:00:00.000Z",
+    productName: "Test Noir",
+    sizeMl: 50,
+    qty: 1,
+    unitSellCents: 250000,
+    extraCostCents: 5000,
+    buyerName: "Ana",
+    revenueCents: 250000,
+    profitCents: 125000,
+  });
+  assert.equal(list[1].revenueCents, 500000);
+  assert.equal(list[1].profitCents, 255000);
+});
+
+test("deleting a sale returns stock exactly once", async () => {
+  const { variantId } = await seed(1);
+  const sale = await q.createSale(saleInput(variantId, 1));
+  assert.equal(sale.ok, true);
+  assert.equal(await stockOf(variantId), 0);
+
+  const [row] = await q.listSales();
+  await q.deleteSale(row.id);
+  assert.equal(await stockOf(variantId), 1);
+  assert.equal(await saleCount(), 0);
+
+  // A stale list or double click deletes nothing more.
+  await q.deleteSale(row.id);
+  assert.equal(await stockOf(variantId), 1);
+  assert.equal(await saleCount(), 0);
+});

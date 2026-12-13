@@ -29,3 +29,16 @@ export type SellableVariant = {
   costCents: number;
   stock: number;
 };
+
+export type SaleRow = {
+  id: number;
+  soldAt: string;
+  productName: string;
+  sizeMl: number;
+  qty: number;
+  unitSellCents: number;
+  extraCostCents: number;
+  buyerName: string | null;
+  revenueCents: number;
+  profitCents: number;
+};
