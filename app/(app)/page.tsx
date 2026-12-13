@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { RangeToggle } from "@/components/range-toggle";
+import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso } from "@/lib/calc";
 import { getDashboard } from "@/lib/queries";
@@ -40,8 +42,16 @@ export default async function DashboardPage({
         <StatCard label="Units sold" value={String(dash.units)} hint={hint} />
       </section>
 
-      <section aria-label="Chart" className="card grid min-h-72 place-items-center">
-        <p className="text-sm text-muted">Chart arrives in the next task.</p>
+      <section aria-labelledby="chart" className="card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="chart" className="font-display text-xl font-semibold">
+            Revenue &amp; profit
+          </h2>
+          <RangeToggle current={range} />
+        </div>
+        <div className="mt-4">
+          <SalesChart data={dash.buckets} range={range} />
+        </div>
       </section>
 
       <section aria-labelledby="low-stock" className="card">
