@@ -1,5 +1,6 @@
 import { addVariantAction, archiveProductAction, updateProductAction } from "@/app/actions/products";
 import type { ProductWithVariants } from "@/lib/types";
+import { ArchiveProductButton } from "./archive-product-button";
 import { ProductForm } from "./product-form";
 import { ProductImage } from "./product-image";
 import { VariantForm } from "./variant-form";
@@ -39,9 +40,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
           <form action={archiveProductAction}>
             <input type="hidden" name="id" value={product.id} />
             <input type="hidden" name="archived" value={product.archived ? "false" : "true"} />
-            <button type="submit" className="btn btn-danger !min-h-9 !px-3 !text-xs">
-              {product.archived ? "Restore" : "Archive"}
-            </button>
+            <ArchiveProductButton archived={product.archived} />
           </form>
         </div>
       </div>
