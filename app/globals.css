@@ -172,6 +172,10 @@
     animation: sale-highlight 1.8s var(--ease-out) both;
   }
 
+  .sale-row:has([data-pending]) {
+    opacity: 0.55;
+  }
+
   .skeleton {
     border-radius: 0.75rem;
     background: linear-gradient(

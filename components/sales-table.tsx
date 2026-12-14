@@ -29,7 +29,7 @@ export function SalesTable({ sales, highlightId }: { sales: SaleRow[]; highlight
         {sales.map((sale) => (
           <li
             key={sale.id}
-            className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-0 ${ROW} ${
+            className={`sale-row flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 transition-opacity duration-200 last:border-0 ${ROW} ${
               sale.id === highlightId ? "sale-new" : ""
             }`}
           >
