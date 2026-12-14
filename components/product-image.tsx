@@ -65,13 +65,15 @@ export function ProductImage({
   return (
     <div className="flex flex-col items-start gap-1">
       {hasImage ? (
-        <img
-          src={`/products/${productId}/image?v=${encodeURIComponent(imageVersion ?? "")}`}
-          width={88}
-          height={88}
-          alt={productName}
-          className="h-[88px] w-[88px] rounded-xl border border-line object-cover"
-        />
+        <span className="group block overflow-hidden rounded-xl border border-line">
+          <img
+            src={`/products/${productId}/image?v=${encodeURIComponent(imageVersion ?? "")}`}
+            width={88}
+            height={88}
+            alt={productName}
+            className="h-[88px] w-[88px] object-cover transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105"
+          />
+        </span>
       ) : (
         <div
           aria-hidden

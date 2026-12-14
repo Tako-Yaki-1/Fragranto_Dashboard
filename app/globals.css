@@ -176,6 +176,20 @@
     opacity: 0.55;
   }
 
+  /* Disclosure panels open and close in height instead of snapping. */
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+    transition:
+      block-size var(--dur-base) var(--ease-out),
+      content-visibility var(--dur-base) allow-discrete;
+  }
+
+  details:not([open])::details-content {
+    block-size: 0;
+  }
+
   .skeleton {
     border-radius: 0.75rem;
     background: linear-gradient(
