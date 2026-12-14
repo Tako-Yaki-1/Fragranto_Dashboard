@@ -34,7 +34,15 @@ export async function createProductAction(_prev: FormState, fd: FormData): Promi
   if (brand === undefined) return { error: "Brand must be 200 characters or fewer." };
   if (notes === undefined) return { error: "Notes must be 200 characters or fewer." };
 
-  await createProduct({ name, brand, notes });
+  const photo = fd.get("photo");
+  const hasPhoto = photo instanceof File && photo.size > 0;
+  if (hasPhoto) {
+    if (!IMAGE_TYPES.has(photo.type)) return { error: "That file isn't a JPEG, PNG or WebP image." };
+    if (photo.size > MAX_IMAGE_BYTES) return { error: "Photo must be under 1 MB." };
+  }
+
+  const id = await createProduct({ name, brand, notes });
+  if (hasPhoto) await setProductImage(id, photo.type, Buffer.from(await photo.arrayBuffer()));
   refresh();
   return { ok: true };
 }
