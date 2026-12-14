@@ -164,6 +164,14 @@
     animation: page-in var(--dur-base) var(--ease-out) both;
   }
 
+  .fade-in {
+    animation: fade-in var(--dur-base) var(--ease-out) both;
+  }
+
+  .sale-new {
+    animation: sale-highlight 1.8s var(--ease-out) both;
+  }
+
   .skeleton {
     border-radius: 0.75rem;
     background: linear-gradient(
@@ -190,6 +198,21 @@
   }
   to {
     background-position: -200% 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sale-highlight {
+  from {
+    background-color: color-mix(in srgb, var(--gold) 24%, transparent);
+  }
+  to {
+    background-color: transparent;
   }
 }
 

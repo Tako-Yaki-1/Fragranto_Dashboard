@@ -6,6 +6,39 @@ import { recordSale } from "@/app/actions/sales";
 import { formatPeso, pesosToCentavos } from "@/lib/calc";
 import type { SellableVariant } from "@/lib/types";
 
+/** Eases the displayed amount toward its target; instant when motion is reduced. */
+function useAnimatedCents(target: number): number {
+  const [shown, setShown] = useState(target);
+  const current = useRef(target);
+  const frame = useRef(0);
+
+  useEffect(() => {
+    const from = current.current;
+    if (from === target) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      current.current = target;
+      setShown(target);
+      return;
+    }
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 220);
+      const value = Math.round(from + (target - from) * (1 - (1 - t) ** 3));
+      current.current = value;
+      setShown(value);
+      if (t < 1) frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame.current);
+  }, [target]);
+
+  return shown;
+}
+
+function AnimatedMoney({ cents, className }: { cents: number; className: string }) {
+  return <span className={className}>{formatPeso(useAnimatedCents(cents))}</span>;
+}
+
 export function SoldForm({ variants, today }: { variants: SellableVariant[]; today: string }) {
   const [state, formAction, pending] = useActionState(recordSale, {});
   const [submitting, startTransition] = useTransition();
@@ -101,11 +134,12 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
           )}
           {selected?.hasImage && (
             <img
+              key={selected.variantId}
               src={`/products/${selected.productId}/image?v=${encodeURIComponent(selected.imageVersion ?? "")}`}
               width={40}
               height={40}
               alt={`${selected.productName} photo`}
-              className="mt-2 h-10 w-10 rounded-lg border border-line object-cover"
+              className="fade-in mt-2 h-10 w-10 rounded-lg border border-line object-cover"
             />
           )}
         </label>
@@ -162,18 +196,23 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <p className="text-sm text-muted">
-          Line total{" "}
-          <span className="text-base font-semibold text-ink">{formatPeso(revenueCents)}</span>
+          Line total <AnimatedMoney cents={revenueCents} className="text-base font-semibold text-ink" />
           {selected && (
             <span className="ml-3">
               Profit ≈{" "}
-              <span className={profitCents < 0 ? "font-semibold text-accent" : "font-semibold text-ink"}>
-                {formatPeso(profitCents)}
-              </span>
+              <AnimatedMoney
+                cents={profitCents}
+                className={profitCents < 0 ? "font-semibold text-accent" : "font-semibold text-ink"}
+              />
             </span>
           )}
         </p>
-        <button type="submit" disabled={pending || submitting || !selected} className="btn btn-primary !h-12 !px-8 !text-base">
+        <button
+          type="submit"
+          disabled={pending || submitting || !selected}
+          aria-busy={pending || submitting}
+          className="btn btn-primary !h-12 !px-8 !text-base"
+        >
           {pending || submitting ? "Recording…" : "Sold"}
         </button>
       </div>

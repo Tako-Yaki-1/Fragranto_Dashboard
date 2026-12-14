@@ -37,7 +37,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
   revalidatePath("/");
   revalidatePath("/products");
   revalidatePath("/sold");
-  redirect("/sales");
+  redirect(`/sales?new=${result.id}`);
 }
 
 export async function deleteSaleAction(fd: FormData): Promise<void> {

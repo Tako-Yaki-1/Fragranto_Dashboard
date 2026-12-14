@@ -10,7 +10,7 @@ const dateFormat = new Intl.DateTimeFormat("en-PH", {
 
 const ROW = "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_7rem_5.5rem] sm:items-center sm:gap-3";
 
-export function SalesTable({ sales }: { sales: SaleRow[] }) {
+export function SalesTable({ sales, highlightId }: { sales: SaleRow[]; highlightId?: number | null }) {
   return (
     <div className="card !p-0 overflow-hidden">
       <div
@@ -29,7 +29,9 @@ export function SalesTable({ sales }: { sales: SaleRow[] }) {
         {sales.map((sale) => (
           <li
             key={sale.id}
-            className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-0 ${ROW}`}
+            className={`flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 last:border-0 ${ROW} ${
+              sale.id === highlightId ? "sale-new" : ""
+            }`}
           >
             <span className="text-sm font-medium">{dateFormat.format(new Date(sale.soldAt))}</span>
 
