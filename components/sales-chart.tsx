@@ -124,6 +124,8 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
             dot={<DataDot color="var(--chart-profit)" />}
             activeDot={{ r: 4 }}
             isAnimationActive={!reducedMotion}
+            animationDuration={450}
+            animationEasing="ease-out"
           />
           <Line
             type="monotone"
@@ -134,6 +136,8 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
             dot={<DataDot color="var(--chart-revenue)" />}
             activeDot={{ r: 4 }}
             isAnimationActive={!reducedMotion}
+            animationDuration={450}
+            animationEasing="ease-out"
           />
         </LineChart>
       </ResponsiveContainer>
