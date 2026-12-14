@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { SoldForm } from "@/components/sold-form";
 import { manilaToday } from "@/lib/calc";
-import { listSellableVariants } from "@/lib/queries";
+import { listSellableVariants, listUnsizedProductNames } from "@/lib/queries";
 
 export default async function SoldPage() {
-  const variants = await listSellableVariants();
+  const [variants, unsized] = await Promise.all([listSellableVariants(), listUnsizedProductNames()]);
   const today = manilaToday();
 
   return (
@@ -25,6 +25,15 @@ export default async function SoldPage() {
         </div>
       ) : (
         <SoldForm variants={variants} today={today} />
+      )}
+
+      {unsized.length > 0 && (
+        <p className="text-sm text-muted">
+          Not in the list above, no size yet: {unsized.join(", ")}.{" "}
+          <Link href="/products" className="underline">
+            Add a size
+          </Link>
+        </p>
       )}
     </div>
   );

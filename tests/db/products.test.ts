@@ -106,6 +106,32 @@ test("inventory counts skip archived rows and zero stock", async () => {
   assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
 });
 
+test("unsized product names list only active perfumes with no active size", async () => {
+  await resetDb();
+
+  await q.createProduct({ name: "Rose Attar", brand: null, notes: null });
+
+  const noir = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  await q.addVariant({ productId: noir, sizeMl: 50, sellCents: 1, costCents: 0, stock: 1 });
+
+  const archivedSize = await q.createProduct({ name: "Amber", brand: null, notes: null });
+  const hidden = await q.addVariant({
+    productId: archivedSize,
+    sizeMl: 30,
+    sellCents: 1,
+    costCents: 0,
+    stock: 1,
+  });
+  await q.archiveVariant(hidden, true);
+
+  const archivedProduct = await q.createProduct({ name: "Gone", brand: null, notes: null });
+  await q.archiveProduct(archivedProduct, true);
+
+  assert.deepEqual(await q.listUnsizedProductNames(), ["Amber", "Rose Attar"]);
+
+  await resetDb();
+});
+
 test("product images round-trip and show up on the product list", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });

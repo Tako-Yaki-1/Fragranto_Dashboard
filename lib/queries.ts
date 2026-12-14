@@ -136,6 +136,18 @@ export async function listSellableVariants(): Promise<SellableVariant[]> {
   return rows;
 }
 
+/** Active perfumes with no active size: listed on /sold because they cannot be sold yet. */
+export async function listUnsizedProductNames(): Promise<string[]> {
+  const { rows } = await query<{ name: string }>(
+    `SELECT p.name
+     FROM products p
+     WHERE NOT p.archived
+       AND NOT EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND NOT v.archived)
+     ORDER BY p.name`,
+  );
+  return rows.map((row) => row.name);
+}
+
 export async function inventoryCounts(): Promise<{
   perfumes: number;
   available: number;
