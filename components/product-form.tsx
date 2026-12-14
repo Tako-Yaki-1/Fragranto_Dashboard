@@ -15,6 +15,9 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [added, setAdded] = useState<string | null>(null);
+  const typedName = useRef("");
+  const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function clearPhoto() {
@@ -26,9 +29,15 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
   }
 
   // Each finished action returns a fresh state object, so a second create still clears.
+  // React already resets uncontrolled inputs after a form action; the typed name is kept
+  // in a ref because it is gone from the DOM by the time this effect runs.
   useEffect(() => {
-    if (state.ok) clearPhoto();
-  }, [state]);
+    if (!state.ok) return;
+    clearPhoto();
+    if (initial) return;
+    formRef.current?.reset();
+    setAdded(typedName.current);
+  }, [state, initial]);
 
   async function pickPhoto(file: File | undefined) {
     if (!file) return;
@@ -46,6 +55,8 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
   }
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    setAdded(null);
+    typedName.current = String(new FormData(event.currentTarget).get("name") ?? "");
     if (!photo) return;
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -54,7 +65,7 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
   }
 
   return (
-    <form action={formAction} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
+    <form ref={formRef} action={formAction} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-2">
       {initial && <input type="hidden" name="id" value={initial.id} />}
       <label>
         <span className="label">Perfume</span>
@@ -142,6 +153,11 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
       {state.error && (
         <p role="alert" className="text-sm text-accent sm:col-span-2">
           {state.error}
+        </p>
+      )}
+      {added && (
+        <p role="status" className="text-sm text-muted sm:col-span-2">
+          Added <span className="font-medium text-ink">{added}</span>. Add a size on its card to sell it.
         </p>
       )}
       <div className="sm:col-span-2">

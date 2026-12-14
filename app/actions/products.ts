@@ -154,6 +154,7 @@ export async function setProductImageAction(_prev: FormState, fd: FormData): Pro
 }
 
 export async function deleteProductImageAction(fd: FormData): Promise<void> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   if (!id) return;
   await deleteProductImage(id);
