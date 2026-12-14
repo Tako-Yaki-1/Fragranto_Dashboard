@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className={`flex h-11 items-center rounded-full px-4 text-sm font-medium transition-colors ${
+                className={`flex h-11 items-center rounded-full px-4 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97] ${
                   isActive(pathname, item.href)
                     ? "bg-accent-soft text-accent"
                     : "text-muted hover:text-ink"
@@ -83,7 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
             <Link
               href="/sold"
-              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
+              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] sm:inline-flex"
             >
               Sold
             </Link>
@@ -91,7 +91,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <button
                 type="submit"
                 aria-label="Log out"
-                className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-accent hover:text-accent"
+                className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-[color,border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-95"
               >
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                   <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" strokeLinecap="round" strokeLinejoin="round" />
@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             key={item.href}
             href={item.href}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${
+            className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
               isActive(pathname, item.href) ? "text-accent" : "text-muted"
             }`}
           >
@@ -129,14 +129,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="flex min-h-14 flex-col items-center justify-center"
           aria-label="Record a sale"
         >
-          <span className="grid size-14 -translate-y-3 place-items-center rounded-full bg-accent text-white shadow-lg">
+          <span className="grid size-14 -translate-y-3 place-items-center rounded-full bg-accent text-white shadow-lg transition-transform duration-150 active:scale-95">
             <Icon name="tag" />
           </span>
         </Link>
         <Link
           href="/sales"
           aria-current={pathname.startsWith("/sales") ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] ${
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
             pathname.startsWith("/sales") ? "text-accent" : "text-muted"
           }`}
         >

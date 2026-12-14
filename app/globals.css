@@ -11,6 +11,12 @@
   --gold: #8a6a34;
   --chart-revenue: #b42318;
   --chart-profit: #8a6a34;
+
+  /* Motion: fast feedback, one deceleration curve. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
 }
 
 .dark {
@@ -109,8 +115,13 @@
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease,
-      opacity 200ms ease;
+    transition: background-color var(--dur-base) ease, border-color var(--dur-base) ease,
+      color var(--dur-base) ease, opacity var(--dur-base) ease,
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
   }
 
   .btn-primary {
@@ -147,6 +158,38 @@
   .btn:disabled {
     cursor: wait;
     opacity: 0.65;
+  }
+
+  .page-in {
+    animation: page-in var(--dur-base) var(--ease-out) both;
+  }
+
+  .skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(
+      90deg,
+      var(--line) 25%,
+      color-mix(in srgb, var(--line) 45%, var(--surface)) 50%,
+      var(--line) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
   }
 }
 
