@@ -46,8 +46,18 @@ export async function createProductAction(_prev: FormState, fd: FormData): Promi
   }
 
   const id = await createProduct({ name, brand, notes });
-  if (hasPhoto) await setProductImage(id, photo.type, Buffer.from(await photo.arrayBuffer()));
+  let photoFailed = false;
+  if (hasPhoto) {
+    try {
+      await setProductImage(id, photo.type, Buffer.from(await photo.arrayBuffer()));
+    } catch {
+      photoFailed = true;
+    }
+  }
   refresh();
+  if (photoFailed) {
+    return { ok: true, error: "Perfume added, but its photo was not saved — add it from the card." };
+  }
   return { ok: true };
 }
 

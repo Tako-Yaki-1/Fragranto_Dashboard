@@ -21,7 +21,9 @@ export default async function SalesPage({
         <p className="mt-1 text-sm text-muted">
           {sales.length === 0
             ? "No sales yet."
-            : `${sales.length} recorded sale${sales.length === 1 ? "" : "s"} · newest first`}
+            : sales.length === LIMIT
+              ? `Newest ${LIMIT} sales · newest first`
+              : `${sales.length} recorded sale${sales.length === 1 ? "" : "s"} · newest first`}
         </p>
       </header>
 
@@ -35,12 +37,7 @@ export default async function SalesPage({
           </Link>
         </div>
       ) : (
-        <>
-          <SalesTable sales={sales} highlightId={highlightId} />
-          {sales.length === LIMIT && (
-            <p className="text-xs text-muted">Showing the newest {LIMIT} sales.</p>
-          )}
-        </>
+        <SalesTable sales={sales} highlightId={highlightId} />
       )}
     </div>
   );
