@@ -2,12 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAuth } from "@/lib/auth";
 import { manilaDateToTimestamp, pesosToCentavos } from "@/lib/calc";
 import { createSale, deleteSale } from "@/lib/queries";
 import type { FormState } from "@/lib/types";
 import { idFrom, wholeNumber } from "@/lib/validate";
 
+// Actions are public endpoints; the (app) layout does not guard them, so each checks the session.
+
 export async function recordSale(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const variantId = idFrom(fd.get("variantId"));
   const qty = wholeNumber(fd.get("qty"), 1, 100);
   const unitSellCents = pesosToCentavos(String(fd.get("unitSell") ?? ""));
@@ -41,6 +45,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
 }
 
 export async function deleteSaleAction(fd: FormData): Promise<void> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   if (!id) return;
   await deleteSale(id);

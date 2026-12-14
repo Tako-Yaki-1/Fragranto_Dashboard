@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { requireAuth } from "@/lib/auth";
 import { pesosToCentavos } from "@/lib/calc";
 import { idFrom, text, wholeNumber } from "@/lib/validate";
 import {
@@ -19,6 +20,8 @@ import type { FormState } from "@/lib/types";
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 1024 * 1024;
 
+// Actions are public endpoints; the (app) layout does not guard them, so each checks the session.
+
 
 function refresh() {
   revalidatePath("/products");
@@ -27,6 +30,7 @@ function refresh() {
 }
 
 export async function createProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const name = text(fd.get("name"), 80);
   const brand = text(fd.get("brand"), 200);
   const notes = text(fd.get("notes"), 200);
@@ -48,6 +52,7 @@ export async function createProductAction(_prev: FormState, fd: FormData): Promi
 }
 
 export async function updateProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   const name = text(fd.get("name"), 80);
   const brand = text(fd.get("brand"), 200);
@@ -63,6 +68,7 @@ export async function updateProductAction(_prev: FormState, fd: FormData): Promi
 }
 
 export async function addVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const productId = idFrom(fd.get("productId"));
   const sizeMl = wholeNumber(fd.get("sizeMl"), 1, 1000);
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
@@ -88,6 +94,7 @@ export async function addVariantAction(_prev: FormState, fd: FormData): Promise<
 }
 
 export async function updateVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
   const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
@@ -102,6 +109,7 @@ export async function updateVariantAction(_prev: FormState, fd: FormData): Promi
 }
 
 export async function adjustStockAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   const qty = wholeNumber(fd.get("qty"), 1, 10000);
   const op = String(fd.get("op") ?? "");
@@ -116,6 +124,7 @@ export async function adjustStockAction(_prev: FormState, fd: FormData): Promise
 }
 
 export async function archiveProductAction(fd: FormData): Promise<void> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   if (!id) return;
   await archiveProduct(id, String(fd.get("archived")) === "true");
@@ -123,6 +132,7 @@ export async function archiveProductAction(fd: FormData): Promise<void> {
 }
 
 export async function archiveVariantAction(fd: FormData): Promise<void> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   if (!id) return;
   await archiveVariant(id, String(fd.get("archived")) === "true");
@@ -130,6 +140,7 @@ export async function archiveVariantAction(fd: FormData): Promise<void> {
 }
 
 export async function setProductImageAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
   const id = idFrom(fd.get("id"));
   const file = fd.get("file");
   if (!id) return { error: "Invalid product." };
