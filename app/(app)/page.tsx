@@ -59,6 +59,24 @@ export default async function DashboardPage({
         <StatCard label="Pieces sold" value={String(dash.units)} hint={hint} />
       </section>
 
+      <section aria-labelledby="chart" className="card">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="chart" className="font-display text-xl font-semibold">
+            Revenue &amp; profit
+          </h2>
+          <RangeToggle current={range} />
+        </div>
+        <div className="mt-4">
+          {dash.units === 0 ? (
+            <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
+              No sales in this range yet.
+            </p>
+          ) : (
+            <SalesChart data={dash.buckets} range={range} />
+          )}
+        </div>
+      </section>
+
       <section aria-labelledby="inventory" className="card">
         <h2 id="inventory" className="font-display text-xl font-semibold">
           Inventory
@@ -114,24 +132,6 @@ export default async function DashboardPage({
             ))}
           </ul>
         )}
-      </section>
-
-      <section aria-labelledby="chart" className="card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id="chart" className="font-display text-xl font-semibold">
-            Revenue &amp; profit
-          </h2>
-          <RangeToggle current={range} />
-        </div>
-        <div className="mt-4">
-          {dash.units === 0 ? (
-            <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
-              No sales in this range yet.
-            </p>
-          ) : (
-            <SalesChart data={dash.buckets} range={range} />
-          )}
-        </div>
       </section>
 
       <section aria-labelledby="low-stock" className="card">
