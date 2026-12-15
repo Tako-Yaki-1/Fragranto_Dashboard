@@ -53,7 +53,7 @@ BEGIN
 EXCEPTION WHEN duplicate_table THEN NULL;
 END $$;
 
--- Sizes are decants; a whole bottle is one 0 ml row per perfume.
+-- Sizes are decants; a full bottle is one 0 ml row per perfume.
 ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_size_ml_check;
 ALTER TABLE variants ADD CONSTRAINT variants_size_ml_check CHECK (size_ml >= 0);
 UPDATE variants SET kind = 'decant' WHERE kind = 'bottle' AND size_ml > 0;

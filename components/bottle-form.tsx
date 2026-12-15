@@ -25,7 +25,7 @@ export function BottleForm({ productId, action }: Props) {
           <input name="cost" inputMode="decimal" required placeholder="2400" className="field" />
         </label>
         <label>
-          <span className="label">Sealed bottles</span>
+          <span className="label">Full bottles</span>
           <input name="stock" inputMode="numeric" defaultValue="1" required className="field" />
         </label>
         <div className="flex items-end">

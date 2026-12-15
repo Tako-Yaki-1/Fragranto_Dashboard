@@ -2,9 +2,9 @@ import type { VariantKind } from "./types";
 
 const MANILA = "Asia/Manila";
 
-/** What a row is called: decants carry their size, a whole bottle has none. */
+/** What a row is called: decants carry their size, a full bottle has none. */
 export function sizeText(kind: VariantKind, sizeMl: number): string {
-  return kind === "bottle" ? "whole bottle" : `${sizeMl} ml`;
+  return kind === "bottle" ? "full bottle" : `${sizeMl} ml`;
 }
 
 /** Converts a peso amount (string or number) to integer centavos. Null when invalid or negative. */

@@ -54,7 +54,7 @@ export default async function DashboardPage({
         <StatCard label="Revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
         <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={hint} />
         <StatCard label="Margin" value={percent(dash.margin)} hint={hint} />
-        <StatCard label="Units sold" value={String(dash.units)} hint={hint} />
+        <StatCard label="Pieces sold" value={String(dash.units)} hint={hint} />
       </section>
 
       <section aria-labelledby="inventory" className="card">
@@ -71,7 +71,7 @@ export default async function DashboardPage({
             <dd className="font-display text-2xl font-semibold tabular-nums">{counts.available}</dd>
           </div>
           <div>
-            <dt className="label">Units</dt>
+            <dt className="label">Pieces</dt>
             <dd className="font-display text-2xl font-semibold tabular-nums">{counts.units}</dd>
           </div>
         </dl>
@@ -99,7 +99,7 @@ export default async function DashboardPage({
                     <span className="text-sm text-muted">No sizes yet</span>
                   ) : (
                     <span className="font-display text-lg font-semibold tabular-nums">
-                      {row.units} unit{row.units === 1 ? "" : "s"}
+                      {row.units} piece{row.units === 1 ? "" : "s"}
                     </span>
                   )}
                 </div>

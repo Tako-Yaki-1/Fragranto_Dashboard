@@ -13,7 +13,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
     <li className={`rounded-xl border border-line p-3 ${variant.archived ? "opacity-55" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="min-w-16 font-display text-lg font-semibold">
-          {variant.kind === "bottle" ? "Whole bottle" : `${variant.sizeMl} ml`}
+          {variant.kind === "bottle" ? "Full bottle" : `${variant.sizeMl} ml`}
         </span>
         <span className="text-sm">
           {formatPeso(variant.sellCents)}

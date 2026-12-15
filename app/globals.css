@@ -160,6 +160,29 @@
     opacity: 0.65;
   }
 
+  /* Destructive confirmation: a native modal, so focus, Esc and the top layer come free. */
+  .confirm-dialog {
+    width: min(calc(100% - 2rem), 26rem);
+    margin: auto;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 1.5rem;
+    box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+
+  .confirm-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(2px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
   .page-in {
     animation: page-in var(--dur-base) var(--ease-out) both;
   }
