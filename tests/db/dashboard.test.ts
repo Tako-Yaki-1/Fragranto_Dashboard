@@ -122,8 +122,8 @@ test("low stock lists active variants at or below two, smallest first", async ()
 
   const dash = await q.getDashboard("day", now);
   assert.deepEqual(dash.lowStock, [
-    { variantId: 3, productName: "Noir Oud", sizeMl: 50, kind: "bottle", stock: 0 },
-    { variantId: 4, productName: "Noir Oud", sizeMl: 100, kind: "bottle", stock: 1 },
-    { variantId: 2, productName: "Noir Oud", sizeMl: 30, kind: "bottle", stock: 2 },
+    { variantId: 3, productName: "Noir Oud", sizeMl: 50, kind: "decant", stock: 0 },
+    { variantId: 4, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1 },
+    { variantId: 2, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
   ]);
 });

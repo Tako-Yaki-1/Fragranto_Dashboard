@@ -52,7 +52,7 @@ test("updates product metadata and variant price", async () => {
   const [product] = await q.listProducts();
   await q.updateProduct(product.id, { name: "Noir Oud Intense", brand: null, notes: "smoky, amber" });
   const variant = product.variants[0];
-  await q.updateVariant(variant.id, { sellCents: 95000, costCents: 41000, kind: "decant" });
+  await q.updateVariant(variant.id, { sellCents: 95000, costCents: 41000 });
 
   const [updated] = await q.listProducts();
   assert.equal(updated.name, "Noir Oud Intense");
@@ -106,24 +106,67 @@ test("inventory counts skip archived rows and zero stock", async () => {
   assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
 });
 
-test("the same size can be a decant and a whole bottle", async () => {
+test("a perfume has one whole-bottle row, created then reused", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
-  const base = { productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 1 };
+  await q.setBottle({ productId, sellCents: 650000, costCents: 420000, stock: 2 });
+  await q.addVariant({ productId, sizeMl: 10, sellCents: 95000, costCents: 60000, stock: 3 });
 
-  await q.addVariant({ ...base, kind: "decant" });
-  await q.addVariant({ ...base, kind: "bottle" });
-
-  const sellable = await q.listSellableVariants();
+  let [product] = await q.listProducts();
   assert.deepEqual(
-    sellable.map((v) => v.kind),
-    ["bottle", "decant"],
+    product.variants.map((v) => [v.kind, v.sizeMl]),
+    [
+      ["bottle", 0],
+      ["decant", 10],
+    ],
   );
+
+  await q.setBottle({ productId, sellCents: 700000, costCents: 450000, stock: 4 });
+  [product] = await q.listProducts();
+  const bottles = product.variants.filter((v) => v.kind === "bottle");
+  assert.equal(bottles.length, 1);
+  assert.equal(bottles[0].stock, 4);
+  assert.equal(bottles[0].sellCents, 700000);
 
   await assert.rejects(
-    q.addVariant({ ...base, kind: "decant" }),
+    q.addVariant({ productId, sizeMl: 10, sellCents: 1, costCents: 0, stock: 1 }),
     (error: { code?: string }) => error.code === "23505",
   );
+
+  await resetDb();
+});
+
+test("deleting a perfume without sales removes it, its sizes and its photo", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Gone", brand: null, notes: null });
+  await q.addVariant({ productId, sizeMl: 10, sellCents: 1, costCents: 0, stock: 1 });
+  await q.setProductImage(productId, "image/png", Buffer.from([1, 2]));
+
+  assert.deepEqual(await q.deleteProduct(productId), { ok: true });
+  assert.equal((await q.listProducts()).length, 0);
+  assert.equal(await q.getProductImage(productId), null);
+  assert.equal((await q.listSellableVariants()).length, 0);
+
+  await resetDb();
+});
+
+test("deleting a perfume with sales is refused", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Sold", brand: null, notes: null });
+  const variantId = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 2 });
+  const sale = await q.createSale({
+    variantId,
+    qty: 1,
+    unitSellCents: 100000,
+    extraCostCents: 0,
+    buyerName: null,
+    soldAt: new Date(),
+  });
+  assert.equal(sale.ok, true);
+
+  assert.deepEqual(await q.deleteProduct(productId), { ok: false, sales: 1 });
+  assert.equal((await q.listProducts()).length, 1);
+  assert.equal((await q.listSellableVariants()).length, 1);
 
   await resetDb();
 });

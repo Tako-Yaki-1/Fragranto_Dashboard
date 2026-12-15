@@ -157,7 +157,7 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
       )}
       {added && (
         <p role="status" className="text-sm text-muted sm:col-span-2">
-          Added <span className="font-medium text-ink">{added}</span>. Add a size on its card to sell it.
+          Added <span className="font-medium text-ink">{added}</span>. Add a bottle or decant on its card to sell it.
         </p>
       )}
       <div className="sm:col-span-2">

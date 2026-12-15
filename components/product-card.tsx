@@ -1,12 +1,23 @@
-import { addVariantAction, archiveProductAction, updateProductAction } from "@/app/actions/products";
+import {
+  addVariantAction,
+  archiveProductAction,
+  deleteProductAction,
+  setBottleAction,
+  updateProductAction,
+} from "@/app/actions/products";
 import type { ProductWithVariants } from "@/lib/types";
 import { ArchiveProductButton } from "./archive-product-button";
+import { BottleForm } from "./bottle-form";
+import { DeleteProductButton } from "./delete-product-button";
 import { ProductForm } from "./product-form";
 import { ProductImage } from "./product-image";
 import { VariantForm } from "./variant-form";
 import { VariantRow } from "./variant-row";
 
 export function ProductCard({ product }: { product: ProductWithVariants }) {
+  const bottle = product.variants.find((variant) => variant.kind === "bottle");
+  const decants = product.variants.filter((variant) => variant.kind === "decant");
+
   return (
     <article className={`card ${product.archived ? "opacity-70" : ""}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -42,17 +53,26 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
             <input type="hidden" name="archived" value={product.archived ? "false" : "true"} />
             <ArchiveProductButton archived={product.archived} />
           </form>
+          <DeleteProductButton productId={product.id} action={deleteProductAction} />
         </div>
       </div>
 
-      {product.variants.length > 0 ? (
-        <ul className="mt-4 space-y-2">
-          {product.variants.map((variant) => (
+      {bottle ? (
+        <ul className="mt-4">
+          <VariantRow variant={bottle} />
+        </ul>
+      ) : (
+        <BottleForm productId={product.id} action={setBottleAction} />
+      )}
+
+      {decants.length > 0 ? (
+        <ul className="mt-2 space-y-2">
+          {decants.map((variant) => (
             <VariantRow key={variant.id} variant={variant} />
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-sm text-muted">No sizes yet — add a bottle or decant below.</p>
+        <p className="mt-4 text-sm text-muted">No decants yet.</p>
       )}
 
       <VariantForm productId={product.id} action={addVariantAction} />

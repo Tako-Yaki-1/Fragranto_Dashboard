@@ -2,7 +2,7 @@ import Link from "next/link";
 import { RangeToggle } from "@/components/range-toggle";
 import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
-import { formatPeso, kindLabel } from "@/lib/calc";
+import { formatPeso, sizeText } from "@/lib/calc";
 import { getDashboard, inventoryCounts, listProducts } from "@/lib/queries";
 import type { Range } from "@/lib/types";
 
@@ -105,7 +105,7 @@ export default async function DashboardPage({
                 </div>
                 {row.sizes.length > 0 && (
                   <p className="text-xs text-muted">
-                    {row.sizes.map((variant) => `${variant.sizeMl} ml ${kindLabel(variant.kind)} ×${variant.stock}`).join(" · ")}
+                    {row.sizes.map((variant) => `${sizeText(variant.kind, variant.sizeMl)} ×${variant.stock}`).join(" · ")}
                   </p>
                 )}
               </li>
@@ -150,7 +150,7 @@ export default async function DashboardPage({
               <li key={item.variantId} className="flex items-center justify-between gap-3 py-2">
                 <span className="text-sm">
                   {item.productName}
-                  <span className="text-muted"> · {item.sizeMl} ml {kindLabel(item.kind)}</span>
+                  <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
                 </span>
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs font-semibold ${

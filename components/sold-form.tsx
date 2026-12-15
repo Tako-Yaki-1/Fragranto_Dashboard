@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { recordSale } from "@/app/actions/sales";
-import { formatPeso, kindLabel, pesosToCentavos } from "@/lib/calc";
+import { formatPeso, pesosToCentavos, sizeText } from "@/lib/calc";
 import type { SellableVariant } from "@/lib/types";
 
 /** Eases the displayed amount toward its target; instant when motion is reduced. */
@@ -123,7 +123,7 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
             <option value="">{productId ? "Choose a size…" : "Pick a perfume first"}</option>
             {sizes.map((v) => (
               <option key={v.variantId} value={v.variantId} disabled={v.stock === 0}>
-                {v.sizeMl} ml {kindLabel(v.kind)} — {formatPeso(v.sellCents)} ({v.stock} left)
+                {sizeText(v.kind, v.sizeMl)} — {formatPeso(v.sellCents)} ({v.stock} left)
               </option>
             ))}
           </select>

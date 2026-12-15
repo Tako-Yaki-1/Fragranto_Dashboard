@@ -27,7 +27,7 @@ const products = [
     brand: "Maison",
     notes: "smoky amber, rose",
     variants: [
-      { sizeMl: 100, kind: "bottle", sellCents: 650000, costCents: 420000, stock: 3 },
+      { sizeMl: 0, kind: "bottle", sellCents: 650000, costCents: 420000, stock: 3 },
       { sizeMl: 10, kind: "decant", sellCents: 95000, costCents: 60000, stock: 12 },
       { sizeMl: 5, kind: "decant", sellCents: 55000, costCents: 35000, stock: 20 },
     ],
@@ -37,7 +37,7 @@ const products = [
     brand: "Atelier",
     notes: "oud, Turkish rose",
     variants: [
-      { sizeMl: 100, kind: "bottle", sellCents: 580000, costCents: 390000, stock: 2 },
+      { sizeMl: 0, kind: "bottle", sellCents: 580000, costCents: 390000, stock: 2 },
       { sizeMl: 10, kind: "decant", sellCents: 85000, costCents: 52000, stock: 9 },
       { sizeMl: 5, kind: "decant", sellCents: 48000, costCents: 30000, stock: 18 },
     ],

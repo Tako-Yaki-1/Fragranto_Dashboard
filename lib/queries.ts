@@ -1,5 +1,5 @@
 import { query } from "./db";
-import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant, VariantKind } from "./types";
+import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -55,35 +55,43 @@ export async function updateProduct(
 export async function addVariant(input: {
   productId: number;
   sizeMl: number;
-  kind?: VariantKind;
   sellCents: number;
   costCents: number;
   stock: number;
 }): Promise<number> {
   const { rows } = await query<{ id: number }>(
     `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [
-      input.productId,
-      input.sizeMl,
-      input.kind ?? "bottle",
-      input.sellCents,
-      input.costCents,
-      input.stock,
-    ],
+     VALUES ($1, $2, 'decant', $3, $4, $5) RETURNING id`,
+    [input.productId, input.sizeMl, input.sellCents, input.costCents, input.stock],
   );
   return rows[0].id;
 }
 
+/** Creates or updates the perfume's single whole-bottle row (no ml). */
+export async function setBottle(input: {
+  productId: number;
+  sellCents: number;
+  costCents: number;
+  stock: number;
+}): Promise<void> {
+  await query(
+    `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
+     VALUES ($1, 0, 'bottle', $2, $3, $4)
+     ON CONFLICT (product_id, size_ml, kind)
+     DO UPDATE SET sell_cents = EXCLUDED.sell_cents, cost_cents = EXCLUDED.cost_cents,
+                   stock = EXCLUDED.stock`,
+    [input.productId, input.sellCents, input.costCents, input.stock],
+  );
+}
+
 export async function updateVariant(
   id: number,
-  input: { sellCents: number; costCents: number; kind: VariantKind },
+  input: { sellCents: number; costCents: number },
 ): Promise<void> {
-  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3, kind = $4 WHERE id = $1", [
+  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3 WHERE id = $1", [
     id,
     input.sellCents,
     input.costCents,
-    input.kind,
   ]);
 }
 
@@ -119,6 +127,29 @@ export async function setProductImage(productId: number, mime: string, bytes: Bu
 
 export async function deleteProductImage(productId: number): Promise<void> {
   await query("DELETE FROM product_images WHERE product_id = $1", [productId]);
+}
+
+/**
+ * Deletes a perfume and its sizes only when it has no sales, so recorded revenue
+ * can never disappear. One statement keeps the check and the delete atomic.
+ */
+export async function deleteProduct(
+  id: number,
+): Promise<{ ok: true } | { ok: false; sales: number }> {
+  const { rows } = await query<{ sales: number }>(
+    `WITH blocked AS (
+       SELECT 1 FROM sales s JOIN variants v ON v.id = s.variant_id WHERE v.product_id = $1 LIMIT 1
+     ),
+     gone AS (
+       DELETE FROM variants WHERE product_id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+     ),
+     removed AS (
+       DELETE FROM products WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+     )
+     SELECT (SELECT count(*) FROM blocked)::int AS sales`,
+    [id],
+  );
+  return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
 }
 
 export async function getProductImage(

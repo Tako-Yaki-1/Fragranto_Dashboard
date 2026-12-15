@@ -2,9 +2,9 @@ import type { VariantKind } from "./types";
 
 const MANILA = "Asia/Manila";
 
-/** Lowercase label for badges and mid-sentence text: "decant" or "whole bottle". */
-export function kindLabel(kind: VariantKind): string {
-  return kind === "decant" ? "decant" : "whole bottle";
+/** What a row is called: decants carry their size, a whole bottle has none. */
+export function sizeText(kind: VariantKind, sizeMl: number): string {
+  return kind === "bottle" ? "whole bottle" : `${sizeMl} ml`;
 }
 
 /** Converts a peso amount (string or number) to integer centavos. Null when invalid or negative. */

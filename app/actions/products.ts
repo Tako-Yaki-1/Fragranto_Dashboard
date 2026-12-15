@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/auth";
-import { pesosToCentavos, kindLabel } from "@/lib/calc";
+import { pesosToCentavos } from "@/lib/calc";
 import { idFrom, text, wholeNumber } from "@/lib/validate";
 import {
   addVariant,
@@ -10,19 +10,17 @@ import {
   archiveProduct,
   archiveVariant,
   createProduct,
+  deleteProduct,
   deleteProductImage,
+  setBottle,
   setProductImage,
   updateProduct,
   updateVariant,
 } from "@/lib/queries";
-import type { FormState, VariantKind } from "@/lib/types";
+import type { FormState } from "@/lib/types";
 
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const MAX_IMAGE_BYTES = 1024 * 1024;
-
-function variantKind(value: FormDataEntryValue | null): VariantKind | null {
-  return value === "decant" || value === "bottle" ? value : null;
-}
 
 // Actions are public endpoints; the (app) layout does not guard them, so each checks the session.
 
@@ -85,23 +83,21 @@ export async function addVariantAction(_prev: FormState, fd: FormData): Promise<
   await requireAuth();
   const productId = idFrom(fd.get("productId"));
   const sizeMl = wholeNumber(fd.get("sizeMl"), 1, 1000);
-  const kind = variantKind(fd.get("kind"));
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
   const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
   const stock = wholeNumber(fd.get("stock"), 0, 100000);
 
   if (!productId) return { error: "Invalid product." };
   if (!sizeMl) return { error: "Size must be whole millilitres, 1–1000." };
-  if (!kind) return { error: "Choose decant or whole bottle." };
   if (sellCents === null) return { error: "Enter a valid selling price." };
   if (costCents === null) return { error: "Enter a valid cost." };
   if (stock === null) return { error: "Stock must be 0–100000." };
 
   try {
-    await addVariant({ productId, sizeMl, kind, sellCents, costCents, stock });
+    await addVariant({ productId, sizeMl, sellCents, costCents, stock });
   } catch (error) {
     if ((error as { code?: string }).code === "23505") {
-      return { error: `A ${sizeMl} ml ${kindLabel(kind)} already exists for this perfume.` };
+      return { error: `A ${sizeMl} ml decant already exists for this perfume.` };
     }
     throw error;
   }
@@ -109,25 +105,48 @@ export async function addVariantAction(_prev: FormState, fd: FormData): Promise<
   return { ok: true };
 }
 
+export async function setBottleAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const productId = idFrom(fd.get("productId"));
+  const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
+  const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
+  const stock = wholeNumber(fd.get("stock"), 0, 100000);
+
+  if (!productId) return { error: "Invalid product." };
+  if (sellCents === null) return { error: "Enter a valid selling price." };
+  if (costCents === null) return { error: "Enter a valid cost." };
+  if (stock === null) return { error: "Stock must be 0–100000." };
+
+  await setBottle({ productId, sellCents, costCents, stock });
+  refresh();
+  return { ok: true };
+}
+
 export async function updateVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAuth();
   const id = idFrom(fd.get("id"));
-  const kind = variantKind(fd.get("kind"));
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
   const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
 
   if (!id) return { error: "Invalid size." };
-  if (!kind) return { error: "Choose decant or whole bottle." };
   if (sellCents === null) return { error: "Enter a valid selling price." };
   if (costCents === null) return { error: "Enter a valid cost." };
 
-  try {
-    await updateVariant(id, { sellCents, costCents, kind });
-  } catch (error) {
-    if ((error as { code?: string }).code === "23505") {
-      return { error: `This perfume already has a ${kindLabel(kind)} in that size.` };
-    }
-    throw error;
+  await updateVariant(id, { sellCents, costCents });
+  refresh();
+  return { ok: true };
+}
+
+export async function deleteProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const id = idFrom(fd.get("id"));
+  if (!id) return { error: "Invalid product." };
+
+  const result = await deleteProduct(id);
+  if (!result.ok) {
+    return {
+      error: `This perfume has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead — deleting would erase that history.`,
+    };
   }
   refresh();
   return { ok: true };

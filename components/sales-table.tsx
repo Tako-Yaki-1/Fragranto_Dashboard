@@ -1,6 +1,6 @@
 import { deleteSaleAction } from "@/app/actions/sales";
 import { DeleteSaleButton } from "@/components/delete-sale-button";
-import { formatPeso, kindLabel } from "@/lib/calc";
+import { formatPeso, sizeText } from "@/lib/calc";
 import type { SaleRow } from "@/lib/types";
 
 const dateFormat = new Intl.DateTimeFormat("en-PH", {
@@ -37,7 +37,7 @@ export function SalesTable({ sales, highlightId }: { sales: SaleRow[]; highlight
 
             <span className="text-sm">
               {sale.productName}
-              <span className="text-muted"> · {sale.sizeMl} ml {kindLabel(sale.kind)}</span>
+              <span className="text-muted"> · {sizeText(sale.kind, sale.sizeMl)}</span>
             </span>
 
             <span className="text-sm text-muted sm:text-right sm:text-ink">×{sale.qty}</span>
