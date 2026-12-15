@@ -8,7 +8,7 @@ import {
 import type { ProductWithVariants } from "@/lib/types";
 import { ArchiveProductButton } from "./archive-product-button";
 import { BottleForm } from "./bottle-form";
-import { DeleteProductButton } from "./delete-product-button";
+import { DeleteButton } from "./delete-button";
 import { ProductForm } from "./product-form";
 import { ProductImage } from "./product-image";
 import { VariantForm } from "./variant-form";
@@ -53,9 +53,10 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
             <input type="hidden" name="archived" value={product.archived ? "false" : "true"} />
             <ArchiveProductButton archived={product.archived} />
           </form>
-          <DeleteProductButton
-            productId={product.id}
-            productName={product.name}
+          <DeleteButton
+            id={product.id}
+            name={product.name}
+            description="This removes the perfume, its sizes and its photo. It cannot be undone."
             action={deleteProductAction}
           />
         </div>

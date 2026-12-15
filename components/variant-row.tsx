@@ -3,7 +3,13 @@
 import { useActionState } from "react";
 import { formatPeso, sizeText } from "@/lib/calc";
 import type { FormState, Variant } from "@/lib/types";
-import { adjustStockAction, archiveVariantAction, updateVariantAction } from "@/app/actions/products";
+import {
+  adjustStockAction,
+  archiveVariantAction,
+  deleteVariantAction,
+  updateVariantAction,
+} from "@/app/actions/products";
+import { DeleteButton } from "./delete-button";
 
 export function VariantRow({ variant }: { variant: Variant }) {
   const [stockState, stockAction, stockPending] = useActionState(adjustStockAction, {});
@@ -27,13 +33,25 @@ export function VariantRow({ variant }: { variant: Variant }) {
           {variant.stock} in stock
         </span>
         {variant.archived && <span className="text-xs font-medium text-muted">Archived</span>}
-        <form action={archiveVariantAction} className="ml-auto">
-          <input type="hidden" name="id" value={variant.id} />
-          <input type="hidden" name="archived" value={variant.archived ? "false" : "true"} />
-          <button type="submit" className="btn btn-danger !min-h-9 !px-3 !text-xs">
-            {variant.archived ? "Restore" : "Archive"}
-          </button>
-        </form>
+        <div className="ml-auto flex items-center gap-2">
+          <form action={archiveVariantAction}>
+            <input type="hidden" name="id" value={variant.id} />
+            <input type="hidden" name="archived" value={variant.archived ? "false" : "true"} />
+            <button type="submit" className="btn btn-danger !min-h-9 !px-3 !text-xs">
+              {variant.archived ? "Restore" : "Archive"}
+            </button>
+          </form>
+          <DeleteButton
+            id={variant.id}
+            name={sizeText(variant.kind, variant.sizeMl)}
+            description={
+              variant.kind === "bottle"
+                ? "This removes the full bottle from this perfume. It cannot be undone."
+                : "This removes this decant size from the perfume. It cannot be undone."
+            }
+            action={deleteVariantAction}
+          />
+        </div>
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">

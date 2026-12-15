@@ -171,6 +171,37 @@ test("deleting a perfume with sales is refused", async () => {
   await resetDb();
 });
 
+test("deleting a size removes only that size, and is refused once it has a sale", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  const keep = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 1 });
+  const drop = await q.addVariant({ productId, sizeMl: 50, sellCents: 200000, costCents: 90000, stock: 1 });
+
+  assert.deepEqual(await q.deleteVariant(drop), { ok: true });
+  let [product] = await q.listProducts();
+  assert.deepEqual(
+    product.variants.map((v) => v.id),
+    [keep],
+  );
+
+  await q.createSale({
+    variantId: keep,
+    qty: 1,
+    unitSellCents: 100000,
+    extraCostCents: 0,
+    buyerName: null,
+    soldAt: new Date(),
+  });
+  assert.deepEqual(await q.deleteVariant(keep), { ok: false, sales: 1 });
+  [product] = await q.listProducts();
+  assert.deepEqual(
+    product.variants.map((v) => v.id),
+    [keep],
+  );
+
+  await resetDb();
+});
+
 test("unsized product names list only active perfumes with no active size", async () => {
   await resetDb();
 

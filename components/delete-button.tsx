@@ -4,12 +4,14 @@ import { useActionState, useId, useRef } from "react";
 import type { FormState } from "@/lib/types";
 
 type Props = {
-  productId: number;
-  productName: string;
+  id: number;
+  name: string;
+  description: string;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
 };
 
-export function DeleteProductButton({ productId, productName, action }: Props) {
+/** Armed confirm for a destructive delete: native dialog, so focus and Esc come free. */
+export function DeleteButton({ id, name, description, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -26,11 +28,9 @@ export function DeleteProductButton({ productId, productName, action }: Props) {
 
       <dialog ref={dialog} aria-labelledby={titleId} className="confirm-dialog fade-in">
         <h1 id={titleId} className="font-display text-2xl font-semibold">
-          Delete “{productName}”?
+          Delete “{name}”?
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          This removes the perfume, its sizes and its photo. It cannot be undone.
-        </p>
+        <p className="mt-2 text-sm text-muted">{description}</p>
 
         {state.error && (
           <p role="alert" className="mt-3 rounded-lg bg-accent-soft p-3 text-sm text-accent">
@@ -39,7 +39,7 @@ export function DeleteProductButton({ productId, productName, action }: Props) {
         )}
 
         <form action={formAction} className="mt-5 flex flex-wrap justify-end gap-2">
-          <input type="hidden" name="id" value={productId} />
+          <input type="hidden" name="id" value={id} />
           <button
             type="button"
             autoFocus

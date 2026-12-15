@@ -12,6 +12,7 @@ import {
   createProduct,
   deleteProduct,
   deleteProductImage,
+  deleteVariant,
   setBottle,
   setProductImage,
   updateProduct,
@@ -181,6 +182,21 @@ export async function archiveVariantAction(fd: FormData): Promise<void> {
   if (!id) return;
   await archiveVariant(id, String(fd.get("archived")) === "true");
   refresh();
+}
+
+export async function deleteVariantAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const id = idFrom(fd.get("id"));
+  if (!id) return { error: "Invalid size." };
+
+  const result = await deleteVariant(id);
+  if (!result.ok) {
+    return {
+      error: `This size has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead — deleting would erase that history.`,
+    };
+  }
+  refresh();
+  return { ok: true };
 }
 
 export async function setProductImageAction(_prev: FormState, fd: FormData): Promise<FormState> {

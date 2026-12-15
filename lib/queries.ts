@@ -152,6 +152,23 @@ export async function deleteProduct(
   return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
 }
 
+/** Same guard as deleting a perfume, for one size. */
+export async function deleteVariant(
+  id: number,
+): Promise<{ ok: true } | { ok: false; sales: number }> {
+  const { rows } = await query<{ sales: number }>(
+    `WITH blocked AS (
+       SELECT 1 FROM sales WHERE variant_id = $1 LIMIT 1
+     ),
+     gone AS (
+       DELETE FROM variants WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+     )
+     SELECT (SELECT count(*) FROM blocked)::int AS sales`,
+    [id],
+  );
+  return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
+}
+
 export async function getProductImage(
   productId: number,
 ): Promise<{ mime: string; bytes: Buffer } | null> {
