@@ -3,7 +3,7 @@ import { RangeToggle } from "@/components/range-toggle";
 import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso } from "@/lib/calc";
-import { getDashboard, inventoryCounts } from "@/lib/queries";
+import { getDashboard, inventoryCounts, listProducts } from "@/lib/queries";
 import type { Range } from "@/lib/types";
 
 const RANGES: Range[] = ["day", "week", "month", "year"];
@@ -26,8 +26,23 @@ export default async function DashboardPage({
 }) {
   const { range: raw } = await searchParams;
   const range = RANGES.find((r) => r === raw) ?? "day";
-  const [dash, counts] = await Promise.all([getDashboard(range), inventoryCounts()]);
+  const [dash, counts, products] = await Promise.all([
+    getDashboard(range),
+    inventoryCounts(),
+    listProducts(),
+  ]);
   const hint = HINTS[range];
+  const stockRows = products
+    .filter((product) => !product.archived)
+    .map((product) => {
+      const sizes = product.variants.filter((variant) => !variant.archived);
+      return {
+        id: product.id,
+        name: product.name,
+        sizes,
+        units: sizes.reduce((sum, variant) => sum + variant.stock, 0),
+      };
+    });
 
   return (
     <div className="space-y-6">
@@ -60,6 +75,43 @@ export default async function DashboardPage({
             <dd className="font-display text-2xl font-semibold tabular-nums">{counts.units}</dd>
           </div>
         </dl>
+      </section>
+
+      <section aria-labelledby="stock" className="card">
+        <h2 id="stock" className="font-display text-xl font-semibold">
+          Stock by perfume
+        </h2>
+        {stockRows.length === 0 ? (
+          <p className="mt-3 text-sm text-muted">
+            No perfumes yet.{" "}
+            <Link href="/products" className="underline">
+              Add one
+            </Link>
+            .
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {stockRows.map((row) => (
+              <li key={row.id} className="py-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-sm font-medium">{row.name}</span>
+                  {row.sizes.length === 0 ? (
+                    <span className="text-sm text-muted">No sizes yet</span>
+                  ) : (
+                    <span className="font-display text-lg font-semibold tabular-nums">
+                      {row.units} unit{row.units === 1 ? "" : "s"}
+                    </span>
+                  )}
+                </div>
+                {row.sizes.length > 0 && (
+                  <p className="text-xs text-muted">
+                    {row.sizes.map((variant) => `${variant.sizeMl} ml ×${variant.stock}`).join(" · ")}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="chart" className="card">
