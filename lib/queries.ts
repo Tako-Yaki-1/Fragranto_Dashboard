@@ -1,5 +1,5 @@
 import { query } from "./db";
-import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
+import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant, VariantKind } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -10,9 +10,9 @@ const PRODUCT_SELECT = `
          COALESCE(
            json_agg(
              json_build_object(
-               'id', v.id, 'sizeMl', v.size_ml, 'sellCents', v.sell_cents,
+               'id', v.id, 'sizeMl', v.size_ml, 'kind', v.kind, 'sellCents', v.sell_cents,
                'costCents', v.cost_cents, 'stock', v.stock, 'archived', v.archived
-             ) ORDER BY v.size_ml
+             ) ORDER BY v.size_ml, v.kind
            ) FILTER (WHERE v.id IS NOT NULL),
            '[]'
          ) AS variants
@@ -55,26 +55,35 @@ export async function updateProduct(
 export async function addVariant(input: {
   productId: number;
   sizeMl: number;
+  kind?: VariantKind;
   sellCents: number;
   costCents: number;
   stock: number;
 }): Promise<number> {
   const { rows } = await query<{ id: number }>(
-    `INSERT INTO variants (product_id, size_ml, sell_cents, cost_cents, stock)
-     VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-    [input.productId, input.sizeMl, input.sellCents, input.costCents, input.stock],
+    `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
+     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    [
+      input.productId,
+      input.sizeMl,
+      input.kind ?? "bottle",
+      input.sellCents,
+      input.costCents,
+      input.stock,
+    ],
   );
   return rows[0].id;
 }
 
 export async function updateVariant(
   id: number,
-  input: { sellCents: number; costCents: number },
+  input: { sellCents: number; costCents: number; kind: VariantKind },
 ): Promise<void> {
-  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3 WHERE id = $1", [
+  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3, kind = $4 WHERE id = $1", [
     id,
     input.sellCents,
     input.costCents,
+    input.kind,
   ]);
 }
 
@@ -125,13 +134,13 @@ export async function getProductImage(
 export async function listSellableVariants(): Promise<SellableVariant[]> {
   const { rows } = await query<SellableVariant>(
     `SELECT v.id AS "variantId", p.id AS "productId", p.name AS "productName", p.brand,
-            v.size_ml AS "sizeMl", v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock,
+            v.size_ml AS "sizeMl", v.kind, v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock,
             (i.product_id IS NOT NULL) AS "hasImage", i.updated_at::text AS "imageVersion"
      FROM variants v
      JOIN products p ON p.id = v.product_id
      LEFT JOIN product_images i ON i.product_id = p.id
      WHERE NOT v.archived AND NOT p.archived
-     ORDER BY p.name, v.size_ml`,
+     ORDER BY p.name, v.size_ml, v.kind`,
   );
   return rows;
 }
@@ -203,7 +212,7 @@ export async function listSales(limit = 100): Promise<SaleRow[]> {
       profitCents: string;
     }
   >(
-    `SELECT s.id, s.sold_at AS "soldAt", p.name AS "productName", v.size_ml AS "sizeMl",
+    `SELECT s.id, s.sold_at AS "soldAt", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
             s.qty, s.unit_sell_cents AS "unitSellCents", s.extra_cost_cents AS "extraCostCents",
             s.buyer_name AS "buyerName",
             (s.qty::bigint * s.unit_sell_cents)::text AS "revenueCents",
@@ -278,11 +287,11 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
   const { rows: lowStock } = await query<LowStock>(
-    `SELECT v.id AS "variantId", p.name AS "productName", v.size_ml AS "sizeMl", v.stock
+    `SELECT v.id AS "variantId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind, v.stock
      FROM variants v
      JOIN products p ON p.id = v.product_id
      WHERE NOT v.archived AND NOT p.archived AND v.stock <= 2
-     ORDER BY v.stock, p.name, v.size_ml
+     ORDER BY v.stock, p.name, v.size_ml, v.kind
      LIMIT 5`,
   );
 

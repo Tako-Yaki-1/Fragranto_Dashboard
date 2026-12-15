@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { formatPeso } from "@/lib/calc";
+import { formatPeso, kindLabel } from "@/lib/calc";
 import type { FormState, Variant } from "@/lib/types";
 import { adjustStockAction, archiveVariantAction, updateVariantAction } from "@/app/actions/products";
 
@@ -13,6 +13,9 @@ export function VariantRow({ variant }: { variant: Variant }) {
     <li className={`rounded-xl border border-line p-3 ${variant.archived ? "opacity-55" : ""}`}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span className="min-w-16 font-display text-lg font-semibold">{variant.sizeMl} ml</span>
+        <span className="rounded-full bg-bg px-2 py-0.5 text-xs font-semibold text-muted">
+          {kindLabel(variant.kind)}
+        </span>
         <span className="text-sm">
           {formatPeso(variant.sellCents)}
           <span className="text-muted"> · cost {formatPeso(variant.costCents)}</span>
@@ -45,7 +48,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
               defaultValue="1"
               min="1"
               className="field"
-              aria-label={`Quantity to adjust for ${variant.sizeMl} ml`}
+              aria-label={`Quantity to adjust for ${variant.sizeMl} ml ${kindLabel(variant.kind)}`}
             />
           </label>
           <button type="submit" name="op" value="in" disabled={stockPending} className="btn btn-outline">
@@ -57,9 +60,16 @@ export function VariantRow({ variant }: { variant: Variant }) {
         </form>
 
         <details className="rounded-lg">
-          <summary className="btn btn-outline !min-h-9 w-fit !px-3 !text-xs">Edit price</summary>
+          <summary className="btn btn-outline !min-h-9 w-fit !px-3 !text-xs">Edit</summary>
           <form action={editAction} className="mt-2 flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={variant.id} />
+            <label>
+              <span className="label">Type</span>
+              <select name="kind" defaultValue={variant.kind} className="field !w-36">
+                <option value="bottle">Whole bottle</option>
+                <option value="decant">Decant</option>
+              </select>
+            </label>
             <label>
               <span className="label">Sell ₱</span>
               <input

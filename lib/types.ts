@@ -1,5 +1,7 @@
 export type FormState = { error?: string; ok?: boolean };
 
+export type VariantKind = "decant" | "bottle";
+
 export type Product = {
   id: number;
   name: string;
@@ -13,6 +15,7 @@ export type Product = {
 export type Variant = {
   id: number;
   sizeMl: number;
+  kind: VariantKind;
   sellCents: number;
   costCents: number;
   stock: number;
@@ -27,6 +30,7 @@ export type SellableVariant = {
   productName: string;
   brand: string | null;
   sizeMl: number;
+  kind: VariantKind;
   sellCents: number;
   costCents: number;
   stock: number;
@@ -39,6 +43,7 @@ export type SaleRow = {
   soldAt: string;
   productName: string;
   sizeMl: number;
+  kind: VariantKind;
   qty: number;
   unitSellCents: number;
   extraCostCents: number;
@@ -60,6 +65,7 @@ export type LowStock = {
   variantId: number;
   productName: string;
   sizeMl: number;
+  kind: VariantKind;
   stock: number;
 };
 

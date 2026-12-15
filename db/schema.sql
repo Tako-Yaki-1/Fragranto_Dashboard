@@ -11,12 +11,13 @@ CREATE TABLE IF NOT EXISTS variants (
   id          serial PRIMARY KEY,
   product_id  int NOT NULL REFERENCES products(id),
   size_ml     int NOT NULL CHECK (size_ml > 0),
+  kind        text NOT NULL DEFAULT 'bottle' CHECK (kind IN ('decant', 'bottle')),
   sell_cents  int NOT NULL CHECK (sell_cents >= 0),
   cost_cents  int NOT NULL CHECK (cost_cents >= 0),
   stock       int NOT NULL DEFAULT 0 CHECK (stock >= 0),
   archived    boolean NOT NULL DEFAULT false,
   created_at  timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (product_id, size_ml)
+  UNIQUE (product_id, size_ml, kind)
 );
 
 CREATE TABLE IF NOT EXISTS sales (
@@ -40,3 +41,14 @@ CREATE TABLE IF NOT EXISTS product_images (
 
 CREATE INDEX IF NOT EXISTS variants_product_id_idx ON variants (product_id);
 CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at);
+
+-- Upgrade an older database to the decant/whole-bottle split; no-op on a fresh one.
+ALTER TABLE variants ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'bottle'
+  CHECK (kind IN ('decant', 'bottle'));
+ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_product_id_size_ml_key;
+DO $$
+BEGIN
+  ALTER TABLE variants ADD CONSTRAINT variants_product_id_size_ml_kind_key
+    UNIQUE (product_id, size_ml, kind);
+EXCEPTION WHEN duplicate_table THEN NULL;
+END $$;

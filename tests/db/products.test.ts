@@ -52,7 +52,7 @@ test("updates product metadata and variant price", async () => {
   const [product] = await q.listProducts();
   await q.updateProduct(product.id, { name: "Noir Oud Intense", brand: null, notes: "smoky, amber" });
   const variant = product.variants[0];
-  await q.updateVariant(variant.id, { sellCents: 95000, costCents: 41000 });
+  await q.updateVariant(variant.id, { sellCents: 95000, costCents: 41000, kind: "decant" });
 
   const [updated] = await q.listProducts();
   assert.equal(updated.name, "Noir Oud Intense");
@@ -104,6 +104,28 @@ test("inventory counts skip archived rows and zero stock", async () => {
 
   await resetDb();
   assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
+});
+
+test("the same size can be a decant and a whole bottle", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  const base = { productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 1 };
+
+  await q.addVariant({ ...base, kind: "decant" });
+  await q.addVariant({ ...base, kind: "bottle" });
+
+  const sellable = await q.listSellableVariants();
+  assert.deepEqual(
+    sellable.map((v) => v.kind),
+    ["bottle", "decant"],
+  );
+
+  await assert.rejects(
+    q.addVariant({ ...base, kind: "decant" }),
+    (error: { code?: string }) => error.code === "23505",
+  );
+
+  await resetDb();
 });
 
 test("unsized product names list only active perfumes with no active size", async () => {

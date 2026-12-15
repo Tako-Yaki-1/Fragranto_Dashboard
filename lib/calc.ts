@@ -1,4 +1,11 @@
+import type { VariantKind } from "./types";
+
 const MANILA = "Asia/Manila";
+
+/** Lowercase label for badges and mid-sentence text: "decant" or "whole bottle". */
+export function kindLabel(kind: VariantKind): string {
+  return kind === "decant" ? "decant" : "whole bottle";
+}
 
 /** Converts a peso amount (string or number) to integer centavos. Null when invalid or negative. */
 export function pesosToCentavos(input: string | number | null): number | null {
