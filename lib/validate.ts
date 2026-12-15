@@ -13,6 +13,9 @@ export function wholeNumber(fd: FormDataEntryValue | null, min: number, max: num
   return n >= min && n <= max ? n : null;
 }
 
+/** Largest value a Postgres `serial` id can hold. */
+const MAX_ID = 2_147_483_647;
+
 export function idFrom(fd: FormDataEntryValue | null): number | null {
-  return wholeNumber(fd, 1, Number.MAX_SAFE_INTEGER);
+  return wholeNumber(fd, 1, MAX_ID);
 }

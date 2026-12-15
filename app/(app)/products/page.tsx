@@ -1,9 +1,11 @@
 import { createProductAction } from "@/app/actions/products";
 import { ProductCard } from "@/components/product-card";
 import { ProductForm } from "@/components/product-form";
+import { requireAuth } from "@/lib/auth";
 import { inventoryCounts, listProducts } from "@/lib/queries";
 
 export default async function ProductsPage() {
+  await requireAuth();
   const [products, counts] = await Promise.all([listProducts(), inventoryCounts()]);
 
   return (

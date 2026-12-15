@@ -4,6 +4,7 @@ import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso, sizeText } from "@/lib/calc";
 import { getDashboard, inventoryCounts, listProducts } from "@/lib/queries";
+import { requireAuth } from "@/lib/auth";
 import type { Range } from "@/lib/types";
 
 const RANGES: Range[] = ["day", "week", "month", "year"];
@@ -24,6 +25,7 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ range?: string }>;
 }) {
+  await requireAuth();
   const { range: raw } = await searchParams;
   const range = RANGES.find((r) => r === raw) ?? "day";
   const [dash, counts, products] = await Promise.all([

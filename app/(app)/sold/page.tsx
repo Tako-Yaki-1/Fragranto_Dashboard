@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SoldForm } from "@/components/sold-form";
 import { manilaToday } from "@/lib/calc";
+import { requireAuth } from "@/lib/auth";
 import { listSellableVariants, listUnsizedProductNames } from "@/lib/queries";
 
 export default async function SoldPage() {
+  await requireAuth();
   const [variants, unsized] = await Promise.all([listSellableVariants(), listUnsizedProductNames()]);
   const today = manilaToday();
 

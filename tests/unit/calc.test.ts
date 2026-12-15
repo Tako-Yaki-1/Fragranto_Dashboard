@@ -20,6 +20,9 @@ test("pesos to centavos is exact", () => {
   assert.equal(pesosToCentavos("-1"), null);
   assert.equal(pesosToCentavos(null), null);
   assert.equal(pesosToCentavos(Number.POSITIVE_INFINITY), null);
+  assert.equal(pesosToCentavos("10000000"), 1000000000); // the largest allowed amount
+  assert.equal(pesosToCentavos("10000000.01"), null); // above the cap
+  assert.equal(pesosToCentavos("99999999999"), null);
 });
 
 test("format peso", () => {

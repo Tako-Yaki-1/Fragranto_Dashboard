@@ -7,14 +7,18 @@ export function sizeText(kind: VariantKind, sizeMl: number): string {
   return kind === "bottle" ? "full bottle" : `${sizeMl} ml`;
 }
 
-/** Converts a peso amount (string or number) to integer centavos. Null when invalid or negative. */
+/** Largest amount accepted for one price or cost: 10,000,000 pesos, safely inside Postgres's int range. */
+const MAX_CENTAVOS = 1_000_000_000;
+
+/** Converts a peso amount (string or number) to integer centavos. Null when invalid, negative or too large. */
 export function pesosToCentavos(input: string | number | null): number | null {
   if (input === null) return null;
   const cleaned = typeof input === "string" ? input.replace(/[,\s]/g, "") : input;
   if (cleaned === "") return null;
   const pesos = Number(cleaned);
   if (!Number.isFinite(pesos) || pesos < 0) return null;
-  return Math.round(pesos * 100);
+  const centavos = Math.round(pesos * 100);
+  return centavos <= MAX_CENTAVOS ? centavos : null;
 }
 
 export function formatPeso(cents: number): string {

@@ -340,7 +340,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      JOIN products p ON p.id = v.product_id
      WHERE NOT v.archived AND NOT p.archived AND v.stock <= 2
      ORDER BY v.stock, p.name, v.size_ml, v.kind
-     LIMIT 5`,
+     LIMIT 20`,
   );
 
   return {

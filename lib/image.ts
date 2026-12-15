@@ -9,6 +9,9 @@ export async function toJpeg(file: File): Promise<Blob> {
   canvas.height = Math.round(bitmap.height * scale);
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas unavailable");
+  // JPEG has no transparency, so paint white first or transparent PNGs turn black.
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return new Promise((resolve, reject) =>
