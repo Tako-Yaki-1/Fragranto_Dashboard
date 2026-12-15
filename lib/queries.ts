@@ -309,7 +309,8 @@ export async function listSales(limit = 100): Promise<SaleRow[]> {
       profitCents: string;
     }
   >(
-    `SELECT s.id, s.sold_at AS "soldAt", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
+    `SELECT s.id, s.sold_at AS "soldAt", s.variant_id AS "variantId", v.product_id AS "productId",
+            p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
             s.qty, s.unit_sell_cents AS "unitSellCents", s.unit_cost_cents AS "unitCostCents",
             s.extra_cost_cents AS "extraCostCents",
             s.buyer_name AS "buyerName",
@@ -330,10 +331,11 @@ export async function listSales(limit = 100): Promise<SaleRow[]> {
   }));
 }
 
-/** Edits a recorded sale; the stock moves by the difference in quantity. */
+/** Edits a recorded sale; stock moves between sizes or by the difference in quantity. */
 export async function updateSale(
   id: number,
   input: {
+    variantId: number;
     qty: number;
     unitSellCents: number;
     unitCostCents: number;
@@ -342,24 +344,38 @@ export async function updateSale(
     soldAt: Date;
   },
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  // One statement: the sale only changes when the variant has enough stock for the new quantity.
+  // One statement: moving to another size only restores the old stock once the new size
+  // has committed its units, so a refused move leaves both sizes untouched.
   const { rows } = await query<{ id: number }>(
     `WITH cur AS (
        SELECT variant_id, qty FROM sales WHERE id = $1
      ),
-     stocked AS (
-       UPDATE variants v SET stock = v.stock + cur.qty - $2
+     take AS (
+       UPDATE variants v SET stock = v.stock - $3
        FROM cur
-       WHERE v.id = cur.variant_id AND v.stock + cur.qty - $2 >= 0
+       WHERE v.id = $2 AND v.id <> cur.variant_id AND v.stock >= $3 AND NOT v.archived
+       RETURNING v.id
+     ),
+     restore AS (
+       UPDATE variants v SET stock = v.stock + cur.qty
+       FROM cur
+       WHERE v.id = cur.variant_id AND EXISTS (SELECT 1 FROM take)
+       RETURNING v.id
+     ),
+     same AS (
+       UPDATE variants v SET stock = v.stock + cur.qty - $3
+       FROM cur
+       WHERE v.id = $2 AND v.id = cur.variant_id AND v.stock + cur.qty - $3 >= 0
        RETURNING v.id
      )
      UPDATE sales
-     SET qty = $2, unit_sell_cents = $3, unit_cost_cents = $4,
-         extra_cost_cents = $5, buyer_name = $6, sold_at = $7
-     WHERE id = $1 AND EXISTS (SELECT 1 FROM stocked)
+     SET variant_id = $2, qty = $3, unit_sell_cents = $4, unit_cost_cents = $5,
+         extra_cost_cents = $6, buyer_name = $7, sold_at = $8
+     WHERE id = $1 AND (EXISTS (SELECT 1 FROM take) OR EXISTS (SELECT 1 FROM same))
      RETURNING id`,
     [
       id,
+      input.variantId,
       input.qty,
       input.unitSellCents,
       input.unitCostCents,
@@ -368,7 +384,7 @@ export async function updateSale(
       input.soldAt,
     ],
   );
-  if (rows.length === 0) return { ok: false, error: "Not enough stock for that quantity." };
+  if (rows.length === 0) return { ok: false, error: "Not enough stock for that size or quantity." };
   return { ok: true };
 }
 

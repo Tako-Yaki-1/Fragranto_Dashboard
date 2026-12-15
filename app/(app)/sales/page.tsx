@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ClearSaleHighlight } from "@/components/clear-sale-highlight";
 import { SalesTable } from "@/components/sales-table";
 import { requireAuth } from "@/lib/auth";
-import { listSales } from "@/lib/queries";
+import { listSales, listSellableVariants } from "@/lib/queries";
 
 const STEP = 100;
 const MAX = 1000;
@@ -19,7 +19,7 @@ export default async function SalesPage({
   const requested = Number(params.limit);
   const limit = Number.isInteger(requested) && requested > STEP ? Math.min(requested, MAX) : STEP;
 
-  const sales = await listSales(limit);
+  const [sales, variants] = await Promise.all([listSales(limit), listSellableVariants()]);
   const newId = Number(params.new);
   const highlightId = Number.isInteger(newId) && newId > 0 ? newId : null;
   const maybeMore = sales.length === limit && limit < MAX;
@@ -47,7 +47,7 @@ export default async function SalesPage({
           </Link>
         </div>
       ) : (
-        <SalesTable sales={sales} highlightId={highlightId} />
+        <SalesTable sales={sales} variants={variants} highlightId={highlightId} />
       )}
 
       {maybeMore && (

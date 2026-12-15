@@ -40,6 +40,8 @@ export type SellableVariant = {
 
 export type SaleRow = {
   id: number;
+  variantId: number;
+  productId: number;
   soldAt: string;
   productName: string;
   sizeMl: number;

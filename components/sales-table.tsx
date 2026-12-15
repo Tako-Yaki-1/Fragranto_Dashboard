@@ -1,7 +1,15 @@
-import type { SaleRow } from "@/lib/types";
+import type { SaleRow, SellableVariant } from "@/lib/types";
 import { ROW, SaleRowItem } from "./sale-row";
 
-export function SalesTable({ sales, highlightId }: { sales: SaleRow[]; highlightId?: number | null }) {
+export function SalesTable({
+  sales,
+  variants,
+  highlightId,
+}: {
+  sales: SaleRow[];
+  variants: SellableVariant[];
+  highlightId?: number | null;
+}) {
   return (
     <div className="card !p-0 overflow-hidden">
       <div
@@ -18,7 +26,12 @@ export function SalesTable({ sales, highlightId }: { sales: SaleRow[]; highlight
 
       <ul>
         {sales.map((sale) => (
-          <SaleRowItem key={sale.id} sale={sale} highlight={sale.id === highlightId} />
+          <SaleRowItem
+            key={sale.id}
+            sale={sale}
+            variants={variants.filter((v) => v.productId === sale.productId)}
+            highlight={sale.id === highlightId}
+          />
         ))}
       </ul>
     </div>

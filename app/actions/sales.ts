@@ -47,6 +47,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
 export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAuth();
   const id = idFrom(fd.get("id"));
+  const variantId = idFrom(fd.get("variantId"));
   const qty = wholeNumber(fd.get("qty"), 1, 100);
   const unitSellCents = pesosToCentavos(String(fd.get("unitSell") ?? ""));
   const unitCostCents = pesosToCentavos(String(fd.get("unitCost") ?? ""));
@@ -56,6 +57,7 @@ export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<
   const soldAt = manilaDateToTimestamp(String(fd.get("soldDate") ?? ""));
 
   if (!id) return { error: "Invalid sale." };
+  if (!variantId) return { error: "Choose a size." };
   if (!qty) return { error: "Quantity must be 1–100." };
   if (unitSellCents === null) return { error: "Enter a valid selling price." };
   if (unitCostCents === null) return { error: "Enter a valid cost." };
@@ -64,6 +66,7 @@ export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<
   if (!soldAt) return { error: "That date is in the future or invalid." };
 
   const result = await updateSale(id, {
+    variantId,
     qty,
     unitSellCents,
     unitCostCents,

@@ -3,14 +3,22 @@
 import { useActionState, useEffect, useState } from "react";
 import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
 import { formatPeso, manilaToday, sizeText } from "@/lib/calc";
-import type { SaleRow } from "@/lib/types";
+import type { SaleRow, SellableVariant } from "@/lib/types";
 import { DeleteSaleButton } from "./delete-sale-button";
 
 export const ROW = "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_7rem_5.5rem] sm:items-center sm:gap-3";
 const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
 
-export function SaleRowItem({ sale, highlight }: { sale: SaleRow; highlight: boolean }) {
+export function SaleRowItem({
+  sale,
+  variants,
+  highlight,
+}: {
+  sale: SaleRow;
+  variants: SellableVariant[];
+  highlight: boolean;
+}) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, pending] = useActionState(updateSaleAction, {});
 
@@ -67,6 +75,23 @@ export function SaleRowItem({ sale, highlight }: { sale: SaleRow; highlight: boo
         >
           <input type="hidden" name="id" value={sale.id} />
           <div className="grid gap-2 sm:grid-cols-3">
+            <label>
+              <span className="label">Size sold</span>
+              <select name="variantId" defaultValue={sale.variantId} className="field">
+                {!variants.some((v) => v.variantId === sale.variantId) && (
+                  <option value={sale.variantId}>{sizeText(sale.kind, sale.sizeMl)} — not for sale</option>
+                )}
+                {variants.map((v) => (
+                  <option
+                    key={v.variantId}
+                    value={v.variantId}
+                    disabled={v.stock === 0 && v.variantId !== sale.variantId}
+                  >
+                    {sizeText(v.kind, v.sizeMl)} — {formatPeso(v.sellCents)} ({v.stock} left)
+                  </option>
+                ))}
+              </select>
+            </label>
             <label>
               <span className="label">Date sold</span>
               <input
@@ -130,7 +155,9 @@ export function SaleRowItem({ sale, highlight }: { sale: SaleRow; highlight: boo
                 {state.error}
               </p>
             ) : (
-              <p className="text-xs text-muted">Changing the quantity takes the difference out of stock.</p>
+              <p className="text-xs text-muted">
+                Changing the size or quantity moves stock between sizes.
+              </p>
             )}
             <button type="submit" disabled={pending} className="btn btn-primary !min-h-11">
               {pending ? "Saving…" : "Save changes"}

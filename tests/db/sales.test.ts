@@ -129,6 +129,8 @@ test("sales list is newest first with revenue and profit", async () => {
   assert.deepEqual(list[0], {
     id: list[0].id,
     soldAt: "2026-03-10T04:00:00.000Z",
+    variantId,
+    productId: 1,
     productName: "Test Noir",
     sizeMl: 50,
     kind: "decant",
@@ -152,6 +154,7 @@ test("editing a sale saves the fields and moves stock by the difference", async 
   const [row] = await q.listSales();
 
   const edit = (qty: number) => ({
+    variantId,
     qty,
     unitSellCents: 260000,
     unitCostCents: 130000,
@@ -183,6 +186,66 @@ test("editing a sale saves the fields and moves stock by the difference", async 
   // A missing sale changes nothing.
   assert.equal((await q.updateSale(999999, edit(1))).ok, false);
   assert.equal(await stockOf(variantId), 4);
+});
+
+test("editing a sale to another size moves stock between them", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Move Test", brand: null, notes: null });
+  await q.setBottle({ productId, sellCents: 500000, costCents: 300000, stock: 1 });
+  const decantId = await q.addVariant({
+    productId,
+    sizeMl: 10,
+    sellCents: 90000,
+    costCents: 50000,
+    stock: 2,
+  });
+  const variants = (await q.listProducts())[0].variants;
+  const bottleId = variants.find((v) => v.kind === "bottle")!.id;
+
+  const created = await q.createSale({
+    variantId: bottleId,
+    qty: 1,
+    unitSellCents: 500000,
+    extraCostCents: 0,
+    buyerName: null,
+    soldAt: new Date("2026-04-01T12:00:00+08:00"),
+  });
+  assert.equal(created.ok, true);
+  assert.equal(await stockOf(bottleId), 0);
+
+  const edit = (targetId: number, qty: number) => ({
+    variantId: targetId,
+    qty,
+    unitSellCents: 90000,
+    unitCostCents: 50000,
+    extraCostCents: 0,
+    buyerName: null,
+    soldAt: new Date("2026-04-01T12:00:00+08:00"),
+  });
+  const [row] = await q.listSales();
+
+  // Sold as a full bottle, actually a 10 ml decant: the bottle comes back, the decant goes out.
+  assert.deepEqual(await q.updateSale(row.id, edit(decantId, 1)), { ok: true });
+  assert.equal(await stockOf(bottleId), 1);
+  assert.equal(await stockOf(decantId), 1);
+  assert.equal((await q.listSales())[0].kind, "decant");
+
+  // Moving to a size without enough stock is refused and leaves both sizes alone.
+  assert.equal((await q.updateSale(row.id, edit(bottleId, 2))).ok, false);
+  assert.equal(await stockOf(bottleId), 1);
+  assert.equal(await stockOf(decantId), 1);
+  const [kept] = await q.listSales();
+  assert.equal(kept.kind, "decant");
+  assert.equal(kept.qty, 1);
+
+  // Back to the bottle, and a repeat save at the same size changes no stock.
+  assert.deepEqual(await q.updateSale(row.id, edit(bottleId, 1)), { ok: true });
+  assert.equal(await stockOf(bottleId), 0);
+  assert.equal(await stockOf(decantId), 2);
+  assert.deepEqual(await q.updateSale(row.id, edit(bottleId, 1)), { ok: true });
+  assert.equal(await stockOf(bottleId), 0);
+
+  await resetDb();
 });
 
 test("deleting a sale returns stock exactly once", async () => {
