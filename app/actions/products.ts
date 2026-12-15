@@ -158,11 +158,19 @@ export async function adjustStockAction(_prev: FormState, fd: FormData): Promise
   const id = idFrom(fd.get("id"));
   const qty = wholeNumber(fd.get("qty"), 1, 10000);
   const op = String(fd.get("op") ?? "");
+  const costRaw = String(fd.get("cost") ?? "").trim();
+  const sellRaw = String(fd.get("sell") ?? "").trim();
   if (!id) return { error: "Invalid size." };
   if (!qty) return { error: "Quantity must be 1–10000." };
   if (op !== "in" && op !== "out") return { error: "Choose add or remove." };
 
-  const result = await adjustStock(id, op === "out" ? -qty : qty);
+  const costCents = costRaw === "" ? undefined : pesosToCentavos(costRaw);
+  const sellCents = sellRaw === "" ? undefined : pesosToCentavos(sellRaw);
+  if (costCents === null) return { error: "Enter a valid cost for this stock." };
+  if (sellCents === null) return { error: "Enter a valid selling price." };
+
+  const prices = op === "in" ? { costCents, sellCents } : {};
+  const result = await adjustStock(id, op === "out" ? -qty : qty, prices);
   if (!result.ok) return { error: result.error };
   refresh();
   return { ok: true };

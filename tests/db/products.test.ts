@@ -48,6 +48,33 @@ test("adjusting a missing variant is refused", async () => {
   assert.equal(result.ok, false);
 });
 
+test("restocking at a new cost blends the price", async () => {
+  const productId = await q.createProduct({ name: "Z Blend Test", brand: null, notes: null });
+  const id = await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 30000, stock: 2 });
+  const find = async () =>
+    (await q.listProducts()).find((p) => p.name === "Z Blend Test")?.variants.find((v) => v.id === id);
+
+  // 2 at ₱300 + 3 at ₱350 = ₱1,650 over 5 = ₱330 each.
+  assert.deepEqual(await q.adjustStock(id, 3, { costCents: 35000 }), { ok: true, stock: 5 });
+  assert.equal((await find())?.costCents, 33000);
+  assert.equal((await find())?.sellCents, 100000);
+
+  // No price given: the cost stays as it was.
+  await q.adjustStock(id, 1);
+  assert.equal((await find())?.costCents, 33000);
+
+  // Empty stock takes the new cost outright, and a new sell price is stored.
+  await q.adjustStock(id, -6);
+  await q.adjustStock(id, 1, { costCents: 30000, sellCents: 120000 });
+  const restocked = await find();
+  assert.equal(restocked?.costCents, 30000);
+  assert.equal(restocked?.sellCents, 120000);
+  assert.equal(restocked?.stock, 1);
+
+  // Leave the shared fixture as it was.
+  assert.deepEqual(await q.deleteProduct(productId), { ok: true });
+});
+
 test("updates product metadata and variant price", async () => {
   const [product] = await q.listProducts();
   await q.updateProduct(product.id, { name: "Noir Oud Intense", brand: null, notes: "smoky, amber" });
