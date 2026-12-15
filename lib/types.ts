@@ -46,6 +46,7 @@ export type SaleRow = {
   kind: VariantKind;
   qty: number;
   unitSellCents: number;
+  unitCostCents: number;
   extraCostCents: number;
   buyerName: string | null;
   revenueCents: number;

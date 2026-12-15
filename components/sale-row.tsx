@@ -1,0 +1,143 @@
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
+import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
+import { formatPeso, manilaToday, sizeText } from "@/lib/calc";
+import type { SaleRow } from "@/lib/types";
+import { DeleteSaleButton } from "./delete-sale-button";
+
+export const ROW = "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_7rem_5.5rem] sm:items-center sm:gap-3";
+const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
+const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+
+export function SaleRowItem({ sale, highlight }: { sale: SaleRow; highlight: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [state, formAction, pending] = useActionState(updateSaleAction, {});
+
+  // A saved edit closes the panel, so reopening it shows the new values.
+  useEffect(() => {
+    if (state.ok) setEditing(false);
+  }, [state]);
+
+  return (
+    <li
+      className={`sale-row flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 transition-opacity duration-200 last:border-0 ${ROW} ${
+        highlight ? "sale-new" : ""
+      }`}
+    >
+      <span className="text-sm font-medium">{dateFormat.format(new Date(sale.soldAt))}</span>
+
+      <span className="text-sm">
+        {sale.productName}
+        <span className="text-muted"> · {sizeText(sale.kind, sale.sizeMl)}</span>
+      </span>
+
+      <span className="text-sm text-muted sm:text-right sm:text-ink">×{sale.qty}</span>
+
+      <span className="text-sm font-semibold sm:text-right">{formatPeso(sale.revenueCents)}</span>
+
+      <span
+        className={`text-sm sm:text-right ${sale.profitCents < 0 ? "font-semibold text-accent" : "text-muted sm:text-ink"}`}
+      >
+        <span className="text-muted sm:hidden">profit </span>
+        {formatPeso(sale.profitCents)}
+      </span>
+
+      <span className="truncate text-sm text-muted">{sale.buyerName ?? "—"}</span>
+
+      <div className="ml-auto flex items-center gap-2 sm:ml-0 sm:justify-self-end">
+        <button
+          type="button"
+          onClick={() => setEditing((open) => !open)}
+          aria-expanded={editing}
+          className="btn btn-outline !min-h-9 !px-3 !text-xs"
+        >
+          {editing ? "Close" : "Edit"}
+        </button>
+        <form action={deleteSaleAction}>
+          <input type="hidden" name="id" value={sale.id} />
+          <DeleteSaleButton />
+        </form>
+      </div>
+
+      {editing && (
+        <form
+          action={formAction}
+          className="mt-3 w-full basis-full rounded-xl border border-dashed border-line p-3 sm:col-span-full"
+        >
+          <input type="hidden" name="id" value={sale.id} />
+          <div className="grid gap-2 sm:grid-cols-3">
+            <label>
+              <span className="label">Date sold</span>
+              <input
+                type="date"
+                name="soldDate"
+                defaultValue={inputDateFormat.format(new Date(sale.soldAt))}
+                max={manilaToday()}
+                required
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Quantity</span>
+              <input
+                name="qty"
+                inputMode="numeric"
+                min="1"
+                max="100"
+                required
+                defaultValue={sale.qty}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Unit price ₱</span>
+              <input
+                name="unitSell"
+                inputMode="decimal"
+                required
+                defaultValue={(sale.unitSellCents / 100).toFixed(2)}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Cost ₱</span>
+              <input
+                name="unitCost"
+                inputMode="decimal"
+                required
+                defaultValue={(sale.unitCostCents / 100).toFixed(2)}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Shipping / packaging ₱</span>
+              <input
+                name="extraCost"
+                inputMode="decimal"
+                defaultValue={(sale.extraCostCents / 100).toFixed(2)}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Buyer</span>
+              <input name="buyer" maxLength={80} defaultValue={sale.buyerName ?? ""} className="field" />
+            </label>
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-2">
+            {state.error ? (
+              <p role="alert" className="text-sm text-accent">
+                {state.error}
+              </p>
+            ) : (
+              <p className="text-xs text-muted">Changing the quantity takes the difference out of stock.</p>
+            )}
+            <button type="submit" disabled={pending} className="btn btn-primary !min-h-11">
+              {pending ? "Saving…" : "Save changes"}
+            </button>
+          </div>
+        </form>
+      )}
+    </li>
+  );
+}

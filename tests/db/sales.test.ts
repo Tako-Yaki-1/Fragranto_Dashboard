@@ -134,6 +134,7 @@ test("sales list is newest first with revenue and profit", async () => {
     kind: "decant",
     qty: 1,
     unitSellCents: 250000,
+    unitCostCents: 120000,
     extraCostCents: 5000,
     buyerName: "Ana",
     revenueCents: 250000,
@@ -141,6 +142,47 @@ test("sales list is newest first with revenue and profit", async () => {
   });
   assert.equal(list[1].revenueCents, 500000);
   assert.equal(list[1].profitCents, 255000);
+});
+
+test("editing a sale saves the fields and moves stock by the difference", async () => {
+  const { variantId } = await seed(5);
+  const created = await q.createSale(saleInput(variantId, 1));
+  assert.equal(created.ok, true);
+  assert.equal(await stockOf(variantId), 4);
+  const [row] = await q.listSales();
+
+  const edit = (qty: number) => ({
+    qty,
+    unitSellCents: 260000,
+    unitCostCents: 130000,
+    extraCostCents: 7000,
+    buyerName: "Bea",
+    soldAt: new Date("2026-03-20T12:00:00+08:00"),
+  });
+
+  assert.deepEqual(await q.updateSale(row.id, edit(3)), { ok: true });
+  assert.equal(await stockOf(variantId), 2); // 5 − 3
+
+  const [after] = await q.listSales();
+  assert.equal(after.qty, 3);
+  assert.equal(after.unitSellCents, 260000);
+  assert.equal(after.unitCostCents, 130000);
+  assert.equal(after.extraCostCents, 7000);
+  assert.equal(after.buyerName, "Bea");
+  assert.equal(after.soldAt, "2026-03-20T04:00:00.000Z");
+
+  // Lowering the quantity returns the difference to stock.
+  assert.deepEqual(await q.updateSale(row.id, edit(1)), { ok: true });
+  assert.equal(await stockOf(variantId), 4);
+
+  // More than is on hand is refused and changes nothing.
+  assert.equal((await q.updateSale(row.id, edit(9))).ok, false);
+  assert.equal(await stockOf(variantId), 4);
+  assert.equal((await q.listSales())[0].qty, 1);
+
+  // A missing sale changes nothing.
+  assert.equal((await q.updateSale(999999, edit(1))).ok, false);
+  assert.equal(await stockOf(variantId), 4);
 });
 
 test("deleting a sale returns stock exactly once", async () => {

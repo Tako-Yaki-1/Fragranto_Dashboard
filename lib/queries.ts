@@ -271,7 +271,8 @@ export async function listSales(limit = 100): Promise<SaleRow[]> {
     }
   >(
     `SELECT s.id, s.sold_at AS "soldAt", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
-            s.qty, s.unit_sell_cents AS "unitSellCents", s.extra_cost_cents AS "extraCostCents",
+            s.qty, s.unit_sell_cents AS "unitSellCents", s.unit_cost_cents AS "unitCostCents",
+            s.extra_cost_cents AS "extraCostCents",
             s.buyer_name AS "buyerName",
             (s.qty::bigint * s.unit_sell_cents)::text AS "revenueCents",
             (s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents)::text AS "profitCents"
@@ -288,6 +289,48 @@ export async function listSales(limit = 100): Promise<SaleRow[]> {
     revenueCents: Number(row.revenueCents),
     profitCents: Number(row.profitCents),
   }));
+}
+
+/** Edits a recorded sale; the stock moves by the difference in quantity. */
+export async function updateSale(
+  id: number,
+  input: {
+    qty: number;
+    unitSellCents: number;
+    unitCostCents: number;
+    extraCostCents: number;
+    buyerName: string | null;
+    soldAt: Date;
+  },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  // One statement: the sale only changes when the variant has enough stock for the new quantity.
+  const { rows } = await query<{ id: number }>(
+    `WITH cur AS (
+       SELECT variant_id, qty FROM sales WHERE id = $1
+     ),
+     stocked AS (
+       UPDATE variants v SET stock = v.stock + cur.qty - $2
+       FROM cur
+       WHERE v.id = cur.variant_id AND v.stock + cur.qty - $2 >= 0
+       RETURNING v.id
+     )
+     UPDATE sales
+     SET qty = $2, unit_sell_cents = $3, unit_cost_cents = $4,
+         extra_cost_cents = $5, buyer_name = $6, sold_at = $7
+     WHERE id = $1 AND EXISTS (SELECT 1 FROM stocked)
+     RETURNING id`,
+    [
+      id,
+      input.qty,
+      input.unitSellCents,
+      input.unitCostCents,
+      input.extraCostCents,
+      input.buyerName,
+      input.soldAt,
+    ],
+  );
+  if (rows.length === 0) return { ok: false, error: "Not enough stock for that quantity." };
+  return { ok: true };
 }
 
 /** Deletes the sale and returns its quantity to stock; a second delete changes nothing. */
