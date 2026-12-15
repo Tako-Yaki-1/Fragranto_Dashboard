@@ -57,6 +57,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
             id={product.id}
             name={product.name}
             description="This removes the perfume, its sizes and its photo. It cannot be undone."
+            forceLabel="Also delete all sales of this perfume. This changes my revenue and profit history."
             action={deleteProductAction}
           />
         </div>

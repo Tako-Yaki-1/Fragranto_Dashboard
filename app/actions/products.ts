@@ -12,7 +12,9 @@ import {
   createProduct,
   deleteProduct,
   deleteProductImage,
+  deleteProductWithSales,
   deleteVariant,
+  deleteVariantWithSales,
   setBottle,
   setProductImage,
   updateProduct,
@@ -143,10 +145,18 @@ export async function deleteProductAction(_prev: FormState, fd: FormData): Promi
   const id = idFrom(fd.get("id"));
   if (!id) return { error: "Invalid product." };
 
+  // The delete dialog's checkbox sends force=true: delete the perfume together with its sales.
+  if (String(fd.get("force")) === "true") {
+    await deleteProductWithSales(id);
+    refresh();
+    revalidatePath("/sales");
+    return { ok: true };
+  }
+
   const result = await deleteProduct(id);
   if (!result.ok) {
     return {
-      error: `This perfume has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead — deleting would erase that history.`,
+      error: `This perfume has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead, or tick the box to delete it together with its sales.`,
     };
   }
   refresh();
@@ -197,10 +207,18 @@ export async function deleteVariantAction(_prev: FormState, fd: FormData): Promi
   const id = idFrom(fd.get("id"));
   if (!id) return { error: "Invalid size." };
 
+  // The delete dialog's checkbox sends force=true: delete the size together with its sales.
+  if (String(fd.get("force")) === "true") {
+    await deleteVariantWithSales(id);
+    refresh();
+    revalidatePath("/sales");
+    return { ok: true };
+  }
+
   const result = await deleteVariant(id);
   if (!result.ok) {
     return {
-      error: `This size has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead — deleting would erase that history.`,
+      error: `This size has ${result.sales} sale${result.sales === 1 ? "" : "s"}. Archive it instead, or tick the box to delete it together with its sales.`,
     };
   }
   refresh();

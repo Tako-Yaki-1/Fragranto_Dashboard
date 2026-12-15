@@ -229,6 +229,54 @@ test("deleting a size removes only that size, and is refused once it has a sale"
   await resetDb();
 });
 
+test("force deleting a size removes its sales and leaves other sizes alone", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
+  const keep = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 1 });
+  const drop = await q.addVariant({ productId, sizeMl: 50, sellCents: 200000, costCents: 90000, stock: 1 });
+  const sold = (variantId: number) =>
+    q.createSale({ variantId, qty: 1, unitSellCents: 1, extraCostCents: 0, buyerName: null, soldAt: new Date() });
+  await sold(keep);
+  await sold(drop);
+
+  await q.deleteVariantWithSales(drop);
+
+  const sales = await q.listSales();
+  assert.equal(sales.length, 1);
+  assert.equal(sales[0].sizeMl, 10);
+  const [product] = await q.listProducts();
+  assert.deepEqual(
+    product.variants.map((v) => v.id),
+    [keep],
+  );
+
+  await resetDb();
+});
+
+test("force deleting a perfume removes all of its sales and leaves other perfumes alone", async () => {
+  await resetDb();
+  const drop = await q.createProduct({ name: "Gone", brand: null, notes: null });
+  const dropSize = await q.addVariant({ productId: drop, sizeMl: 10, sellCents: 1, costCents: 0, stock: 1 });
+  const keep = await q.createProduct({ name: "Kept", brand: null, notes: null });
+  const keepSize = await q.addVariant({ productId: keep, sizeMl: 10, sellCents: 1, costCents: 0, stock: 1 });
+  const sold = (variantId: number) =>
+    q.createSale({ variantId, qty: 1, unitSellCents: 1, extraCostCents: 0, buyerName: null, soldAt: new Date() });
+  await sold(dropSize);
+  await sold(keepSize);
+
+  await q.deleteProductWithSales(drop);
+
+  assert.deepEqual(
+    (await q.listProducts()).map((p) => p.name),
+    ["Kept"],
+  );
+  const sales = await q.listSales();
+  assert.equal(sales.length, 1);
+  assert.equal(sales[0].productName, "Kept");
+
+  await resetDb();
+});
+
 test("unsized product names list only active perfumes with no active size", async () => {
   await resetDb();
 

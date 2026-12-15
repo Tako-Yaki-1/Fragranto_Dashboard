@@ -49,6 +49,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
                 ? "This removes the full bottle from this perfume. It cannot be undone."
                 : "This removes this decant size from the perfume. It cannot be undone."
             }
+            forceLabel="Also delete all sales of this size. This changes my revenue and profit history."
             action={deleteVariantAction}
           />
         </div>

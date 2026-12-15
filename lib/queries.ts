@@ -1,4 +1,4 @@
-import { query } from "./db";
+import { pool, query } from "./db";
 import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
@@ -177,6 +177,45 @@ export async function deleteVariant(
     [id],
   );
   return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
+}
+
+/**
+ * Deletes a size AND every sale recorded for it. This changes revenue and profit history.
+ * Runs in one transaction, so either everything is deleted or nothing is.
+ */
+export async function deleteVariantWithSales(id: number): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("DELETE FROM sales WHERE variant_id = $1", [id]);
+    await client.query("DELETE FROM variants WHERE id = $1", [id]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** Deletes a perfume, all its sizes, its photo and every sale of those sizes (one transaction). */
+export async function deleteProductWithSales(id: number): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "DELETE FROM sales WHERE variant_id IN (SELECT id FROM variants WHERE product_id = $1)",
+      [id],
+    );
+    await client.query("DELETE FROM variants WHERE product_id = $1", [id]);
+    await client.query("DELETE FROM products WHERE id = $1", [id]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 export async function getProductImage(

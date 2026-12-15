@@ -7,11 +7,13 @@ type Props = {
   id: number;
   name: string;
   description: string;
+  /** When set, the dialog shows a checkbox (sent as force=true) to also delete recorded sales. */
+  forceLabel?: string;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
 };
 
 /** Armed confirm for a destructive delete: native dialog, so focus and Esc come free. */
-export function DeleteButton({ id, name, description, action }: Props) {
+export function DeleteButton({ id, name, description, forceLabel, action }: Props) {
   // A failed request (stale tab after a deploy, dropped call) would otherwise leave the
   // dialog frozen with no state at all, so surface it as a normal error.
   const [state, formAction, pending] = useActionState(async (prev: FormState, fd: FormData) => {
@@ -49,6 +51,12 @@ export function DeleteButton({ id, name, description, action }: Props) {
 
         <form action={formAction} className="mt-5 flex flex-wrap justify-end gap-2">
           <input type="hidden" name="id" value={id} />
+          {forceLabel && (
+            <label className="flex w-full cursor-pointer items-start gap-2 rounded-lg border border-line p-3 text-sm">
+              <input type="checkbox" name="force" value="true" className="mt-0.5 size-4 shrink-0" />
+              <span>{forceLabel}</span>
+            </label>
+          )}
           <button
             type="button"
             autoFocus
