@@ -52,7 +52,7 @@ export default async function DashboardPage({
             <dd className="font-display text-2xl font-semibold tabular-nums">{counts.perfumes}</dd>
           </div>
           <div>
-            <dt className="label">In stock</dt>
+            <dt className="label">In stock (perfumes)</dt>
             <dd className="font-display text-2xl font-semibold tabular-nums">{counts.available}</dd>
           </div>
           <div>

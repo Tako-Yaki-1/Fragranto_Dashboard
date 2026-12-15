@@ -11,6 +11,9 @@ const pool =
 
 if (process.env.NODE_ENV !== "production") globalThis.fragrantoPool = pool;
 
+// Idle connections dropped by the server (Neon pause, restart) must not crash the process.
+pool.on("error", () => {});
+
 export function query<T extends QueryResultRow = QueryResultRow>(text: string, params: unknown[] = []) {
   return pool.query<T>(text, params);
 }
