@@ -12,7 +12,16 @@ type Props = {
 
 /** Armed confirm for a destructive delete: native dialog, so focus and Esc come free. */
 export function DeleteButton({ id, name, description, action }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+  // A failed request (stale tab after a deploy, dropped call) would otherwise leave the
+  // dialog frozen with no state at all, so surface it as a normal error.
+  const [state, formAction, pending] = useActionState(async (prev: FormState, fd: FormData) => {
+    try {
+      return await action(prev, fd);
+    } catch (error) {
+      if ((error as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")) throw error;
+      return { error: "Couldn't reach the server. Reload the page and try again." };
+    }
+  }, {});
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
