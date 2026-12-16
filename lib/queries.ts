@@ -379,6 +379,8 @@ export async function createSale(input: {
   variantId: number;
   qty: number;
   unitSellCents: number;
+  /** When set (sale undo), the sale keeps this cost instead of the batch's current one. */
+  unitCostCents?: number;
   extraCostCents: number;
   buyerName: string | null;
   soldAt: Date;
@@ -391,9 +393,17 @@ export async function createSale(input: {
        RETURNING v.id, v.cost_cents
      )
      INSERT INTO sales (variant_id, qty, unit_sell_cents, unit_cost_cents, extra_cost_cents, buyer_name, sold_at)
-     SELECT sold.id, $2, $3, sold.cost_cents, $4, $5, $6 FROM sold
+     SELECT sold.id, $2, $3, COALESCE($7::int, sold.cost_cents), $4, $5, $6 FROM sold
      RETURNING id`,
-    [input.variantId, input.qty, input.unitSellCents, input.extraCostCents, input.buyerName, input.soldAt],
+    [
+      input.variantId,
+      input.qty,
+      input.unitSellCents,
+      input.extraCostCents,
+      input.buyerName,
+      input.soldAt,
+      input.unitCostCents ?? null,
+    ],
   );
   if (rows.length === 0) return { ok: false, error: "Not enough stock for that size." };
   return { ok: true, id: rows[0].id };

@@ -1,16 +1,30 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
+import { deleteSaleAction, recreateSaleAction, updateSaleAction } from "@/app/actions/sales";
 import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
 import { DeleteButton } from "./delete-button";
+import { useToast } from "./toast";
 
 // Table from lg (1024px) up; below that rows stack, and the actions column must fit both buttons.
 export const ROW =
   "lg:grid lg:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] lg:items-center lg:gap-3";
 const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+
+/** Rebuilding a deleted sale: its recorded amounts, cost and date, unchanged. */
+function undoFields(sale: SaleRow): FormData {
+  const fd = new FormData();
+  fd.set("variantId", String(sale.variantId));
+  fd.set("qty", String(sale.qty));
+  fd.set("unitSell", (sale.unitSellCents / 100).toFixed(2));
+  fd.set("unitCost", (sale.unitCostCents / 100).toFixed(2));
+  fd.set("extraCost", (sale.extraCostCents / 100).toFixed(2));
+  if (sale.buyerName) fd.set("buyer", sale.buyerName);
+  fd.set("soldDate", inputDateFormat.format(new Date(sale.soldAt)));
+  return fd;
+}
 
 export function SaleRowItem({
   sale,
@@ -25,6 +39,7 @@ export function SaleRowItem({
   const [picked, setPicked] = useState(sale.variantId);
   const [state, formAction, pending] = useActionState(updateSaleAction, {});
   const [submitting, startTransition] = useTransition();
+  const toast = useToast();
 
   // A saved edit closes the panel, so reopening it shows the new values.
   useEffect(() => {
@@ -85,6 +100,19 @@ export function SaleRowItem({
           name={`${sale.productName} · ${sizeText(sale.kind, sale.sizeMl)}`}
           description="This removes the sale and returns its stock. It cannot be undone."
           action={deleteSaleAction}
+          onSuccess={() => {
+            toast.show({
+              id: "sale-deleted",
+              message: "Sale deleted",
+              undoLabel: "Undo",
+              undo: () => {
+                startTransition(async () => {
+                  const undoState = await recreateSaleAction({}, undoFields(sale));
+                  if (undoState.error) toast.show({ message: undoState.error });
+                });
+              },
+            });
+          }}
         />
       </div>
 

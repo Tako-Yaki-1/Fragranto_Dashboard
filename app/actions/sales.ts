@@ -96,3 +96,41 @@ export async function deleteSaleAction(_prev: FormState, fd: FormData): Promise<
   revalidatePath("/sold");
   return { ok: true };
 }
+
+/** Sale undo: re-records the deleted sale with its captured amounts, cost included. */
+export async function recreateSaleAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const variantId = idFrom(fd.get("variantId"));
+  const qty = wholeNumber(fd.get("qty"), 1, 100);
+  const unitSellCents = pesosToCentavos(String(fd.get("unitSell") ?? ""));
+  const unitCostCents = pesosToCentavos(String(fd.get("unitCost") ?? ""));
+  const extraRaw = String(fd.get("extraCost") ?? "").trim();
+  const extraCostCents = extraRaw === "" ? 0 : pesosToCentavos(extraRaw);
+  const buyer = String(fd.get("buyer") ?? "").trim();
+  const soldAt = manilaDateToTimestamp(String(fd.get("soldDate") ?? ""));
+
+  if (!variantId) return { error: "Invalid sale." };
+  if (!qty) return { error: "Quantity must be 1–100." };
+  if (unitSellCents === null) return { error: "Enter a valid selling price." };
+  if (unitCostCents === null) return { error: "Enter a valid cost." };
+  if (extraCostCents === null) return { error: "Enter a valid shipping or packaging cost." };
+  if (buyer.length > 80) return { error: "Buyer name must be 80 characters or fewer." };
+  if (!soldAt) return { error: "That date is in the future or invalid." };
+
+  const result = await createSale({
+    variantId,
+    qty,
+    unitSellCents,
+    unitCostCents,
+    extraCostCents,
+    buyerName: buyer === "" ? null : buyer,
+    soldAt,
+  });
+  if (!result.ok) return { error: `Couldn't undo — ${result.error.toLowerCase()}` };
+  revalidatePath("/sales");
+  revalidatePath("/");
+  revalidatePath("/products");
+  revalidatePath("/available");
+  revalidatePath("/sold");
+  return { ok: true };
+}

@@ -286,3 +286,28 @@ test("deleting a sale returns stock exactly once", async () => {
   assert.equal(await stockOf(variantId), 1);
   assert.equal(await saleCount(), 0);
 });
+
+test("recreating a sale keeps the captured cost even when the batch cost changed", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Recreate Test", brand: null, notes: null });
+  const variantId = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 3 });
+  const soldAt = new Date("2026-03-10T12:00:00+08:00");
+  const recorded = await q.createSale({ ...saleInput(variantId, 1), soldAt });
+  assert.equal(recorded.ok, true);
+  const saleId = recorded.ok ? recorded.id : 0;
+  await q.deleteSale(saleId);
+  // The batch is repriced while the sale is gone; the undo must keep the captured cost.
+  await q.updateVariant(variantId, { sellCents: 100000, costCents: 90000 });
+
+  const recreated = await q.createSale({ ...saleInput(variantId, 1), soldAt, unitCostCents: 50000 });
+  assert.equal(recreated.ok, true);
+  assert.equal(await stockOf(variantId), 2);
+  const { rows } = await db.query<{ unit_cost_cents: number }>("SELECT unit_cost_cents FROM sales");
+  assert.equal(rows[0].unit_cost_cents, 50000);
+
+  const refused = await q.createSale({ ...saleInput(variantId, 5), soldAt, unitCostCents: 50000 });
+  assert.equal(refused.ok, false);
+  assert.equal(await stockOf(variantId), 2);
+
+  await resetDb();
+});
