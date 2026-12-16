@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RangeToggle } from "@/components/range-toggle";
 import { SalesChart } from "@/components/sales-chart";
+import { ShowMoreList } from "@/components/show-more-list";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso, sizeText } from "@/lib/calc";
 import { getDashboard, inventoryCounts, listProducts } from "@/lib/queries";
@@ -17,6 +18,7 @@ const HINTS: Record<Range, string> = {
 };
 
 const VISIBLE_STOCK = 5;
+const VISIBLE_LOW_STOCK = 8;
 
 type StockRow = {
   id: number;
@@ -91,6 +93,24 @@ export default async function DashboardPage({
         valueCents,
       };
     });
+  const lowStockItems = dash.lowStock.map((item) => ({
+    id: `${item.productId}-${item.kind}-${item.sizeMl}`,
+    node: (
+      <li className="flex items-center justify-between gap-3 py-2">
+        <span className="text-sm">
+          {item.productName}
+          <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
+        </span>
+        <span
+          className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+            item.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
+          }`}
+        >
+          {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+        </span>
+      </li>
+    ),
+  }));
 
   return (
     <div className="space-y-6">
@@ -105,8 +125,8 @@ export default async function DashboardPage({
         <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Current stock" />
         <StatCard
           label="Total sales revenue"
-          value={formatPeso(dash.revenueCents)}
-          hint={hint}
+          value={formatPeso(dash.netRevenueCents)}
+          hint={`${hint} · after expenses`}
         />
         <StatCard
           label="Gross profit"
@@ -124,8 +144,8 @@ export default async function DashboardPage({
           }
         />
         <StatCard
-          label="Revenue after expenses"
-          value={formatPeso(dash.netRevenueCents)}
+          label="Net profit (est.)"
+          value={formatPeso(dash.profitCents)}
           hint={`${hint} · after expenses`}
         />
         <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
@@ -137,11 +157,11 @@ export default async function DashboardPage({
       </section>
 
       {/* On a wide screen the chart takes two thirds and the two lists sit beside it. */}
-      <div className="grid gap-6 xl:grid-cols-3 xl:items-start">
+      <div className="grid gap-6 xl:grid-cols-3">
         <section aria-labelledby="chart" className="card xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="chart" className="font-display text-xl font-semibold">
-              Revenue &amp; expenses
+              Revenue &amp; profit
             </h2>
             <RangeToggle current={range} />
           </div>
@@ -169,23 +189,12 @@ export default async function DashboardPage({
           {dash.lowStock.length === 0 ? (
             <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-line">
-              {dash.lowStock.map((item) => (
-                <li key={`${item.productId}-${item.kind}-${item.sizeMl}`} className="flex items-center justify-between gap-3 py-2">
-                  <span className="text-sm">
-                    {item.productName}
-                    <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      item.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
-                    }`}
-                  >
-                    {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <ShowMoreList
+              items={lowStockItems}
+              limit={VISIBLE_LOW_STOCK}
+              moreLabel="Show more"
+              className="mt-3 divide-y divide-line"
+            />
           )}
         </section>
       </div>
@@ -203,26 +212,12 @@ export default async function DashboardPage({
             .
           </p>
         ) : (
-          <>
-            <ul className="mt-3 divide-y divide-line">
-              {stockRows.slice(0, VISIBLE_STOCK).map((row) => (
-                <StockRowItem key={row.id} row={row} />
-              ))}
-            </ul>
-            {stockRows.length > VISIBLE_STOCK && (
-              <details className="group mt-3">
-                <summary className="btn btn-outline w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">Show all {stockRows.length} products</span>
-                  <span className="hidden group-open:inline">Show less</span>
-                </summary>
-                <ul className="mt-2 divide-y divide-line">
-                  {stockRows.slice(VISIBLE_STOCK).map((row) => (
-                    <StockRowItem key={row.id} row={row} />
-                  ))}
-                </ul>
-              </details>
-            )}
-          </>
+          <ShowMoreList
+            items={stockRows.map((row) => ({ id: row.id, node: <StockRowItem row={row} /> }))}
+            limit={VISIBLE_STOCK}
+            moreLabel={`Show all ${stockRows.length} products`}
+            className="mt-3 divide-y divide-line"
+          />
         )}
       </section>
     </div>

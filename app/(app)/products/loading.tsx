@@ -38,18 +38,21 @@ export default function ProductsLoading() {
       <div className="space-y-4" aria-hidden>
         {[0, 1, 2, 3].map((key) => (
           <div key={key} className="card">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="skeleton h-7 w-48" />
+            <div className="flex items-center gap-3">
+              <div className="skeleton size-12 shrink-0 rounded-xl sm:size-16" />
+              <div className="min-w-0 flex-1">
+                <div className="skeleton h-6 w-40 sm:h-7 sm:w-48" />
                 <div className="skeleton mt-2 h-3 w-24" />
+                <div className="skeleton mt-2 h-3 w-20 sm:hidden" />
               </div>
-              <div className="flex shrink-0 items-center gap-3">
+              <div className="hidden shrink-0 items-center gap-3 sm:flex">
                 <div className="space-y-1.5">
                   <div className="skeleton ml-auto h-6 w-24" />
                   <div className="skeleton ml-auto h-3 w-20" />
                 </div>
                 <div className="skeleton size-5 rounded-full" />
               </div>
+              <div className="skeleton size-5 shrink-0 rounded-full sm:hidden" />
             </div>
           </div>
         ))}

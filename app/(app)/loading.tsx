@@ -14,7 +14,7 @@ export default function DashboardLoading() {
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-3 xl:items-start" aria-hidden>
+      <div className="grid gap-6 xl:grid-cols-3" aria-hidden>
         <div className="card xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="skeleton h-7 w-44" />

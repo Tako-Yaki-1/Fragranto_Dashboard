@@ -11,6 +11,7 @@ import { BottleForm } from "./bottle-form";
 import { DeleteButton } from "./delete-button";
 import { ProductForm } from "./product-form";
 import { ProductImage } from "./product-image";
+import { ProductThumb } from "./product-thumb";
 import { VariantForm } from "./variant-form";
 import { VariantRow } from "./variant-row";
 
@@ -33,17 +34,27 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
 
   return (
     <details className={`card group ${product.archived ? "opacity-70" : ""}`}>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
-        <div className="min-w-0">
-          <h2 className="font-display text-xl font-semibold sm:text-2xl">
+      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+        <ProductThumb
+          productId={product.id}
+          productName={product.name}
+          hasImage={product.hasImage}
+          imageVersion={product.imageVersion}
+          className="size-12 sm:size-16"
+        />
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-lg font-semibold sm:text-2xl">
             {product.name}
             {product.archived && <span className="ml-2 text-xs font-medium text-muted">Archived</span>}
           </h2>
           {product.brand && <p className="text-sm text-muted">{product.brand}</p>}
           {product.notes && <p className="mt-1 line-clamp-1 text-sm text-muted">{product.notes}</p>}
+          <p className="mt-1 text-xs text-muted sm:hidden">
+            {inStock === 0 ? <span className="font-semibold text-accent">Out of stock</span> : `${inStock} in stock`}
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-right">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <span className="hidden text-right sm:block">
             <span
               className={`block font-display text-lg font-semibold tabular-nums ${
                 inStock === 0 ? "text-accent" : ""

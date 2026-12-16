@@ -475,6 +475,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     revenueCents: string;
     grossProfitCents: string;
     netRevenueCents: string;
+    profitCents: string;
     expensesCents: string;
     units: string;
   }>(
@@ -496,6 +497,8 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
             COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text AS "grossProfitCents",
             (COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)
               - COALESCE(e.expense_cents, 0))::text AS "netRevenueCents",
+            (COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)
+              - COALESCE(e.expense_cents, 0))::text AS "profitCents",
             COALESCE(e.expense_cents, 0)::text AS "expensesCents",
             COALESCE(SUM(s.qty), 0)::text AS units
      FROM b
@@ -510,11 +513,13 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     label: row.label,
     revenueCents: Number(row.revenueCents),
     netRevenueCents: Number(row.netRevenueCents),
+    profitCents: Number(row.profitCents),
     units: Number(row.units),
   }));
   const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
   const grossProfitCents = rows.reduce((sum, row) => sum + Number(row.grossProfitCents), 0);
   const netRevenueCents = buckets.reduce((sum, b) => sum + b.netRevenueCents, 0);
+  const profitCents = buckets.reduce((sum, b) => sum + b.profitCents, 0);
   const expensesCents = rows.reduce((sum, row) => sum + Number(row.expensesCents), 0);
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
@@ -537,6 +542,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     revenueCents,
     grossProfitCents,
     netRevenueCents,
+    profitCents,
     expensesCents,
     units,
     lowStock: lowStock.map(({ total: _total, ...item }) => item),
