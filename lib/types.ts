@@ -69,7 +69,7 @@ export type ExpenseRow = {
 export type Bucket = {
   label: string;
   revenueCents: number;
-  profitCents: number;
+  netRevenueCents: number;
   units: number;
 };
 
@@ -85,7 +85,7 @@ export type Dashboard = {
   buckets: Bucket[];
   revenueCents: number;
   grossProfitCents: number;
-  profitCents: number;
+  netRevenueCents: number;
   expensesCents: number;
   units: number;
   lowStock: LowStock[];

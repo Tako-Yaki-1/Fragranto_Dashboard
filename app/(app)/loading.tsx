@@ -42,7 +42,7 @@ export default function DashboardLoading() {
       <div className="card" aria-hidden>
         <div className="skeleton h-7 w-56" />
         <div className="mt-4 space-y-4">
-          {[0, 1].map((key) => (
+          {[0, 1, 2, 3, 4].map((key) => (
             <div key={key} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
               <div className="skeleton h-4 w-40" />
               <div className="space-y-1.5">
@@ -53,6 +53,7 @@ export default function DashboardLoading() {
             </div>
           ))}
         </div>
+        <div className="skeleton mt-4 h-11 w-full rounded-lg" />
       </div>
     </div>
   );

@@ -16,6 +16,43 @@ const HINTS: Record<Range, string> = {
   year: "Last 5 years",
 };
 
+const VISIBLE_STOCK = 5;
+
+type StockRow = {
+  id: number;
+  name: string;
+  sizes: { kind: VariantKind; sizeMl: number; stock: number }[];
+  units: number;
+  valueCents: number;
+};
+
+function StockRowItem({ row }: { row: StockRow }) {
+  return (
+    <li className="py-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <span className="text-sm font-medium">{row.name}</span>
+        {row.sizes.length === 0 ? (
+          <span className="text-sm text-muted">No sizes yet</span>
+        ) : (
+          <span className="text-right">
+            <span className="block font-display text-lg font-semibold tabular-nums">
+              {row.units} piece{row.units === 1 ? "" : "s"}
+            </span>
+            <span className="block text-xs tabular-nums text-muted">
+              {formatPeso(row.valueCents)} value
+            </span>
+          </span>
+        )}
+      </div>
+      {row.sizes.length > 0 && (
+        <p className="text-xs text-muted">
+          {row.sizes.map((variant) => `${sizeText(variant.kind, variant.sizeMl)} ×${variant.stock}`).join(" · ")}
+        </p>
+      )}
+    </li>
+  );
+}
+
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -87,8 +124,8 @@ export default async function DashboardPage({
           }
         />
         <StatCard
-          label="Net profit (est.)"
-          value={formatPeso(dash.profitCents)}
+          label="Revenue after expenses"
+          value={formatPeso(dash.netRevenueCents)}
           hint={`${hint} · after expenses`}
         />
         <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
@@ -104,7 +141,7 @@ export default async function DashboardPage({
         <section aria-labelledby="chart" className="card xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="chart" className="font-display text-xl font-semibold">
-              Revenue &amp; profit
+              Revenue &amp; expenses
             </h2>
             <RangeToggle current={range} />
           </div>
@@ -166,32 +203,26 @@ export default async function DashboardPage({
             .
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line">
-            {stockRows.map((row) => (
-              <li key={row.id} className="py-2">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-sm font-medium">{row.name}</span>
-                  {row.sizes.length === 0 ? (
-                    <span className="text-sm text-muted">No sizes yet</span>
-                  ) : (
-                    <span className="text-right">
-                      <span className="block font-display text-lg font-semibold tabular-nums">
-                        {row.units} piece{row.units === 1 ? "" : "s"}
-                      </span>
-                      <span className="block text-xs tabular-nums text-muted">
-                        {formatPeso(row.valueCents)} value
-                      </span>
-                    </span>
-                  )}
-                </div>
-                {row.sizes.length > 0 && (
-                  <p className="text-xs text-muted">
-                    {row.sizes.map((variant) => `${sizeText(variant.kind, variant.sizeMl)} ×${variant.stock}`).join(" · ")}
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="mt-3 divide-y divide-line">
+              {stockRows.slice(0, VISIBLE_STOCK).map((row) => (
+                <StockRowItem key={row.id} row={row} />
+              ))}
+            </ul>
+            {stockRows.length > VISIBLE_STOCK && (
+              <details className="group mt-3">
+                <summary className="btn btn-outline w-full cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">Show all {stockRows.length} products</span>
+                  <span className="hidden group-open:inline">Show less</span>
+                </summary>
+                <ul className="mt-2 divide-y divide-line">
+                  {stockRows.slice(VISIBLE_STOCK).map((row) => (
+                    <StockRowItem key={row.id} row={row} />
+                  ))}
+                </ul>
+              </details>
+            )}
+          </>
         )}
       </section>
     </div>

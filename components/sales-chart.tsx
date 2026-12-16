@@ -29,7 +29,7 @@ function labelFor(label: string, range: Range): string {
 
 const pesos = new Intl.NumberFormat("en-PH", { notation: "compact", maximumFractionDigits: 1 });
 
-type Point = { label: string; units: number; revenue: number; profit: number };
+type Point = { label: string; units: number; revenue: number; netRevenue: number };
 
 type TooltipEntry = { dataKey?: string | number; name?: string; value?: number };
 
@@ -68,7 +68,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
     label: labelFor(bucket.label, range),
     units: bucket.units,
     revenue: bucket.revenueCents / 100,
-    profit: bucket.profitCents / 100,
+    netRevenue: bucket.netRevenueCents / 100,
   }));
 
   return (
@@ -92,7 +92,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
               strokeDasharray="5 3"
             />
           </svg>
-          Profit
+          After expenses
         </span>
       </div>
       <ResponsiveContainer width="100%" height={320} minWidth={0}>
@@ -116,8 +116,8 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
           <Tooltip content={<ChartTooltip />} cursor={{ stroke: "var(--muted)", strokeDasharray: "3 3" }} />
           <Line
             type="monotone"
-            dataKey="profit"
-            name="Profit"
+            dataKey="netRevenue"
+            name="After expenses"
             stroke="var(--chart-profit)"
             strokeWidth={2}
             strokeDasharray="6 4"
