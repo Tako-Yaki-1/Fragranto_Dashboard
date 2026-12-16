@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "Dashboard" },
   { href: "/products", label: "Products" },
   { href: "/sales", label: "Sales" },
+  { href: "/expenses", label: "Expenses" },
 ];
 
 function isActive(pathname: string, href: string) {
