@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BestSellers } from "@/components/best-sellers";
+import { EmptyState } from "@/components/empty-state";
 import { FilteredItems, NoMatches, SearchBox, SearchScope } from "@/components/list-search";
 import { availableRows, type AvailableProduct, type AvailableSize } from "@/lib/available";
 import { requireAuth } from "@/lib/auth";
@@ -144,13 +145,11 @@ export default async function AvailablePage() {
       <BestSellers items={sellerItems} />
 
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          Nothing in stock yet.{" "}
+        <EmptyState title="Nothing in stock yet.">
           <Link href="/products" className="underline">
             Add a perfume
           </Link>
-          .
-        </p>
+        </EmptyState>
       ) : (
         <SearchScope>
           <SearchBox label="Search available perfumes" placeholder="Search name, brand, notes or size" />

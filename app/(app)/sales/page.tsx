@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClearSaleHighlight } from "@/components/clear-sale-highlight";
+import { EmptyState } from "@/components/empty-state";
 import { SearchBox, SearchScope } from "@/components/list-search";
 import { SalesTable } from "@/components/sales-table";
 import { requireAuth } from "@/lib/auth";
@@ -41,12 +42,11 @@ export default async function SalesPage({
       <ClearSaleHighlight active={highlightId !== null} />
 
       {sales.length === 0 ? (
-        <div className="card text-center">
-          <p className="text-sm text-muted">Sell something and it shows up here.</p>
-          <Link href="/sold" className="btn btn-primary mt-4">
+        <EmptyState title="Sell something and it shows up here.">
+          <Link href="/sold" className="btn btn-primary">
             Record a sale
           </Link>
-        </div>
+        </EmptyState>
       ) : (
         <SearchScope>
           <div className="space-y-2">

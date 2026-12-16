@@ -1,5 +1,6 @@
 import { createProductAction } from "@/app/actions/products";
 import { CollapsibleCard } from "@/components/collapsible-card";
+import { EmptyState } from "@/components/empty-state";
 import { FilteredItems, NoMatches, SearchBox, SearchScope } from "@/components/list-search";
 import { ProductCard } from "@/components/product-card";
 import { ProductForm } from "@/components/product-form";
@@ -26,9 +27,7 @@ export default async function ProductsPage() {
             <h2 className="mb-3 font-display text-xl font-semibold">Add a perfume</h2>
             <ProductForm action={createProductAction} submitLabel="Add perfume" />
           </section>
-          <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
-            No perfumes yet — add your first.
-          </p>
+          <EmptyState title="No perfumes yet — add your first." />
         </>
       ) : (
         <CollapsibleCard title="Add a perfume">
