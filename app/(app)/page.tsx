@@ -119,60 +119,38 @@ export default async function DashboardPage({
           </div>
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-1">
-          <section aria-labelledby="inventory" className="card">
-            <h2 id="inventory" className="font-display text-xl font-semibold">
-              Inventory
+        <section aria-labelledby="low-stock" className="card">
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="low-stock" className="font-display text-xl font-semibold">
+              Low stock
             </h2>
-            <dl className="mt-3 flex flex-wrap gap-x-10 gap-y-3">
-              <div>
-                <dt className="label">Products</dt>
-                <dd className="font-display text-2xl font-semibold tabular-nums">{counts.perfumes}</dd>
-              </div>
-              <div>
-                <dt className="label">In stock (products)</dt>
-                <dd className="font-display text-2xl font-semibold tabular-nums">{counts.available}</dd>
-              </div>
-              <div>
-                <dt className="label">Pieces</dt>
-                <dd className="font-display text-2xl font-semibold tabular-nums">{counts.units}</dd>
-              </div>
-            </dl>
-          </section>
+            <Link href="/products" className="-m-2 p-2 text-xs text-muted underline hover:text-accent">
+              All products
+            </Link>
+          </div>
 
-          <section aria-labelledby="low-stock" className="card">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 id="low-stock" className="font-display text-xl font-semibold">
-                Low stock
-              </h2>
-              <Link href="/products" className="-m-2 p-2 text-xs text-muted underline hover:text-accent">
-                All products
-              </Link>
-            </div>
-
-            {dash.lowStock.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
-            ) : (
-              <ul className="mt-3 divide-y divide-line">
-                {dash.lowStock.map((item) => (
-                  <li key={`${item.productId}-${item.kind}-${item.sizeMl}`} className="flex items-center justify-between gap-3 py-2">
-                    <span className="text-sm">
-                      {item.productName}
-                      <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        item.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
-                      }`}
-                    >
-                      {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+          {dash.lowStock.length === 0 ? (
+            <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-line">
+              {dash.lowStock.map((item) => (
+                <li key={`${item.productId}-${item.kind}-${item.sizeMl}`} className="flex items-center justify-between gap-3 py-2">
+                  <span className="text-sm">
+                    {item.productName}
+                    <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      item.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
+                    }`}
+                  >
+                    {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
       <section aria-labelledby="stock" className="card">
