@@ -43,25 +43,37 @@ export default async function DashboardPage({
   const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
   const grossProfitDelta = delta(dash.grossProfitCents, dash.previous.grossProfitCents);
   const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
-  const lowStockItems = dash.lowStock.map((item) => (
-    <li
-      key={`${item.productId}-${item.kind}-${item.sizeMl}`}
-      className="flex items-start justify-between gap-3 py-2"
-    >
-      <span className="min-w-0 text-sm">
-        {item.productName}
-        <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
-        {item.stock > 0 && <span className="block text-xs text-muted">{item.stock} left</span>}
-      </span>
-      <span
-        className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
-          item.stock === 0 ? "bg-accent-soft text-accent" : "border border-line bg-bg text-accent"
-        }`}
+  const lowStockItems = dash.lowStock.map((item) => {
+    // Closer to zero, redder: 2 left is lightly tinted, 1 left stronger, 0 solid "Out of stock".
+    const tone = item.stock === 0 ? 100 : item.stock === 1 ? 80 : 45;
+    const fill = item.stock === 0 ? 100 : item.stock === 1 ? 14 : 8;
+    const edge = item.stock === 0 ? 100 : item.stock === 1 ? 65 : 30;
+    return (
+      <li
+        key={`${item.productId}-${item.kind}-${item.sizeMl}`}
+        className="flex items-center justify-between gap-3 py-2"
       >
-        {item.stock === 0 ? "Out of stock" : "Reorder soon"}
-      </span>
-    </li>
-  ));
+        <span className="min-w-0 text-sm">
+          {item.productName}
+          <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
+        </span>
+        <span
+          className="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold transition-[color,background-color,border-color] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
+          style={
+            item.stock === 0
+              ? { borderColor: "transparent", backgroundColor: "var(--accent-soft)", color: "var(--accent)" }
+              : {
+                  borderColor: `color-mix(in srgb, var(--accent) ${edge}%, var(--line))`,
+                  backgroundColor: `color-mix(in srgb, var(--accent) ${fill}%, var(--bg))`,
+                  color: `color-mix(in srgb, var(--accent) ${tone}%, var(--muted))`,
+                }
+          }
+        >
+          {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+        </span>
+      </li>
+    );
+  });
 
   return (
     <div className="space-y-6">
