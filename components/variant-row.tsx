@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, startTransition, useTransition } from "react";
+import { useActionState, startTransition, useRef, useTransition } from "react";
 import { formatPeso, sizeText } from "@/lib/calc";
 import type { FormState, Variant } from "@/lib/types";
 import {
@@ -16,6 +16,14 @@ import { useToast } from "./toast";
 
 const addedFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 
+function stockFields(id: number, qty: number, op: "in" | "out"): FormData {
+  const fd = new FormData();
+  fd.set("id", String(id));
+  fd.set("qty", String(qty));
+  fd.set("op", op);
+  return fd;
+}
+
 export function VariantRow({
   variant,
   sellBySize = {},
@@ -26,10 +34,43 @@ export function VariantRow({
   sellBySize?: Record<number, number>;
   productArchived?: boolean;
 }) {
-  const [stockState, stockAction, stockPending] = useActionState(adjustStockAction, {});
-  const [editState, editAction, editPending] = useActionState(updateVariantAction, {});
   const toast = useToast();
   const [undoing, startUndo] = useTransition();
+  const pendingDelta = useRef(0);
+  const pendingReset = useRef(0);
+  const [stockState, stockAction, stockPending] = useActionState(
+    async (_prev: FormState, fd: FormData): Promise<FormState> => {
+      const result = await adjustStockAction({}, fd);
+      if (result.ok) {
+        // Rapid nudges share one toast; Undo reverts the whole accumulated delta at once.
+        pendingDelta.current += String(fd.get("op")) === "in" ? Number(fd.get("qty")) || 0 : -(Number(fd.get("qty")) || 0);
+        const total = pendingDelta.current;
+        window.clearTimeout(pendingReset.current);
+        pendingReset.current = window.setTimeout(() => (pendingDelta.current = 0), 6500);
+        toast.show({
+          id: `stock-${variant.id}`,
+          message: `${total > 0 ? "+" : "−"}${Math.abs(total)} piece${Math.abs(total) === 1 ? "" : "s"}`,
+          undoLabel: "Undo",
+          undo: () => {
+            const revert = pendingDelta.current;
+            pendingDelta.current = 0;
+            startUndo(async () => {
+              const undoState = await adjustStockAction(
+                {},
+                stockFields(variant.id, Math.abs(revert), revert > 0 ? "out" : "in"),
+              );
+              if (undoState.error) toast.show({ message: undoState.error });
+            });
+          },
+        });
+      } else if (result.error) {
+        toast.show({ message: result.error });
+      }
+      return result;
+    },
+    {},
+  );
+  const [editState, editAction, editPending] = useActionState(updateVariantAction, {});
   const [archiveState, archiveAction, archivePending] = useActionState(
     async (_prev: FormState, fd: FormData): Promise<FormState> => {
       await archiveVariantAction(fd);
@@ -96,6 +137,16 @@ export function VariantRow({
             {/* A batch's price is changed with Edit; a new price means a new batch. */}
             <form action={stockAction} className="flex flex-wrap items-end gap-2">
               <input type="hidden" name="id" value={variant.id} />
+              <button
+                type="submit"
+                name="op"
+                value="out"
+                disabled={stockPending}
+                aria-label={`Remove stock from ${sizeText(variant.kind, variant.sizeMl)}`}
+                className="btn btn-outline !min-h-11 !w-11 !px-0 text-lg"
+              >
+                −
+              </button>
               <label className="w-16">
                 <span className="label">Qty</span>
                 <input
@@ -107,11 +158,15 @@ export function VariantRow({
                   aria-label={`Quantity to adjust for ${sizeText(variant.kind, variant.sizeMl)}`}
                 />
               </label>
-              <button type="submit" name="op" value="in" disabled={stockPending} className="btn btn-outline">
-                + Add
-              </button>
-              <button type="submit" name="op" value="out" disabled={stockPending} className="btn btn-outline">
-                − Remove
+              <button
+                type="submit"
+                name="op"
+                value="in"
+                disabled={stockPending}
+                aria-label={`Add stock to ${sizeText(variant.kind, variant.sizeMl)}`}
+                className="btn btn-outline !min-h-11 !w-11 !px-0 text-lg"
+              >
+                +
               </button>
             </form>
             {stockState.error && (
