@@ -63,6 +63,13 @@ const sales = [
   [57, 0, 2, 1],
 ];
 
+// [days ago, what for, amount in centavos]
+const expenses = [
+  [2, "Bank transfer fee", 1500],
+  [9, "Packaging", 8500],
+  [20, "Transport", 12000],
+];
+
 async function main() {
   const client = new Client({ connectionString: databaseUrl });
   await client.connect();
@@ -112,8 +119,15 @@ async function main() {
         ],
       );
     }
+
+    for (const [ago, note, amountCents] of expenses) {
+      await client.query(
+        "INSERT INTO expenses (amount_cents, note, spent_at) VALUES ($1, $2, $3)",
+        [amountCents, note, `${daysAgo(ago)}T12:00:00+08:00`],
+      );
+    }
     await client.query("COMMIT");
-    console.log(`seeded ${products.length} perfumes and ${sales.length} sales`);
+    console.log(`seeded ${products.length} perfumes, ${sales.length} sales and ${expenses.length} expenses`);
   } catch (error) {
     await client.query("ROLLBACK").catch(() => {});
     throw error;

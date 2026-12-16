@@ -1,8 +1,8 @@
 # Fragranto
 
 A private stock-and-sales dashboard for a one-person perfume business: catalog with
-per-size variants and decants, per-variant stock, a Sold button, and revenue/profit
-charts by day, week, month and year.
+full bottles and decant sizes, per-batch stock and price, a Sold button, expenses, and
+revenue/profit charts by day, week, month and year.
 
 ## Prerequisites
 
@@ -33,19 +33,22 @@ npm run dev        # http://localhost:3000
 
 ## Screens
 
-- **Dashboard** (`/`) — revenue, profit, margin and units for the chosen range, a
-  revenue/profit chart (Day / Week / Month / Year), and the low-stock list (stock ≤ 2).
-- **Products** (`/products`) — perfumes and their sizes. Set sell price, cost and stock;
-  adjust stock with + / −; add one photo per perfume; archive a perfume or size instead
-  of deleting it.
-- **Sold** (`/sold`) — record a sale: perfume, size, quantity, optional buyer, editable
+- **Dashboard** (`/`) — revenue, profit, expenses and units for the chosen range, a
+  revenue/profit chart (Day / Week / Month / Year), and the low-stock list (stock ≤ 2
+  per size). Profit is net of recorded expenses.
+- **Products** (`/products`) — perfumes, their full bottles and their decant sizes. Each
+  purchase is its own batch with its own price, cost and stock, so adding the same size
+  again at a new price keeps the old batch intact. Adjust stock with + / −; add one photo
+  per perfume; archive a perfume or batch instead of deleting it.
+- **Sold** (`/sold`) — record a sale: perfume, batch, quantity, optional buyer, editable
   unit price, optional shipping/packaging cost, and a sale date (today by default, past
   allowed, future rejected). Stock drops and the sale appears everywhere at once.
-- **Sales** (`/sales`) — history, newest first. Delete a sale to put its quantity back
-  into stock.
+- **Sales** (`/sales`) — history, newest first. Edit a sale (buyer and shipping are
+  optional), or delete it to put its quantity back into stock.
+- **Expenses** (`/expenses`) — bank fees, transport, packaging and anything else spent
+  outside a sale. Expenses lower profit for the dashboard range; delete one to remove it.
 
-Money is shown in Philippine pesos and all dates group by Asia/Manila days. Sales are
-never edited: delete and re-record instead.
+Money is shown in Philippine pesos and all dates group by Asia/Manila days.
 
 Photos are downscaled in the browser and stored in Postgres, so `npm run db:backup`
 includes them and nothing extra needs to be uploaded when you deploy. After pulling a

@@ -136,7 +136,7 @@ export function SaleRowItem({
               />
             </label>
             <label>
-              <span className="label">Shipping / packaging ₱</span>
+              <span className="label">Shipping / packaging ₱ (optional)</span>
               <input
                 name="extraCost"
                 inputMode="decimal"
@@ -145,7 +145,7 @@ export function SaleRowItem({
               />
             </label>
             <label>
-              <span className="label">Buyer</span>
+              <span className="label">Buyer (optional)</span>
               <input name="buyer" maxLength={80} defaultValue={sale.buyerName ?? ""} className="field" />
             </label>
           </div>
