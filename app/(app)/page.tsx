@@ -148,7 +148,7 @@ export default async function DashboardPage({
         <StatCard
           label="Gross profit"
           value={formatPeso(dash.grossProfitCents)}
-          hint={`${hint} · before expenses`}
+          hint={`${hint} · Revenue − stock cost & shipping`}
         />
         <StatCard
           label="Operating expenses"
@@ -163,7 +163,7 @@ export default async function DashboardPage({
         <StatCard
           label="Net profit (est.)"
           value={formatPeso(dash.netProfitCents)}
-          hint={`${hint} · after expenses`}
+          hint={`${hint} · Gross profit − expenses`}
         />
         <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
         <StatCard
