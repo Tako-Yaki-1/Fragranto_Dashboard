@@ -1,5 +1,9 @@
+import { FilteredItems, NoMatches } from "./list-search";
 import type { SaleRow, SellableVariant } from "@/lib/types";
 import { ROW, SaleRowItem } from "./sale-row";
+
+// Same format the rows show, so "dec 14" finds what you can see.
+const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 
 export function SalesTable({
   sales,
@@ -10,6 +14,21 @@ export function SalesTable({
   variants: SellableVariant[];
   highlightId?: number | null;
 }) {
+  const items = sales.map((sale) => ({
+    id: sale.id,
+    text: [sale.productName, sale.buyerName, dateFormat.format(new Date(sale.soldAt))]
+      .filter(Boolean)
+      .join(" "),
+    node: (
+      <SaleRowItem
+        key={sale.id}
+        sale={sale}
+        variants={variants.filter((v) => v.productId === sale.productId)}
+        highlight={sale.id === highlightId}
+      />
+    ),
+  }));
+
   return (
     <div className="card !p-0 overflow-x-auto">
       {/* Below ~46rem the row columns need more width than the card: scroll, don't clip. */}
@@ -27,14 +46,14 @@ export function SalesTable({
         </div>
 
         <ul>
-          {sales.map((sale) => (
-            <SaleRowItem
-              key={sale.id}
-              sale={sale}
-              variants={variants.filter((v) => v.productId === sale.productId)}
-              highlight={sale.id === highlightId}
-            />
-          ))}
+          <FilteredItems
+            items={items}
+            empty={
+              <li className="px-4 py-8 text-center text-sm text-muted">
+                <NoMatches />
+              </li>
+            }
+          />
         </ul>
       </div>
     </div>

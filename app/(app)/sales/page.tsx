@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ClearSaleHighlight } from "@/components/clear-sale-highlight";
+import { SearchBox, SearchScope } from "@/components/list-search";
 import { SalesTable } from "@/components/sales-table";
 import { requireAuth } from "@/lib/auth";
 import { listSales, listSellableVariants } from "@/lib/queries";
@@ -47,7 +48,17 @@ export default async function SalesPage({
           </Link>
         </div>
       ) : (
-        <SalesTable sales={sales} variants={variants} highlightId={highlightId} />
+        <SearchScope>
+          <div className="space-y-2">
+            <SearchBox label="Find a sale" placeholder="Search perfume, buyer or date" />
+            {maybeMore && (
+              <p className="text-xs text-muted">
+                Showing the newest {limit} sales — “Show more” finds older ones.
+              </p>
+            )}
+          </div>
+          <SalesTable sales={sales} variants={variants} highlightId={highlightId} />
+        </SearchScope>
       )}
 
       {maybeMore && (

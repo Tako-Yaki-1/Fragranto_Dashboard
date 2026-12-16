@@ -20,7 +20,15 @@ test("every word must appear, in any order", () => {
   assert.equal(matches("Rose Oud", "rose zzz"), false);
 });
 
-test("part words match and absent text does not", () => {
-  assert.equal(matches("Sample — Rose Oud", "amp"), true);
-  assert.equal(matches("Sample — Rose Oud", "10 ml"), false);
+test("word starts match, the middle of a word does not", () => {
+  assert.equal(matches("Sample — Rose Oud", "ros"), true);
+  assert.equal(matches("Sample — Rose Oud", "amp"), false);
+  assert.equal(matches("Ambre Nuit", "mbre"), false);
+});
+
+test("a number must be a whole word, so it cannot hide inside a date", () => {
+  assert.equal(matches("Dec 13, 2026 Sample buyer 2", "buyer 1"), false);
+  assert.equal(matches("Dec 14, 2026 Sample buyer 1", "buyer 1"), true);
+  assert.equal(matches("Sample buyer 10", "10"), true);
+  assert.equal(matches("Sample buyer 10", "1"), false);
 });
