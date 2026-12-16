@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { recordSale } from "@/app/actions/sales";
+import { deleteSaleAction, recordSale } from "@/app/actions/sales";
 import { addedText, formatPeso, pesosToCentavos, sizeText } from "@/lib/calc";
 import type { SellableVariant } from "@/lib/types";
+import { useToast } from "./toast";
 
 /** Eases the displayed amount toward its target; instant when motion is reduced. */
 function useAnimatedCents(target: number): number {
@@ -42,6 +43,7 @@ function AnimatedMoney({ cents, className }: { cents: number; className: string 
 export function SoldForm({ variants, today }: { variants: SellableVariant[]; today: string }) {
   const [state, formAction, pending] = useActionState(recordSale, {});
   const [submitting, startTransition] = useTransition();
+  const toast = useToast();
   const [productId, setProductId] = useState("");
   const [variantId, setVariantId] = useState("");
   const [qty, setQty] = useState("1");
@@ -61,6 +63,27 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
   useEffect(() => {
     if (state.error) errorRef.current?.focus();
   }, [state.error]);
+
+  // A recorded sale keeps the form open: selection, buyer and date stay, ready for the next one.
+  useEffect(() => {
+    if (!state.ok || !state.saleId) return;
+    const saleId = state.saleId;
+    setQty("1");
+    toast.show({
+      id: "sale-recorded",
+      message: "Sale recorded",
+      undoLabel: "Undo",
+      undo: () => {
+        const fd = new FormData();
+        fd.set("id", String(saleId));
+        startTransition(async () => {
+          const undoState = await deleteSaleAction({}, fd);
+          if (undoState.error) toast.show({ message: "Couldn't undo" });
+        });
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   const unitCents = pesosToCentavos(price) ?? 0;
   const quantity = Number(qty) || 0;

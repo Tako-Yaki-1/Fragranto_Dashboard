@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireAuth } from "@/lib/auth";
 import { manilaDateToTimestamp, pesosToCentavos } from "@/lib/calc";
 import { createSale, deleteSale, updateSale } from "@/lib/queries";
@@ -42,7 +41,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
   revalidatePath("/products");
   revalidatePath("/available");
   revalidatePath("/sold");
-  redirect(`/sales?new=${result.id}`);
+  return { ok: true, saleId: result.id };
 }
 
 export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<FormState> {
