@@ -104,29 +104,38 @@ export default async function DashboardPage({
           </Link>
         </div>
         <div className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-          <StatCard label="Total units sold" value={String(dash.units)} hint="Pieces sold" />
+          <StatCard
+            label="Total units sold"
+            value={String(dash.units)}
+            hint="Pieces sold"
+            animateUnits={dash.units}
+          />
           <StatCard
             label="Total sales revenue"
             value={formatPeso(dash.revenueCents)}
             hint="Qty × selling price"
             delta={revenueDelta}
+            animateCents={dash.revenueCents}
           />
           <StatCard
             label="Gross profit"
             value={formatPeso(dash.grossProfitCents)}
             hint="Revenue − stock cost & shipping"
             delta={grossProfitDelta}
+            animateCents={dash.grossProfitCents}
           />
           <StatCard
             label="Operating expenses"
             value={formatPeso(dash.expensesCents)}
             hint="Bills outside sales"
+            animateCents={dash.expensesCents}
           />
           <StatCard
             label="Net profit (est.)"
             value={formatPeso(dash.netProfitCents)}
             hint="Gross profit − expenses"
             delta={profitDelta}
+            animateCents={dash.netProfitCents}
           />
         </div>
       </section>

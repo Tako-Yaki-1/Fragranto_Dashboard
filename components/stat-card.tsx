@@ -1,16 +1,23 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { AnimatedMoney, AnimatedUnits } from "./animated-number";
 
 export function StatCard({
   label,
   value,
   hint,
   delta,
+  animateCents,
+  animateUnits,
   action,
 }: {
   label: string;
   value: string;
   hint: string;
   delta?: { text: string; trend: -1 | 0 | 1 };
+  animateCents?: number;
+  animateUnits?: number;
   action?: ReactNode;
 }) {
   return (
@@ -20,7 +27,13 @@ export function StatCard({
         {action}
       </div>
       <p className="font-display text-xl font-semibold break-words tabular-nums max-[359px]:text-lg sm:text-2xl xl:text-3xl">
-        {value}
+        {animateCents !== undefined ? (
+          <AnimatedMoney cents={animateCents} />
+        ) : animateUnits !== undefined ? (
+          <AnimatedUnits units={animateUnits} />
+        ) : (
+          value
+        )}
       </p>
       <p className="mt-1 text-xs text-muted">{hint}</p>
       {delta && (
