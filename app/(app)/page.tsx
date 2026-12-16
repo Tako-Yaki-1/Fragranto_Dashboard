@@ -56,7 +56,7 @@ export default async function DashboardPage({
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Dashboard</h1>
       </header>
 
-      <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
         <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={`${hint} · net of expenses`} />
         <StatCard

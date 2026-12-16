@@ -29,7 +29,7 @@ export default async function AvailablePage() {
     id: row.id,
     text: searchText(row),
     node: (
-      <li className={`card ${row.soldOut ? "opacity-70" : ""}`}>
+      <li className="card">
         <div className="flex items-start gap-3">
           {row.hasImage ? (
             <img
@@ -37,12 +37,12 @@ export default async function AvailablePage() {
               width={96}
               height={96}
               alt={row.name}
-              className="h-24 w-24 shrink-0 rounded-xl border border-line object-cover"
+              className={`h-24 w-24 shrink-0 rounded-xl border border-line object-cover ${row.soldOut ? "opacity-50 grayscale" : ""}`}
             />
           ) : (
             <div
               aria-hidden
-              className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-line text-muted"
+              className={`flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-dashed border-line text-muted ${row.soldOut ? "opacity-50" : ""}`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} className="size-7">
                 <path d="M4 8h3l1.5-2h7L17 8h3v11H4Z" strokeLinejoin="round" />
@@ -70,18 +70,17 @@ export default async function AvailablePage() {
 
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {row.sizes.map((size) => (
-            <li
-              key={`${size.kind}:${size.sizeMl}`}
-              className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2"
-            >
+            <li key={`${size.kind}:${size.sizeMl}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2">
               <span className="text-sm">{sizeText(size.kind, size.sizeMl)}</span>
-              <span className="text-sm tabular-nums text-muted">{priceText(size)}</span>
-              <span
-                className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
-                  size.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
-                }`}
-              >
-                {size.stock === 0 ? "Out of stock" : `${size.stock} in stock`}
+              <span className="flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+                <span className="text-sm tabular-nums text-muted">{priceText(size)}</span>
+                <span
+                  className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    size.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
+                  }`}
+                >
+                  {size.stock === 0 ? "Out of stock" : `${size.stock} in stock`}
+                </span>
               </span>
             </li>
           ))}

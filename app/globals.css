@@ -100,7 +100,8 @@
     border: 1px solid var(--line);
     background: var(--bg);
     padding: 0 0.75rem;
-    font-size: 0.875rem;
+    /* 16px: anything smaller makes iOS Safari zoom the page when the field is focused. */
+    font-size: 1rem;
     color: var(--ink);
   }
 
