@@ -62,7 +62,7 @@ export default async function DashboardPage({
       </header>
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        <StatCard label="Total products" value={String(counts.perfumes)} hint="Current stock" />
+        <StatCard label="Product Name" value={String(counts.perfumes)} hint="Current stock" />
         <StatCard label="Total units sold" value={String(dash.units)} hint={hint} />
         <StatCard label="Available stock" value={String(counts.units)} hint="Current stock" />
         <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Current stock" />
