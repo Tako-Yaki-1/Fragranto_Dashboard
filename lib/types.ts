@@ -74,7 +74,7 @@ export type Bucket = {
 };
 
 export type LowStock = {
-  variantId: number;
+  productId: number;
   productName: string;
   sizeMl: number;
   kind: VariantKind;
@@ -85,7 +85,7 @@ export type Dashboard = {
   buckets: Bucket[];
   revenueCents: number;
   profitCents: number;
+  expensesCents: number;
   units: number;
-  margin: number;
   lowStock: LowStock[];
 };

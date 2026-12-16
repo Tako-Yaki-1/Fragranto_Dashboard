@@ -438,6 +438,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     label: string;
     revenueCents: string;
     profitCents: string;
+    expensesCents: string;
     units: string;
   }>(
     `WITH bounds AS (
@@ -446,15 +447,23 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      b AS (
        SELECT generate_series(end_bucket - ($3 - 1) * $4::interval, end_bucket, $4::interval) AS bucket
        FROM bounds
+     ),
+     e AS (
+       SELECT date_trunc($2::text, exp.spent_at AT TIME ZONE 'Asia/Manila') AS bucket,
+              SUM(exp.amount_cents) AS expense_cents
+       FROM expenses exp
+       GROUP BY 1
      )
      SELECT to_char(b.bucket, 'YYYY-MM-DD') AS label,
             COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)::text AS "revenueCents",
-            COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text
-              AS "profitCents",
+            (COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)
+              - COALESCE(e.expense_cents, 0))::text AS "profitCents",
+            COALESCE(e.expense_cents, 0)::text AS "expensesCents",
             COALESCE(SUM(s.qty), 0)::text AS units
      FROM b
      LEFT JOIN sales s ON date_trunc($2::text, s.sold_at AT TIME ZONE 'Asia/Manila') = b.bucket
-     GROUP BY b.bucket
+     LEFT JOIN e ON e.bucket = b.bucket
+     GROUP BY b.bucket, e.expense_cents
      ORDER BY b.bucket`,
     [now, spec.unit, spec.count, spec.step],
   );
@@ -467,14 +476,19 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   }));
   const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
   const profitCents = buckets.reduce((sum, b) => sum + b.profitCents, 0);
+  const expensesCents = rows.reduce((sum, row) => sum + Number(row.expensesCents), 0);
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
+  // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
   const { rows: lowStock } = await query<LowStock>(
-    `SELECT v.id AS "variantId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind, v.stock
+    `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
+            SUM(v.stock)::int AS stock
      FROM variants v
      JOIN products p ON p.id = v.product_id
-     WHERE NOT v.archived AND NOT p.archived AND v.stock <= 2
-     ORDER BY v.stock, p.name, v.size_ml, v.kind
+     WHERE NOT v.archived AND NOT p.archived
+     GROUP BY p.id, p.name, v.size_ml, v.kind
+     HAVING SUM(v.stock) <= 2
+     ORDER BY stock, p.name, v.size_ml, v.kind
      LIMIT 20`,
   );
 
@@ -482,8 +496,8 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     buckets,
     revenueCents,
     profitCents,
+    expensesCents,
     units,
-    margin: revenueCents === 0 ? 0 : profitCents / revenueCents,
     lowStock,
   };
 }

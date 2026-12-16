@@ -5,7 +5,7 @@ import { StatCard } from "@/components/stat-card";
 import { formatPeso, sizeText } from "@/lib/calc";
 import { getDashboard, inventoryCounts, listProducts } from "@/lib/queries";
 import { requireAuth } from "@/lib/auth";
-import type { Range } from "@/lib/types";
+import type { Range, VariantKind } from "@/lib/types";
 
 const RANGES: Range[] = ["day", "week", "month", "year"];
 
@@ -15,10 +15,6 @@ const HINTS: Record<Range, string> = {
   month: "Last 12 months",
   year: "Last 5 years",
 };
-
-function percent(value: number): string {
-  return `${(value * 100).toFixed(1).replace(/\.0$/, "")}%`;
-}
 
 export default async function DashboardPage({
   searchParams,
@@ -37,12 +33,20 @@ export default async function DashboardPage({
   const stockRows = products
     .filter((product) => !product.archived)
     .map((product) => {
-      const sizes = product.variants.filter((variant) => !variant.archived);
+      const bySize = new Map<string, { kind: VariantKind; sizeMl: number; stock: number }>();
+      for (const variant of product.variants) {
+        if (variant.archived) continue;
+        const key = `${variant.kind}:${variant.sizeMl}`;
+        const entry = bySize.get(key);
+        if (entry) entry.stock += variant.stock;
+        else bySize.set(key, { kind: variant.kind, sizeMl: variant.sizeMl, stock: variant.stock });
+      }
+      const sizes = [...bySize.values()];
       return {
         id: product.id,
         name: product.name,
         sizes,
-        units: sizes.reduce((sum, variant) => sum + variant.stock, 0),
+        units: sizes.reduce((sum, size) => sum + size.stock, 0),
       };
     });
 
@@ -54,8 +58,17 @@ export default async function DashboardPage({
 
       <section aria-label="Summary" className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
         <StatCard label="Revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
-        <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={hint} />
-        <StatCard label="Margin" value={percent(dash.margin)} hint={hint} />
+        <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={`${hint} · net of expenses`} />
+        <StatCard
+          label="Expenses"
+          value={formatPeso(dash.expensesCents)}
+          hint={hint}
+          action={
+            <Link href="/expenses" className="text-xs font-medium text-muted underline hover:text-accent">
+              + Add
+            </Link>
+          }
+        />
         <StatCard label="Pieces sold" value={String(dash.units)} hint={hint} />
       </section>
 
@@ -149,7 +162,7 @@ export default async function DashboardPage({
         ) : (
           <ul className="mt-3 divide-y divide-line">
             {dash.lowStock.map((item) => (
-              <li key={item.variantId} className="flex items-center justify-between gap-3 py-2">
+              <li key={`${item.productId}-${item.kind}-${item.sizeMl}`} className="flex items-center justify-between gap-3 py-2">
                 <span className="text-sm">
                   {item.productName}
                   <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
