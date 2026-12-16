@@ -34,7 +34,8 @@ export function SoldForm({
     return [...map.values()];
   }, [variants]);
 
-  const sizes = variants.filter((v) => String(v.productId) === productId);
+  // Sold-out batches cannot be sold, so they never clutter the dropdown.
+  const sizes = variants.filter((v) => String(v.productId) === productId && v.stock > 0);
   const selected = variants.find((v) => String(v.variantId) === variantId);
 
   useEffect(() => {
