@@ -1,4 +1,5 @@
 import { createProductAction } from "@/app/actions/products";
+import { FilteredItems, NoMatches, SearchBox, SearchScope } from "@/components/list-search";
 import { ProductCard } from "@/components/product-card";
 import { ProductForm } from "@/components/product-form";
 import { requireAuth } from "@/lib/auth";
@@ -28,11 +29,23 @@ export default async function ProductsPage() {
           No perfumes yet — add your first.
         </p>
       ) : (
-        <div className="space-y-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <SearchScope>
+          <SearchBox label="Search perfumes" placeholder="Search name, brand or notes" />
+          <div className="space-y-4">
+            <FilteredItems
+              items={products.map((product) => ({
+                id: product.id,
+                text: [product.name, product.brand, product.notes].filter(Boolean).join(" "),
+                node: <ProductCard key={product.id} product={product} />,
+              }))}
+              empty={
+                <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
+                  <NoMatches />
+                </p>
+              }
+            />
+          </div>
+        </SearchScope>
       )}
     </div>
   );
