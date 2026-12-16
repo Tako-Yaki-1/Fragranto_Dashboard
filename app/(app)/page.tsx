@@ -178,7 +178,7 @@ export default async function DashboardPage({
         <section aria-labelledby="chart" className="card xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="chart" className="font-display text-xl font-semibold">
-              Revenue &amp; profit
+              Sales overview
             </h2>
             <RangeToggle current={range} />
           </div>

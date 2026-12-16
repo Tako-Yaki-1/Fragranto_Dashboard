@@ -22,8 +22,8 @@ export function RangeToggle({ current }: { current: Range }) {
           href={`/?range=${key}`}
           scroll={false}
           aria-current={current === key ? "page" : undefined}
-          className={`inline-flex min-h-11 items-center rounded-md px-3 text-xs font-semibold transition-[background-color,color,transform] duration-200 active:scale-95 ${
-            current === key ? "bg-accent text-white" : "text-muted hover:text-ink"
+          className={`inline-flex min-h-11 items-center rounded-md px-2.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs ${
+            current === key ? "bg-accent-soft text-accent" : "text-muted hover:text-ink"
           }`}
         >
           {label}
