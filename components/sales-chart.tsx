@@ -67,8 +67,8 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
   const points: Point[] = data.map((bucket) => ({
     label: labelFor(bucket.label, range),
     units: bucket.units,
-    revenue: bucket.netRevenueCents / 100,
-    profit: bucket.grossProfitCents / 100,
+    revenue: bucket.revenueCents / 100,
+    profit: bucket.netProfitCents / 100,
   }));
 
   return (
@@ -92,7 +92,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
               strokeDasharray="5 3"
             />
           </svg>
-          Profit
+          Net profit
         </span>
       </div>
       <ResponsiveContainer width="100%" height={320} minWidth={0}>
@@ -109,7 +109,9 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
           <YAxis
             width={48}
             tick={{ fill: "var(--muted)", fontSize: 11 }}
-            tickFormatter={(value: number) => `₱${pesos.format(value)}`}
+            tickFormatter={(value: number) =>
+              value < 0 ? `-₱${pesos.format(Math.abs(value))}` : `₱${pesos.format(value)}`
+            }
             axisLine={false}
             tickLine={false}
           />
@@ -117,7 +119,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
           <Line
             type="monotone"
             dataKey="profit"
-            name="Profit"
+            name="Net profit"
             stroke="var(--chart-profit)"
             strokeWidth={2}
             strokeDasharray="6 4"

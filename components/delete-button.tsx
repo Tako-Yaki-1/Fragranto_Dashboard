@@ -37,7 +37,7 @@ export function DeleteButton({ id, name, description, forceLabel, action }: Prop
         Delete
       </button>
 
-      <dialog ref={dialog} aria-labelledby={titleId} className="confirm-dialog fade-in">
+      <dialog ref={dialog} aria-labelledby={titleId} className="confirm-dialog">
         <h1 id={titleId} className="font-display text-2xl font-semibold">
           Delete “{name}”?
         </h1>

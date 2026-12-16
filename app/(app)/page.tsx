@@ -118,16 +118,15 @@ export default async function DashboardPage({
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Dashboard</h1>
       </header>
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-        <StatCard label="Product Name" value={String(counts.perfumes)} hint="Current stock" />
+      <section
+        aria-label="Summary"
+        className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
+      >
+        <StatCard label="Products" value={String(counts.perfumes)} hint="In catalogue" />
         <StatCard label="Total units sold" value={String(dash.units)} hint={hint} />
-        <StatCard label="Available stock" value={String(counts.units)} hint="Current stock" />
-        <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Current stock" />
-        <StatCard
-          label="Total sales revenue"
-          value={formatPeso(dash.netRevenueCents)}
-          hint={`${hint} · after expenses`}
-        />
+        <StatCard label="Available stock" value={String(counts.units)} hint="Pieces on hand" />
+        <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Products with none" />
+        <StatCard label="Total sales revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
         <StatCard
           label="Gross profit"
           value={formatPeso(dash.grossProfitCents)}
@@ -145,8 +144,8 @@ export default async function DashboardPage({
         />
         <StatCard
           label="Net profit (est.)"
-          value={formatPeso(dash.grossProfitCents)}
-          hint={hint}
+          value={formatPeso(dash.netProfitCents)}
+          hint={`${hint} · after expenses`}
         />
         <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
         <StatCard

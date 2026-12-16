@@ -8,7 +8,7 @@ export default async function LoginPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-bg px-4 text-ink transition-theme">
-      <div className="w-full max-w-sm">
+      <div className="page-in w-full max-w-sm">
         <div className="flex justify-center">
           <Brand />
         </div>

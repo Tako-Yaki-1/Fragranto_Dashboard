@@ -55,7 +55,7 @@ export function ProductImage({
             width={88}
             height={88}
             alt={productName}
-            className="h-[88px] w-[88px] object-cover transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105"
+            className="h-[88px] w-[88px] object-cover transition-transform duration-300 ease-[var(--ease-out)] group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         </span>
       ) : (
@@ -102,7 +102,7 @@ export function ProductImage({
           </button>
         )}
       </div>
-      {error && <p className="max-w-[180px] text-[11px] text-accent">{error}</p>}
+      {error && <p className="fade-in max-w-[180px] text-[11px] text-accent">{error}</p>}
     </div>
   );
 }

@@ -52,7 +52,7 @@ export function SearchBox({ label, placeholder }: { label: string; placeholder: 
           type="button"
           onClick={() => setQuery("")}
           aria-label="Clear search"
-          className="absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition-colors hover:text-ink"
+          className="fade-in absolute top-1/2 right-1 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition-colors hover:text-ink"
         >
           <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-4">
             <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />

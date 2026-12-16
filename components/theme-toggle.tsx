@@ -19,7 +19,7 @@ export function ThemeToggle() {
       <span className="relative grid size-5 place-items-center" aria-hidden="true">
         <svg
           viewBox="0 0 24 24"
-          className={`absolute size-5 transition-[opacity,transform] duration-200 ${isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"}`}
+          className={`absolute size-5 transition-[opacity,transform] duration-200 motion-reduce:rotate-0 motion-reduce:scale-100 motion-reduce:transition-opacity ${isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-75 opacity-0"}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.7"
@@ -29,7 +29,7 @@ export function ThemeToggle() {
         </svg>
         <svg
           viewBox="0 0 24 24"
-          className={`absolute size-5 transition-[opacity,transform] duration-200 ${isDark ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
+          className={`absolute size-5 transition-[opacity,transform] duration-200 motion-reduce:rotate-0 motion-reduce:scale-100 motion-reduce:transition-opacity ${isDark ? "rotate-90 scale-75 opacity-0" : "rotate-0 scale-100 opacity-100"}`}
           fill="none"
           stroke="currentColor"
           strokeWidth="1.7"

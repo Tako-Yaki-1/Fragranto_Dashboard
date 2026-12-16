@@ -31,7 +31,7 @@ export default async function AvailablePage() {
     node: (
       <li>
         <details className="card group !p-0">
-          <summary className="flex cursor-pointer list-none items-start gap-3 p-5 [&::-webkit-details-marker]:hidden">
+          <summary className="group/summary flex cursor-pointer list-none items-start gap-3 p-5 [&::-webkit-details-marker]:hidden">
             {row.hasImage ? (
               <img
                 src={`/products/${row.id}/image?v=${encodeURIComponent(row.imageVersion ?? "")}`}
@@ -53,7 +53,7 @@ export default async function AvailablePage() {
             )}
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-                <h2 className="font-display text-lg font-semibold">{row.name}</h2>
+                <h2 className="font-display text-lg font-semibold transition-colors group-hover/summary:text-accent">{row.name}</h2>
                 <span className="flex shrink-0 items-center gap-2">
                   {row.soldOut ? (
                     <span className="whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
@@ -70,7 +70,7 @@ export default async function AvailablePage() {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth={2}
-                    className="size-5 shrink-0 text-muted transition-transform duration-200 ease-[var(--ease-out)] group-open:rotate-180"
+                    className="size-5 shrink-0 text-muted transition-[transform,color] duration-200 ease-[var(--ease-out)] group-hover/summary:text-accent group-open:rotate-180 group-open:text-accent motion-reduce:transition-none"
                   >
                     <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>

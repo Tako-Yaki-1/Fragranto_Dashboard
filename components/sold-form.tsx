@@ -219,7 +219,7 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
       </div>
 
       {state.error && (
-        <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm text-accent">
+        <p ref={errorRef} tabIndex={-1} role="alert" className="fade-in text-sm text-accent">
           {state.error}
         </p>
       )}

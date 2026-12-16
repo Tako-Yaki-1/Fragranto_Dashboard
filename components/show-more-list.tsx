@@ -23,7 +23,7 @@ export function ShowMoreList({
 
   return (
     <>
-      <ul className={className}>
+      <ul className={`${className ?? ""} reveal-${limit}`}>
         {shown.map((item) => (
           <Fragment key={item.id}>{item.node}</Fragment>
         ))}

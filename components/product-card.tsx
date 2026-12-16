@@ -34,7 +34,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
 
   return (
     <details className={`card group ${product.archived ? "opacity-70" : ""}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
+      <summary className="group/summary flex cursor-pointer list-none items-center gap-3 [&::-webkit-details-marker]:hidden">
         <ProductThumb
           productId={product.id}
           productName={product.name}
@@ -43,7 +43,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
           className="size-12 sm:size-16"
         />
         <div className="min-w-0 flex-1">
-          <h2 className="font-display text-lg font-semibold sm:text-2xl">
+          <h2 className="font-display text-lg font-semibold transition-colors group-hover/summary:text-accent sm:text-2xl">
             {product.name}
             {product.archived && <span className="ml-2 text-xs font-medium text-muted">Archived</span>}
           </h2>
@@ -70,7 +70,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
-            className="size-5 shrink-0 text-muted transition-transform duration-200 ease-[var(--ease-out)] group-open:rotate-180"
+            className="size-5 shrink-0 text-muted transition-[transform,color] duration-200 ease-[var(--ease-out)] group-hover/summary:text-accent group-open:rotate-180 group-open:text-accent motion-reduce:transition-none"
           >
             <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

@@ -474,7 +474,6 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     label: string;
     revenueCents: string;
     grossProfitCents: string;
-    netRevenueCents: string;
     expensesCents: string;
     units: string;
   }>(
@@ -494,8 +493,6 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      SELECT to_char(b.bucket, 'YYYY-MM-DD') AS label,
             COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)::text AS "revenueCents",
             COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text AS "grossProfitCents",
-            (COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)
-              - COALESCE(e.expense_cents, 0))::text AS "netRevenueCents",
             COALESCE(e.expense_cents, 0)::text AS "expensesCents",
             COALESCE(SUM(s.qty), 0)::text AS units
      FROM b
@@ -506,17 +503,22 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     [now, spec.unit, spec.count, spec.step],
   );
 
-  const buckets: Bucket[] = rows.map((row) => ({
-    label: row.label,
-    revenueCents: Number(row.revenueCents),
-    netRevenueCents: Number(row.netRevenueCents),
-    grossProfitCents: Number(row.grossProfitCents),
-    units: Number(row.units),
-  }));
+  const buckets: Bucket[] = rows.map((row) => {
+    const grossProfitCents = Number(row.grossProfitCents);
+    const expensesCents = Number(row.expensesCents);
+    return {
+      label: row.label,
+      revenueCents: Number(row.revenueCents),
+      grossProfitCents,
+      expensesCents,
+      netProfitCents: grossProfitCents - expensesCents,
+      units: Number(row.units),
+    };
+  });
   const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
   const grossProfitCents = buckets.reduce((sum, b) => sum + b.grossProfitCents, 0);
-  const netRevenueCents = buckets.reduce((sum, b) => sum + b.netRevenueCents, 0);
-  const expensesCents = rows.reduce((sum, row) => sum + Number(row.expensesCents), 0);
+  const expensesCents = buckets.reduce((sum, b) => sum + b.expensesCents, 0);
+  const netProfitCents = grossProfitCents - expensesCents;
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
   // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
@@ -528,8 +530,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      WHERE NOT v.archived AND NOT p.archived
      GROUP BY p.id, p.name, v.size_ml, v.kind
      HAVING SUM(v.stock) <= 2
-     ORDER BY stock, p.name, v.size_ml, v.kind
-     LIMIT 20`,
+     ORDER BY stock, p.name, v.size_ml, v.kind`,
   );
   const lowStockCount = lowStock.length > 0 ? Number(lowStock[0].total) : 0;
 
@@ -537,8 +538,8 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     buckets,
     revenueCents,
     grossProfitCents,
-    netRevenueCents,
     expensesCents,
+    netProfitCents,
     units,
     lowStock: lowStock.map(({ total: _total, ...item }) => item),
     lowStockCount,

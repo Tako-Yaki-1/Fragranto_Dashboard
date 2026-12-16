@@ -56,11 +56,24 @@
     color-scheme: dark;
   }
 
+  html {
+    accent-color: var(--accent);
+  }
+
   body {
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  a {
+    text-underline-offset: 3px;
   }
 
   :focus-visible {
@@ -81,6 +94,15 @@
     border: 1px solid var(--line);
     background: var(--surface);
     padding: 1.25rem;
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-base) ease,
+      box-shadow var(--dur-base) ease;
+  }
+
+  .card-hover:hover {
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--line));
+    box-shadow: 0 10px 24px -18px color-mix(in srgb, var(--ink) 45%, transparent);
   }
 
   .label {
@@ -103,6 +125,22 @@
     /* 16px: anything smaller makes iOS Safari zoom the page when the field is focused. */
     font-size: 1rem;
     color: var(--ink);
+    transition:
+      background-color var(--dur-base) ease,
+      border-color var(--dur-fast) ease,
+      color var(--dur-base) ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .field::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
 
   .btn {
@@ -171,13 +209,43 @@
     color: var(--ink);
     padding: 1.5rem;
     box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--ink) 45%, transparent);
+    opacity: 0;
+    transition:
+      opacity var(--dur-base) ease,
+      transform var(--dur-base) var(--ease-out),
+      display var(--dur-base),
+      overlay var(--dur-base);
+    transition-behavior: allow-discrete;
+  }
+
+  .confirm-dialog[open] {
+    opacity: 1;
+    transform: scale(1);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.96);
+    }
   }
 
   .confirm-dialog::backdrop {
-    background: rgb(0 0 0 / 0.5);
-    backdrop-filter: blur(2px);
+    background-color: transparent;
+    transition:
+      background-color var(--dur-base) ease,
+      display var(--dur-base),
+      overlay var(--dur-base);
+    transition-behavior: allow-discrete;
     overflow: hidden;
     overscroll-behavior: contain;
+  }
+
+  .confirm-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(2px);
+
+    @starting-style {
+      background-color: transparent;
+    }
   }
 
   dialog:modal {
@@ -205,9 +273,12 @@
     interpolate-size: allow-keywords;
     overflow: clip;
     contain: layout;
-    transition:
-      block-size var(--dur-base) var(--ease-out),
-      content-visibility var(--dur-base) allow-discrete;
+    opacity: 0;
+    transition: opacity var(--dur-fast) ease;
+  }
+
+  details[open]::details-content {
+    opacity: 1;
   }
 
   details:not([open])::details-content {
@@ -227,10 +298,63 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  details::details-content {
+    transition:
+      block-size var(--dur-base) var(--ease-out),
+      opacity var(--dur-base) ease,
+      content-visibility var(--dur-base) allow-discrete;
+  }
+
+  /* Summary cards settle in after the page arrives; total delay stays under 180ms. */
+  .summary-grid > * {
+    animation: card-in var(--dur-slow) var(--ease-out) both;
+  }
+
+  .summary-grid > :nth-child(2) { animation-delay: 18ms; }
+  .summary-grid > :nth-child(3) { animation-delay: 36ms; }
+  .summary-grid > :nth-child(4) { animation-delay: 54ms; }
+  .summary-grid > :nth-child(5) { animation-delay: 72ms; }
+  .summary-grid > :nth-child(6) { animation-delay: 90ms; }
+  .summary-grid > :nth-child(7) { animation-delay: 108ms; }
+  .summary-grid > :nth-child(8) { animation-delay: 126ms; }
+  .summary-grid > :nth-child(9) { animation-delay: 144ms; }
+  .summary-grid > :nth-child(10) { animation-delay: 162ms; }
+
+  /* Rows only enter when "Show more" adds them past the visible limit. */
+  .reveal-5 > li:nth-child(n + 6),
+  .reveal-8 > li:nth-child(n + 9) {
+    animation: row-in 220ms var(--ease-out) both;
+  }
+
+  .reveal-5 > li:nth-child(6),
+  .reveal-8 > li:nth-child(9) { animation-delay: 0ms; }
+  .reveal-5 > li:nth-child(7),
+  .reveal-8 > li:nth-child(10) { animation-delay: 24ms; }
+  .reveal-5 > li:nth-child(8),
+  .reveal-8 > li:nth-child(11) { animation-delay: 48ms; }
+  .reveal-5 > li:nth-child(n + 9),
+  .reveal-8 > li:nth-child(n + 12) { animation-delay: 72ms; }
+}
+
 @keyframes page-in {
   from {
     opacity: 0;
     transform: translateY(6px);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 
@@ -259,12 +383,31 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Keep color, opacity and border feedback; drop movement from interactive controls. */
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, opacity, box-shadow !important;
+  }
+
+  .page-in {
+    animation: fade-in var(--dur-fast) ease both;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+
+  .confirm-dialog,
+  .confirm-dialog[open] {
+    transform: none;
+    transition-duration: var(--dur-fast);
   }
 }

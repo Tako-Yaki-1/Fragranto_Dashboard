@@ -18,19 +18,19 @@ export function LoginForm() {
           autoFocus
           required
           aria-invalid={state.error ? true : undefined}
-          className="h-12 w-full rounded-lg border border-line bg-bg px-4 text-base text-ink transition-theme placeholder:text-muted/60"
+          className="field !h-12 !px-4"
           placeholder="Enter your password"
         />
       </label>
       {state.error && (
-        <p role="alert" className="text-sm text-accent">
+        <p role="alert" className="fade-in text-sm text-accent">
           {state.error}
         </p>
       )}
       <button
         type="submit"
         disabled={pending}
-        className="h-12 w-full cursor-pointer rounded-lg bg-accent text-sm font-semibold tracking-wide text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-70"
+        className="btn btn-primary !h-12 w-full !text-sm"
       >
         {pending ? "Checking…" : "Enter"}
       </button>
