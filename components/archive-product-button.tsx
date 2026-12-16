@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useId, useRef } from "react";
+import { useActionState, startTransition, useId, useRef } from "react";
 import type { FormState } from "@/lib/types";
+import { useToast } from "./toast";
 
 /** Reversible archive: a native dialog for the confirm, then the same styled pending state. */
 export function ArchiveProductButton({
@@ -15,9 +16,27 @@ export function ArchiveProductButton({
   archived: boolean;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
 }) {
+  const toast = useToast();
   const [state, formAction, pending] = useActionState(async (prev: FormState, fd: FormData) => {
     try {
-      return await action(prev, fd);
+      const result = await action(prev, fd);
+      if (result.ok && String(fd.get("archived")) === "true") {
+        toast.show({
+          id: "archive-product",
+          message: "Archived",
+          undoLabel: "Undo",
+          undo: () => {
+            const restore = new FormData();
+            restore.set("id", String(id));
+            restore.set("archived", "false");
+            startTransition(async () => {
+              const undoState = await action({}, restore);
+              if (undoState.error) toast.show({ message: "Couldn't undo" });
+            });
+          },
+        });
+      }
+      return result;
     } catch (error) {
       if ((error as { digest?: string }).digest?.startsWith("NEXT_REDIRECT")) throw error;
       return { error: "Couldn't reach the server. Reload the page and try again." };

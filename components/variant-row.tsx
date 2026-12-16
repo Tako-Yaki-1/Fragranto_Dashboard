@@ -1,8 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, startTransition, useTransition } from "react";
 import { formatPeso, sizeText } from "@/lib/calc";
-import type { Variant } from "@/lib/types";
+import type { FormState, Variant } from "@/lib/types";
 import {
   adjustStockAction,
   archiveVariantAction,
@@ -12,6 +12,7 @@ import {
 } from "@/app/actions/products";
 import { ConvertBottleButton } from "./convert-bottle-button";
 import { DeleteButton } from "./delete-button";
+import { useToast } from "./toast";
 
 const addedFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 
@@ -27,6 +28,30 @@ export function VariantRow({
 }) {
   const [stockState, stockAction, stockPending] = useActionState(adjustStockAction, {});
   const [editState, editAction, editPending] = useActionState(updateVariantAction, {});
+  const toast = useToast();
+  const [undoing, startUndo] = useTransition();
+  const [archiveState, archiveAction, archivePending] = useActionState(
+    async (_prev: FormState, fd: FormData): Promise<FormState> => {
+      await archiveVariantAction(fd);
+      if (String(fd.get("archived")) === "true") {
+        toast.show({
+          id: "archive-variant",
+          message: "Archived",
+          undoLabel: "Undo",
+          undo: () => {
+            const restore = new FormData();
+            restore.set("id", String(variant.id));
+            restore.set("archived", "false");
+            startUndo(async () => {
+              await archiveVariantAction(restore);
+            });
+          },
+        });
+      }
+      return { ok: true };
+    },
+    {},
+  );
   const isBottle = variant.kind === "bottle";
   const canConvert = isBottle && !variant.archived && !productArchived && variant.stock >= 1;
 
@@ -144,14 +169,15 @@ export function VariantRow({
             )}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-              <form action={archiveVariantAction}>
+              <form action={archiveAction}>
                 <input type="hidden" name="id" value={variant.id} />
                 <input type="hidden" name="archived" value={variant.archived ? "false" : "true"} />
                 <button
                   type="submit"
+                  disabled={archivePending || undoing}
                   className={`btn !min-h-11 !px-3 !text-xs ${variant.archived ? "btn-outline" : "btn-danger"}`}
                 >
-                  {variant.archived ? "Restore" : "Archive"}
+                  {archivePending ? "Saving…" : variant.archived ? "Restore" : "Archive"}
                 </button>
               </form>
               <DeleteButton

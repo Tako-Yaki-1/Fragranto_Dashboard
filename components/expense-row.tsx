@@ -1,10 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { deleteExpenseAction, updateExpenseAction } from "@/app/actions/expenses";
+import { deleteExpenseAction, recreateExpenseAction, updateExpenseAction } from "@/app/actions/expenses";
 import { formatPeso, manilaToday } from "@/lib/calc";
 import type { ExpenseRow } from "@/lib/types";
 import { DeleteButton } from "./delete-button";
+import { useToast } from "./toast";
 
 const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
@@ -13,6 +14,7 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, pending] = useActionState(updateExpenseAction, {});
   const [submitting, startTransition] = useTransition();
+  const toast = useToast();
 
   // A saved edit closes the panel, so reopening it shows the new values.
   useEffect(() => {
@@ -50,6 +52,23 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
           name={`${formatPeso(expense.amountCents)}${expense.note ? ` — ${expense.note}` : ""}`}
           description="This removes the expense from your totals. It cannot be undone."
           action={deleteExpenseAction}
+          onSuccess={() => {
+            const fd = new FormData();
+            fd.set("amount", (expense.amountCents / 100).toFixed(2));
+            if (expense.note) fd.set("note", expense.note);
+            fd.set("spentDate", inputDateFormat.format(new Date(expense.spentAt)));
+            toast.show({
+              id: "expense-deleted",
+              message: "Expense deleted",
+              undoLabel: "Undo",
+              undo: () => {
+                startTransition(async () => {
+                  const undoState = await recreateExpenseAction({}, fd);
+                  if (undoState.error) toast.show({ message: undoState.error });
+                });
+              },
+            });
+          }}
         />
       </div>
 
