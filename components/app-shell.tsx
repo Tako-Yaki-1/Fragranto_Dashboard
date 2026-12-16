@@ -8,6 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
+  { href: "/available", label: "Available" },
   { href: "/products", label: "Products" },
   { href: "/sales", label: "Sales" },
   { href: "/expenses", label: "Expenses" },
@@ -26,12 +27,19 @@ const iconProps = {
   "aria-hidden": true,
 };
 
-function Icon({ name }: { name: "home" | "box" | "tag" | "receipt" }) {
+function Icon({ name }: { name: "home" | "box" | "tag" | "receipt" | "bottle" }) {
   if (name === "home")
     return (
       <svg viewBox="0 0 24 24" className="size-5" {...iconProps}>
         <path d="M3 10.5 12 3l9 7.5V21H3Z" />
         <path d="M9 21v-6h6v6" />
+      </svg>
+    );
+  if (name === "bottle")
+    return (
+      <svg viewBox="0 0 24 24" className="size-5" {...iconProps}>
+        <path d="M9 3h6v3l2 3v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9l2-3Z" />
+        <path d="M7 12h10" />
       </svg>
     );
   if (name === "box")
@@ -109,7 +117,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <nav
         aria-label="Mobile"
-        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
+        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV.slice(0, 2).map((item) => (
@@ -121,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               isActive(pathname, item.href) ? "text-accent" : "text-muted"
             }`}
           >
-            <Icon name={item.href === "/" ? "home" : "box"} />
+            <Icon name={item.href === "/" ? "home" : "bottle"} />
             {item.label}
           </Link>
         ))}
@@ -133,6 +141,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="grid size-14 -translate-y-3 place-items-center rounded-full bg-accent text-white shadow-lg transition-transform duration-150 active:scale-95">
             <Icon name="tag" />
           </span>
+        </Link>
+        <Link
+          href="/products"
+          aria-current={pathname.startsWith("/products") ? "page" : undefined}
+          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
+            pathname.startsWith("/products") ? "text-accent" : "text-muted"
+          }`}
+        >
+          <Icon name="box" />
+          Products
         </Link>
         <Link
           href="/sales"
