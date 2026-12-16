@@ -85,6 +85,8 @@ export default async function DashboardPage({
   const hasChartData = dash.units > 0 || dash.expensesCents > 0;
   const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
   const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
+  const grossMarginPct =
+    dash.revenueCents === 0 ? null : Math.round((dash.grossProfitCents / dash.revenueCents) * 100);
   const netMarginPct =
     dash.revenueCents === 0 ? null : Math.round((dash.netProfitCents / dash.revenueCents) * 100);
   const stockRows = products
@@ -146,9 +148,9 @@ export default async function DashboardPage({
         <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Products with none" />
         <StatCard label="Total sales revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
         <StatCard
-          label="Gross profit"
-          value={formatPeso(dash.grossProfitCents)}
-          hint={`${hint} · before expenses`}
+          label="Gross margin"
+          value={grossMarginPct === null ? "—" : `${grossMarginPct}%`}
+          hint={`${hint} · Gross profit ÷ revenue`}
         />
         <StatCard
           label="Operating expenses"
