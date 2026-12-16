@@ -62,7 +62,7 @@ export default async function DashboardPage({
       </header>
 
       <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
-        <StatCard label="Total perfumes" value={String(counts.perfumes)} hint="Current stock" />
+        <StatCard label="Total products" value={String(counts.perfumes)} hint="Current stock" />
         <StatCard label="Total units sold" value={String(dash.units)} hint={hint} />
         <StatCard label="Available stock" value={String(counts.units)} hint="Current stock" />
         <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Current stock" />
@@ -126,11 +126,11 @@ export default async function DashboardPage({
             </h2>
             <dl className="mt-3 flex flex-wrap gap-x-10 gap-y-3">
               <div>
-                <dt className="label">Perfumes</dt>
+                <dt className="label">Products</dt>
                 <dd className="font-display text-2xl font-semibold tabular-nums">{counts.perfumes}</dd>
               </div>
               <div>
-                <dt className="label">In stock (perfumes)</dt>
+                <dt className="label">In stock (products)</dt>
                 <dd className="font-display text-2xl font-semibold tabular-nums">{counts.available}</dd>
               </div>
               <div>
@@ -177,11 +177,11 @@ export default async function DashboardPage({
 
       <section aria-labelledby="stock" className="card">
         <h2 id="stock" className="font-display text-xl font-semibold">
-          Inventory stock per perfume
+          Inventory stock per product
         </h2>
         {stockRows.length === 0 ? (
           <p className="mt-3 text-sm text-muted">
-            No perfumes yet.{" "}
+            No products yet.{" "}
             <Link href="/products" className="underline">
               Add one
             </Link>
