@@ -325,19 +325,6 @@
   .summary-grid > :nth-child(10) { animation-delay: 162ms; }
 
   /* Rows only enter when "Show more" adds them past the visible limit. */
-  .reveal-5 > li:nth-child(n + 6),
-  .reveal-8 > li:nth-child(n + 9) {
-    animation: row-in 220ms var(--ease-out) both;
-  }
-
-  .reveal-5 > li:nth-child(6),
-  .reveal-8 > li:nth-child(9) { animation-delay: 0ms; }
-  .reveal-5 > li:nth-child(7),
-  .reveal-8 > li:nth-child(10) { animation-delay: 24ms; }
-  .reveal-5 > li:nth-child(8),
-  .reveal-8 > li:nth-child(11) { animation-delay: 48ms; }
-  .reveal-5 > li:nth-child(n + 9),
-  .reveal-8 > li:nth-child(n + 12) { animation-delay: 72ms; }
 }
 
 @keyframes page-in {
@@ -351,13 +338,6 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-
-@keyframes row-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
   }
 }
 

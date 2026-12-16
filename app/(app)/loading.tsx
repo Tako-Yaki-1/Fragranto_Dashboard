@@ -55,7 +55,6 @@ export default function DashboardLoading() {
                 </div>
               ))}
             </div>
-            <div className="skeleton mt-4 h-11 w-full shrink-0 rounded-lg" />
           </div>
         </div>
       </div>
