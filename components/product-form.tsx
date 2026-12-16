@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useRef, useState, useActionState } from "react";
 import { toJpeg } from "@/lib/image";
 import type { FormState } from "@/lib/types";
+import { useToast } from "./toast";
 
 type Props = {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
@@ -12,6 +13,7 @@ type Props = {
 
 export function ProductForm({ action, initial, submitLabel }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
+  const toast = useToast();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -33,6 +35,7 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
   // in a ref because it is gone from the DOM by the time this effect runs.
   useEffect(() => {
     if (!state.ok) return;
+    if (initial) toast.show({ message: "Saved" });
     clearPhoto();
     if (initial) return;
     formRef.current?.reset();

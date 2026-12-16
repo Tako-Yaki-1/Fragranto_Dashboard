@@ -18,7 +18,11 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
 
   // A saved edit closes the panel, so reopening it shows the new values.
   useEffect(() => {
-    if (state.ok) setEditing(false);
+    if (state.ok) {
+      setEditing(false);
+      toast.show({ message: "Saved" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   // Submit through the action manually: the native `action` attribute resets all

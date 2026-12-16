@@ -43,7 +43,11 @@ export function SaleRowItem({
 
   // A saved edit closes the panel, so reopening it shows the new values.
   useEffect(() => {
-    if (state.ok) setEditing(false);
+    if (state.ok) {
+      setEditing(false);
+      toast.show({ message: "Saved" });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   // Picking another batch brings its own price and cost; the original keeps what was recorded.

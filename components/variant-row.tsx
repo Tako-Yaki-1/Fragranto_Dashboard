@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, startTransition, useRef, useTransition } from "react";
+import { useActionState, useEffect, startTransition, useRef, useTransition } from "react";
 import { formatPeso, sizeText } from "@/lib/calc";
 import type { FormState, Variant } from "@/lib/types";
 import {
@@ -47,22 +47,26 @@ export function VariantRow({
         const total = pendingDelta.current;
         window.clearTimeout(pendingReset.current);
         pendingReset.current = window.setTimeout(() => (pendingDelta.current = 0), 6500);
-        toast.show({
-          id: `stock-${variant.id}`,
-          message: `${total > 0 ? "+" : "−"}${Math.abs(total)} piece${Math.abs(total) === 1 ? "" : "s"}`,
-          undoLabel: "Undo",
-          undo: () => {
-            const revert = pendingDelta.current;
-            pendingDelta.current = 0;
-            startUndo(async () => {
-              const undoState = await adjustStockAction(
-                {},
-                stockFields(variant.id, Math.abs(revert), revert > 0 ? "out" : "in"),
-              );
-              if (undoState.error) toast.show({ message: undoState.error });
-            });
-          },
-        });
+        toast.show(
+          total === 0
+            ? { id: `stock-${variant.id}`, message: "Stock unchanged" }
+            : {
+                id: `stock-${variant.id}`,
+                message: `${total > 0 ? "+" : "−"}${Math.abs(total)} piece${Math.abs(total) === 1 ? "" : "s"}`,
+                undoLabel: "Undo",
+                undo: () => {
+                  const revert = pendingDelta.current;
+                  pendingDelta.current = 0;
+                  startUndo(async () => {
+                    const undoState = await adjustStockAction(
+                      {},
+                      stockFields(variant.id, Math.abs(revert), revert > 0 ? "out" : "in"),
+                    );
+                    if (undoState.error) toast.show({ message: undoState.error });
+                  });
+                },
+              },
+        );
       } else if (result.error) {
         toast.show({ message: result.error });
       }
@@ -76,7 +80,7 @@ export function VariantRow({
       await archiveVariantAction(fd);
       if (String(fd.get("archived")) === "true") {
         toast.show({
-          id: "archive-variant",
+          id: `archive-variant-${variant.id}`,
           message: "Archived",
           undoLabel: "Undo",
           undo: () => {
@@ -84,7 +88,11 @@ export function VariantRow({
             restore.set("id", String(variant.id));
             restore.set("archived", "false");
             startUndo(async () => {
-              await archiveVariantAction(restore);
+              try {
+                await archiveVariantAction(restore);
+              } catch {
+                toast.show({ message: "Couldn't undo" });
+              }
             });
           },
         });
@@ -93,6 +101,12 @@ export function VariantRow({
     },
     {},
   );
+
+  // An edit is deliberate, so it only gets a plain confirmation.
+  useEffect(() => {
+    if (editState.ok) toast.show({ message: "Saved" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editState]);
   const isBottle = variant.kind === "bottle";
   const canConvert = isBottle && !variant.archived && !productArchived && variant.stock >= 1;
 
@@ -135,19 +149,20 @@ export function VariantRow({
           </summary>
           <div className="mt-2 space-y-3 rounded-xl border border-dashed border-line p-3">
             {/* A batch's price is changed with Edit; a new price means a new batch. */}
+            {/* `+` is first in the DOM so Enter adds stock; order-* keeps the − qty + reading order. */}
             <form action={stockAction} className="flex flex-wrap items-end gap-2">
               <input type="hidden" name="id" value={variant.id} />
               <button
                 type="submit"
                 name="op"
-                value="out"
+                value="in"
                 disabled={stockPending}
-                aria-label={`Remove stock from ${sizeText(variant.kind, variant.sizeMl)}`}
-                className="btn btn-outline !min-h-11 !w-11 !px-0 text-lg"
+                aria-label={`Add stock to ${sizeText(variant.kind, variant.sizeMl)}`}
+                className="btn btn-outline order-3 !min-h-11 !w-11 !px-0 text-lg"
               >
-                −
+                +
               </button>
-              <label className="w-16">
+              <label className="order-2 w-16">
                 <span className="label">Qty</span>
                 <input
                   name="qty"
@@ -161,12 +176,12 @@ export function VariantRow({
               <button
                 type="submit"
                 name="op"
-                value="in"
+                value="out"
                 disabled={stockPending}
-                aria-label={`Add stock to ${sizeText(variant.kind, variant.sizeMl)}`}
-                className="btn btn-outline !min-h-11 !w-11 !px-0 text-lg"
+                aria-label={`Remove stock from ${sizeText(variant.kind, variant.sizeMl)}`}
+                className="btn btn-outline order-1 !min-h-11 !w-11 !px-0 text-lg"
               >
-                +
+                −
               </button>
             </form>
             {stockState.error && (

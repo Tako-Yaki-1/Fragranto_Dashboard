@@ -45,12 +45,8 @@ test("sell prefill falls back to the first active batch with stock of the same s
   });
 });
 
-test("sell prefill without an id takes the first active batch with stock overall", () => {
-  assert.deepEqual(pickPrefill(variants, null), {
-    productId: 1,
-    variantId: 12,
-    price: "950.00",
-  });
+test("sell prefill without an id stays blank — no accidental sale", () => {
+  assert.equal(pickPrefill(variants, null), null);
 });
 
 test("sell prefill is null when nothing is sellable", () => {

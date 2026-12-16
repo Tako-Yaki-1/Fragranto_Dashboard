@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { decantCostCents, formatPeso } from "@/lib/calc";
 import type { FormState } from "@/lib/types";
+import { useToast } from "./toast";
 
 type Props = {
   bottleId: number;
@@ -25,6 +26,7 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
   }, {});
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const toast = useToast();
 
   const defaultSize = Math.min(10, Math.max(1, volumeMl));
   const defaultQty = Math.max(1, Math.floor(volumeMl / defaultSize));
@@ -35,7 +37,11 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
   );
 
   useEffect(() => {
-    if (state.ok) dialog.current?.close();
+    if (state.ok) {
+      toast.show({ message: "Converted" });
+      dialog.current?.close();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   function pickSize(value: string) {
