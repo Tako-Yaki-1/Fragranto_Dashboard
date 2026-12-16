@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { logout } from "@/app/actions/auth";
 import { Brand } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
+import { ToastProvider } from "./toast";
 
 const NAV = [
   { href: "/", label: "Dashboard" },
@@ -92,6 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
+    <ToastProvider>
     <div className="min-h-dvh bg-bg text-ink transition-theme">
       <header className="transition-theme sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 xl:max-w-7xl">
@@ -177,5 +179,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
     </div>
+    </ToastProvider>
   );
 }
