@@ -253,7 +253,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
               type="button"
               aria-pressed={view === option.key}
               onClick={() => setView(option.key)}
-              className={`inline-flex min-h-11 items-center rounded-md px-2.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs ${
+              className={`inline-flex min-h-11 items-center rounded-md px-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-xs ${
                 view === option.key
                   ? "bg-accent-soft text-accent"
                   : "text-muted hover:text-ink"
