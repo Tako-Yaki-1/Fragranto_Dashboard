@@ -6,6 +6,7 @@ import {
   updateProductAction,
 } from "@/app/actions/products";
 import type { ProductWithVariants } from "@/lib/types";
+import { splitBatches } from "@/lib/batches";
 import { ArchiveProductButton } from "./archive-product-button";
 import { BottleForm } from "./bottle-form";
 import { DeleteButton } from "./delete-button";
@@ -18,6 +19,42 @@ import { VariantRow } from "./variant-row";
 /** Pieces left in these batches, ignoring archived ones. */
 function pieces(rows: ProductWithVariants["variants"]): number {
   return rows.reduce((sum, variant) => (variant.archived ? sum : sum + variant.stock), 0);
+}
+
+/** Current batches open as today; sold-out and archived ones hide behind one toggle. */
+function BatchRows({
+  rows,
+  sellBySize,
+  productArchived = false,
+}: {
+  rows: ProductWithVariants["variants"];
+  sellBySize?: Record<number, number>;
+  productArchived?: boolean;
+}) {
+  const { current, older } = splitBatches(rows);
+  return (
+    <>
+      {current.length > 0 && (
+        <ul className="space-y-2">
+          {current.map((variant) => (
+            <VariantRow key={variant.id} variant={variant} sellBySize={sellBySize} productArchived={productArchived} />
+          ))}
+        </ul>
+      )}
+      {older.length > 0 && (
+        <details className="mt-2">
+          <summary className="btn btn-outline !min-h-11 w-fit cursor-pointer list-none !px-3 !text-xs [&::-webkit-details-marker]:hidden">
+            Show {older.length} older batch{older.length === 1 ? "" : "es"}
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {older.map((variant) => (
+              <VariantRow key={variant.id} variant={variant} sellBySize={sellBySize} productArchived={productArchived} />
+            ))}
+          </ul>
+        </details>
+      )}
+    </>
+  );
 }
 
 /** "10 ml · 7 in stock"; the count is left off when there are none. */
@@ -120,16 +157,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
         <section className="mt-4">
           <h3 className="label">{heading("Full bottles", bottles)}</h3>
           {bottles.length > 0 && (
-            <ul className="mt-2 space-y-2">
-              {bottles.map((variant) => (
-                <VariantRow
-                  key={variant.id}
-                  variant={variant}
-                  sellBySize={sellBySize}
-                  productArchived={product.archived}
-                />
-              ))}
-            </ul>
+            <BatchRows rows={bottles} sellBySize={sellBySize} productArchived={product.archived} />
           )}
           <BottleForm productId={product.id} action={addBottleAction} />
         </section>
@@ -142,11 +170,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
             return (
               <section key={size} className="mt-4">
                 <h3 className="label">{heading(`${size} ml`, batches)}</h3>
-                <ul className="mt-2 space-y-2">
-                  {batches.map((variant) => (
-                    <VariantRow key={variant.id} variant={variant} />
-                  ))}
-                </ul>
+                {batches.length > 0 && <BatchRows rows={batches} />}
                 <VariantForm productId={product.id} action={addVariantAction} sizeMl={size} />
               </section>
             );
