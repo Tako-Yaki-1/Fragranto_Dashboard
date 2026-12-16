@@ -16,8 +16,7 @@ CREATE TABLE IF NOT EXISTS variants (
   cost_cents  int NOT NULL CHECK (cost_cents >= 0),
   stock       int NOT NULL DEFAULT 0 CHECK (stock >= 0),
   archived    boolean NOT NULL DEFAULT false,
-  created_at  timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (product_id, size_ml, kind)
+  created_at  timestamptz NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS sales (
@@ -45,15 +44,12 @@ CREATE INDEX IF NOT EXISTS sales_sold_at_idx ON sales (sold_at);
 -- Upgrade an older database to the decant/whole-bottle split; no-op on a fresh one.
 ALTER TABLE variants ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'bottle'
   CHECK (kind IN ('decant', 'bottle'));
+-- Each variants row is one stock batch, so the same size may appear more than once at
+-- different prices. This drops the one-row-per-size rule older databases still carry.
 ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_product_id_size_ml_key;
-DO $$
-BEGIN
-  ALTER TABLE variants ADD CONSTRAINT variants_product_id_size_ml_kind_key
-    UNIQUE (product_id, size_ml, kind);
-EXCEPTION WHEN duplicate_table THEN NULL;
-END $$;
+ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_product_id_size_ml_kind_key;
 
--- Sizes are decants; a full bottle is one 0 ml row per perfume.
+-- Sizes are decants; a full bottle is a 0 ml row.
 ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_size_ml_check;
 ALTER TABLE variants ADD CONSTRAINT variants_size_ml_check CHECK (size_ml >= 0);
 UPDATE variants SET kind = 'decant' WHERE kind = 'bottle' AND size_ml > 0;

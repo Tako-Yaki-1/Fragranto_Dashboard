@@ -20,6 +20,7 @@ export type Variant = {
   costCents: number;
   stock: number;
   archived: boolean;
+  createdAt: string;
 };
 
 export type ProductWithVariants = Product & { variants: Variant[] };
@@ -34,6 +35,7 @@ export type SellableVariant = {
   sellCents: number;
   costCents: number;
   stock: number;
+  createdAt: string;
   hasImage: boolean;
   imageVersion: string | null;
 };

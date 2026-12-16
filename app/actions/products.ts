@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth";
 import { pesosToCentavos } from "@/lib/calc";
 import { idFrom, text, wholeNumber } from "@/lib/validate";
 import {
+  addBottle,
   addVariant,
   adjustStock,
   archiveProduct,
@@ -15,7 +16,6 @@ import {
   deleteProductWithSales,
   deleteVariant,
   deleteVariantWithSales,
-  setBottle,
   setProductImage,
   updateProduct,
   updateVariant,
@@ -96,19 +96,12 @@ export async function addVariantAction(_prev: FormState, fd: FormData): Promise<
   if (costCents === null) return { error: "Enter a valid cost." };
   if (stock === null) return { error: "Stock must be 0–100000." };
 
-  try {
-    await addVariant({ productId, sizeMl, sellCents, costCents, stock });
-  } catch (error) {
-    if ((error as { code?: string }).code === "23505") {
-      return { error: `A ${sizeMl} ml decant already exists for this perfume.` };
-    }
-    throw error;
-  }
+  await addVariant({ productId, sizeMl, sellCents, costCents, stock });
   refresh();
   return { ok: true };
 }
 
-export async function setBottleAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function addBottleAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAuth();
   const productId = idFrom(fd.get("productId"));
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
@@ -120,7 +113,7 @@ export async function setBottleAction(_prev: FormState, fd: FormData): Promise<F
   if (costCents === null) return { error: "Enter a valid cost." };
   if (stock === null) return { error: "Stock must be 0–100000." };
 
-  await setBottle({ productId, sellCents, costCents, stock });
+  await addBottle({ productId, sellCents, costCents, stock });
   refresh();
   return { ok: true };
 }

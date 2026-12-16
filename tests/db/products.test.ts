@@ -133,32 +133,33 @@ test("inventory counts skip archived rows and zero stock", async () => {
   assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
 });
 
-test("a perfume has one whole-bottle row, created then reused", async () => {
+test("a second batch of the same size is a new row, oldest first", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Batched Oud", brand: null, notes: null });
+  const older = await q.addVariant({ productId, sizeMl: 10, sellCents: 350000, costCents: 240000, stock: 2 });
+  const newer = await q.addVariant({ productId, sizeMl: 10, sellCents: 380000, costCents: 260000, stock: 5 });
+
+  const [product] = await q.listProducts();
+  const rows = product.variants.filter((v) => v.kind === "decant");
+  assert.deepEqual(rows.map((v) => v.id), [older, newer]);
+  assert.deepEqual(rows.map((v) => v.sellCents), [350000, 380000]);
+  assert.deepEqual(rows.map((v) => v.stock), [2, 5]);
+  assert.ok(Date.parse(rows[0].createdAt) <= Date.parse(rows[1].createdAt));
+
+  await resetDb();
+});
+
+test("each bottle added is its own batch at its own price", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
-  await q.setBottle({ productId, sellCents: 650000, costCents: 420000, stock: 2 });
-  await q.addVariant({ productId, sizeMl: 10, sellCents: 95000, costCents: 60000, stock: 3 });
+  await q.addBottle({ productId, sellCents: 650000, costCents: 420000, stock: 1 });
+  await q.addBottle({ productId, sellCents: 700000, costCents: 450000, stock: 2 });
 
-  let [product] = await q.listProducts();
-  assert.deepEqual(
-    product.variants.map((v) => [v.kind, v.sizeMl]),
-    [
-      ["bottle", 0],
-      ["decant", 10],
-    ],
-  );
-
-  await q.setBottle({ productId, sellCents: 700000, costCents: 450000, stock: 4 });
-  [product] = await q.listProducts();
+  const [product] = await q.listProducts();
   const bottles = product.variants.filter((v) => v.kind === "bottle");
-  assert.equal(bottles.length, 1);
-  assert.equal(bottles[0].stock, 4);
-  assert.equal(bottles[0].sellCents, 700000);
-
-  await assert.rejects(
-    q.addVariant({ productId, sizeMl: 10, sellCents: 1, costCents: 0, stock: 1 }),
-    (error: { code?: string }) => error.code === "23505",
-  );
+  assert.equal(bottles.length, 2);
+  assert.deepEqual(bottles.map((b) => b.sellCents), [650000, 700000]);
+  assert.deepEqual(bottles.map((b) => b.stock), [1, 2]);
 
   await resetDb();
 });

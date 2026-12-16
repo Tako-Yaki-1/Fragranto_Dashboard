@@ -11,8 +11,9 @@ const PRODUCT_SELECT = `
            json_agg(
              json_build_object(
                'id', v.id, 'sizeMl', v.size_ml, 'kind', v.kind, 'sellCents', v.sell_cents,
-               'costCents', v.cost_cents, 'stock', v.stock, 'archived', v.archived
-             ) ORDER BY v.size_ml, v.kind
+               'costCents', v.cost_cents, 'stock', v.stock, 'archived', v.archived,
+               'createdAt', v.created_at
+             ) ORDER BY v.size_ml, v.created_at, v.id
            ) FILTER (WHERE v.id IS NOT NULL),
            '[]'
          ) AS variants
@@ -67,8 +68,8 @@ export async function addVariant(input: {
   return rows[0].id;
 }
 
-/** Creates or updates the perfume's single whole-bottle row (no ml). */
-export async function setBottle(input: {
+/** Adds one whole-bottle batch at its own price; calling again adds another bottle. */
+export async function addBottle(input: {
   productId: number;
   sellCents: number;
   costCents: number;
@@ -76,10 +77,7 @@ export async function setBottle(input: {
 }): Promise<void> {
   await query(
     `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
-     VALUES ($1, 0, 'bottle', $2, $3, $4)
-     ON CONFLICT (product_id, size_ml, kind)
-     DO UPDATE SET sell_cents = EXCLUDED.sell_cents, cost_cents = EXCLUDED.cost_cents,
-                   stock = EXCLUDED.stock`,
+     VALUES ($1, 0, 'bottle', $2, $3, $4)`,
     [input.productId, input.sellCents, input.costCents, input.stock],
   );
 }
@@ -232,12 +230,13 @@ export async function listSellableVariants(): Promise<SellableVariant[]> {
   const { rows } = await query<SellableVariant>(
     `SELECT v.id AS "variantId", p.id AS "productId", p.name AS "productName", p.brand,
             v.size_ml AS "sizeMl", v.kind, v.sell_cents AS "sellCents", v.cost_cents AS "costCents", v.stock,
+            to_json(v.created_at)#>>'{}' AS "createdAt",
             (i.product_id IS NOT NULL) AS "hasImage", i.updated_at::text AS "imageVersion"
      FROM variants v
      JOIN products p ON p.id = v.product_id
      LEFT JOIN product_images i ON i.product_id = p.id
      WHERE NOT v.archived AND NOT p.archived
-     ORDER BY p.name, v.size_ml, v.kind`,
+     ORDER BY p.name, v.size_ml, v.created_at, v.id`,
   );
   return rows;
 }

@@ -1,8 +1,8 @@
 import {
+  addBottleAction,
   addVariantAction,
   archiveProductAction,
   deleteProductAction,
-  setBottleAction,
   updateProductAction,
 } from "@/app/actions/products";
 import type { ProductWithVariants } from "@/lib/types";
@@ -68,7 +68,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
           <VariantRow variant={bottle} />
         </ul>
       ) : (
-        <BottleForm productId={product.id} action={setBottleAction} />
+        <BottleForm productId={product.id} action={addBottleAction} />
       )}
 
       {decants.length > 0 ? (

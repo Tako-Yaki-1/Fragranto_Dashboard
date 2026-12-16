@@ -101,7 +101,9 @@ test("sellable list excludes archived and keeps zero stock", async () => {
   const { variantId } = await seed(0);
   const list = await q.listSellableVariants();
   assert.equal(list.length, 1);
-  assert.deepEqual(list[0], {
+  const { createdAt, ...rest } = list[0];
+  assert.ok(Date.parse(createdAt) > 0);
+  assert.deepEqual(rest, {
     variantId,
     productId: 1,
     productName: "Test Noir",
@@ -191,7 +193,7 @@ test("editing a sale saves the fields and moves stock by the difference", async 
 test("editing a sale to another size moves stock between them", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Move Test", brand: null, notes: null });
-  await q.setBottle({ productId, sellCents: 500000, costCents: 300000, stock: 1 });
+  await q.addBottle({ productId, sellCents: 500000, costCents: 300000, stock: 1 });
   const decantId = await q.addVariant({
     productId,
     sizeMl: 10,
