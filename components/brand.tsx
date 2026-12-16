@@ -4,7 +4,7 @@ import Link from "next/link";
 // once the logo file is placed in public/.
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex flex-col leading-none" aria-label="Fragranto Prestige home">
+    <Link href="/" className="group flex min-h-11 flex-col justify-center leading-none" aria-label="Fragranto Prestige home">
       <span
         className={`font-display tracking-[0.22em] text-ink ${compact ? "text-xl" : "text-2xl"}`}
       >

@@ -14,6 +14,15 @@ const NAV = [
   { href: "/expenses", label: "Expenses" },
 ];
 
+/** One icon per destination, shared by the phone bar. */
+const ICONS: Record<string, "home" | "bottle" | "box" | "receipt" | "wallet"> = {
+  "/": "home",
+  "/available": "bottle",
+  "/products": "box",
+  "/sales": "receipt",
+  "/expenses": "wallet",
+};
+
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
@@ -27,12 +36,20 @@ const iconProps = {
   "aria-hidden": true,
 };
 
-function Icon({ name }: { name: "home" | "box" | "tag" | "receipt" | "bottle" }) {
+function Icon({ name }: { name: "home" | "box" | "tag" | "receipt" | "bottle" | "wallet" }) {
   if (name === "home")
     return (
       <svg viewBox="0 0 24 24" className="size-5" {...iconProps}>
         <path d="M3 10.5 12 3l9 7.5V21H3Z" />
         <path d="M9 21v-6h6v6" />
+      </svg>
+    );
+  if (name === "wallet")
+    return (
+      <svg viewBox="0 0 24 24" className="size-5" {...iconProps}>
+        <path d="M4 7h14a1 1 0 0 1 1 1v2H4Z" />
+        <path d="M4 7a2 2 0 0 1 2-2h11v2M4 7v10a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1V10" />
+        <path d="M16.5 14.5h.01" />
       </svg>
     );
   if (name === "bottle")
@@ -64,13 +81,20 @@ function Icon({ name }: { name: "home" | "box" | "tag" | "receipt" | "bottle" })
   );
 }
 
+/** "Dashboard" is 55px wide; a 320px screen's six slots are 51px, so labels step down there. */
+function mobileLink(active: boolean): string {
+  return `flex min-h-14 flex-col items-center justify-center gap-1 text-[10px] transition-[color,transform] duration-150 active:scale-95 max-[359px]:text-[9px] sm:text-[11px] ${
+    active ? "text-accent" : "text-muted"
+  }`;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   return (
     <div className="min-h-dvh bg-bg text-ink transition-theme">
       <header className="transition-theme sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 xl:max-w-7xl">
           <Brand compact />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {NAV.map((item) => (
@@ -111,13 +135,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 lg:pb-16">
+      <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 lg:pb-16 xl:max-w-7xl">
         {children}
       </main>
 
       <nav
         aria-label="Mobile"
-        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
+        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV.slice(0, 2).map((item) => (
@@ -125,11 +149,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             key={item.href}
             href={item.href}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
-              isActive(pathname, item.href) ? "text-accent" : "text-muted"
-            }`}
+            className={mobileLink(isActive(pathname, item.href))}
           >
-            <Icon name={item.href === "/" ? "home" : "bottle"} />
+            <Icon name={ICONS[item.href]} />
             {item.label}
           </Link>
         ))}
@@ -142,26 +164,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Icon name="tag" />
           </span>
         </Link>
-        <Link
-          href="/products"
-          aria-current={pathname.startsWith("/products") ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
-            pathname.startsWith("/products") ? "text-accent" : "text-muted"
-          }`}
-        >
-          <Icon name="box" />
-          Products
-        </Link>
-        <Link
-          href="/sales"
-          aria-current={pathname.startsWith("/sales") ? "page" : undefined}
-          className={`flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-[color,transform] duration-150 active:scale-95 ${
-            pathname.startsWith("/sales") ? "text-accent" : "text-muted"
-          }`}
-        >
-          <Icon name="receipt" />
-          Sales
-        </Link>
+        {NAV.slice(2).map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={isActive(pathname, item.href) ? "page" : undefined}
+            className={mobileLink(isActive(pathname, item.href))}
+          >
+            <Icon name={ICONS[item.href]} />
+            {item.label}
+          </Link>
+        ))}
       </nav>
     </div>
   );

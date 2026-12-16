@@ -51,7 +51,7 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
         </div>
         <div className="flex items-center gap-2">
           <details>
-            <summary className="btn btn-outline !min-h-9 !px-3 !text-xs">Edit details</summary>
+            <summary className="btn btn-outline !min-h-11 !px-3 !text-xs">Edit details</summary>
             <div className="mt-2 w-full max-w-xl rounded-xl border border-line bg-bg p-3">
               <ProductForm
                 action={updateProductAction}

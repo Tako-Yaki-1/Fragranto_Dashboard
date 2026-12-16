@@ -76,7 +76,7 @@ export function SaleRowItem({
           type="button"
           onClick={() => setEditing((open) => !open)}
           aria-expanded={editing}
-          className="btn btn-outline !min-h-9 !px-3 !text-xs"
+          className="btn btn-outline !min-h-11 !px-3 !text-xs"
         >
           {editing ? "Close" : "Edit"}
         </button>

@@ -64,7 +64,7 @@ export default async function DashboardPage({
           value={formatPeso(dash.expensesCents)}
           hint={hint}
           action={
-            <Link href="/expenses" className="text-xs font-medium text-muted underline hover:text-accent">
+            <Link href="/expenses" className="-m-2 p-2 text-xs font-medium text-muted underline hover:text-accent">
               + Add
             </Link>
           }
@@ -152,7 +152,7 @@ export default async function DashboardPage({
           <h2 id="low-stock" className="font-display text-xl font-semibold">
             Low stock
           </h2>
-          <Link href="/products" className="text-xs text-muted underline hover:text-accent">
+          <Link href="/products" className="-m-2 p-2 text-xs text-muted underline hover:text-accent">
             All products
           </Link>
         </div>

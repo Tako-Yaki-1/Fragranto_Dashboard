@@ -117,7 +117,7 @@ export function ProductForm({ action, initial, submitLabel }: Props) {
             )}
             <button
               type="button"
-              className="btn btn-outline !min-h-9 !px-3 !text-xs"
+              className="btn btn-outline !min-h-11 !px-3 !text-xs"
               onClick={() => inputRef.current?.click()}
             >
               {photo ? "Change photo" : "Choose photo"}

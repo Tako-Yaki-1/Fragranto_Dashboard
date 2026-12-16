@@ -9,7 +9,7 @@ export function ArchiveProductButton({ archived }: { archived: boolean }) {
       type="submit"
       disabled={pending}
       data-pending={pending ? "" : undefined}
-      className="btn btn-danger !min-h-9 !px-3 !text-xs"
+      className="btn btn-danger !min-h-11 !px-3 !text-xs"
       onClick={(event) => {
         if (!archived && !confirm("Archive this perfume? Its stock leaves the totals until you restore it.")) {
           event.preventDefault();

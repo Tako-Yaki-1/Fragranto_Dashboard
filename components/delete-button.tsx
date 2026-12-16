@@ -31,7 +31,7 @@ export function DeleteButton({ id, name, description, forceLabel, action }: Prop
     <>
       <button
         type="button"
-        className="btn btn-danger !min-h-9 !px-3 !text-xs"
+        className="btn btn-danger !min-h-11 !px-3 !text-xs"
         onClick={() => dialog.current?.showModal()}
       >
         Delete

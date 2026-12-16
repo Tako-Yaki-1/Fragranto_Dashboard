@@ -9,7 +9,7 @@ export function DeleteSaleButton() {
       type="submit"
       disabled={pending}
       data-pending={pending ? "" : undefined}
-      className="btn btn-danger !min-h-9 !px-3 !text-xs"
+      className="btn btn-danger !min-h-11 !px-3 !text-xs"
       onClick={(event) => {
         if (!confirm("Delete this sale? Stock will be returned.")) event.preventDefault();
       }}

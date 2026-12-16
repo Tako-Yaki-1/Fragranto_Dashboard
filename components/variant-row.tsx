@@ -42,7 +42,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
           <form action={archiveVariantAction}>
             <input type="hidden" name="id" value={variant.id} />
             <input type="hidden" name="archived" value={variant.archived ? "false" : "true"} />
-            <button type="submit" className="btn btn-danger !min-h-9 !px-3 !text-xs">
+            <button type="submit" className="btn btn-danger !min-h-11 !px-3 !text-xs">
               {variant.archived ? "Restore" : "Archive"}
             </button>
           </form>
@@ -84,7 +84,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
         </form>
 
         <details className="rounded-lg">
-          <summary className="btn btn-outline !min-h-9 w-fit !px-3 !text-xs">Edit</summary>
+          <summary className="btn btn-outline !min-h-11 w-fit !px-3 !text-xs">Edit</summary>
           <form action={editAction} className="mt-2 flex flex-wrap items-end gap-2">
             <input type="hidden" name="id" value={variant.id} />
             <label>

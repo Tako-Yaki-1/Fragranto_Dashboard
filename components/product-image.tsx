@@ -85,7 +85,7 @@ export function ProductImage({
       <div className="flex gap-1">
         <button
           type="button"
-          className="btn btn-outline !min-h-7 !px-2 !text-[11px]"
+          className="btn btn-outline !min-h-11 !px-3 !text-xs"
           disabled={pending}
           onClick={() => inputRef.current?.click()}
         >
@@ -94,7 +94,7 @@ export function ProductImage({
         {hasImage && (
           <button
             type="button"
-            className="btn btn-danger !min-h-7 !px-2 !text-[11px]"
+            className="btn btn-danger !min-h-11 !px-3 !text-xs"
             disabled={pending}
             onClick={remove}
           >
