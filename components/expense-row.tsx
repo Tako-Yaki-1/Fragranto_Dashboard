@@ -1,0 +1,108 @@
+"use client";
+
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { deleteExpenseAction, updateExpenseAction } from "@/app/actions/expenses";
+import { formatPeso, manilaToday } from "@/lib/calc";
+import type { ExpenseRow } from "@/lib/types";
+import { DeleteButton } from "./delete-button";
+
+const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
+const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
+
+export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
+  const [editing, setEditing] = useState(false);
+  const [state, formAction, pending] = useActionState(updateExpenseAction, {});
+  const [submitting, startTransition] = useTransition();
+
+  // A saved edit closes the panel, so reopening it shows the new values.
+  useEffect(() => {
+    if (state.ok) setEditing(false);
+  }, [state]);
+
+  // Submit through the action manually: the native `action` attribute resets all
+  // fields after a refused save, losing the edits.
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
+
+  return (
+    <li className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+      <span className="text-sm font-medium">{dateFormat.format(new Date(expense.spentAt))}</span>
+      <span className="min-w-0 flex-1 truncate text-sm text-muted">{expense.note ?? "—"}</span>
+      <span className="text-sm font-semibold tabular-nums">{formatPeso(expense.amountCents)}</span>
+      <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setEditing((open) => !open)}
+          aria-expanded={editing}
+          className="btn btn-outline !min-h-11 !px-3 !text-xs"
+        >
+          {editing ? "Close" : "Edit"}
+        </button>
+        <DeleteButton
+          id={expense.id}
+          name={`${formatPeso(expense.amountCents)}${expense.note ? ` — ${expense.note}` : ""}`}
+          description="This removes the expense from your totals. It cannot be undone."
+          action={deleteExpenseAction}
+        />
+      </div>
+
+      {editing && (
+        <form
+          onSubmit={handleSubmit}
+          className="w-full basis-full rounded-xl border border-dashed border-line p-3"
+        >
+          <input type="hidden" name="id" value={expense.id} />
+          <div className="grid gap-2 sm:grid-cols-[8rem_1fr_11rem_auto]">
+            <label>
+              <span className="label">Amount ₱</span>
+              <input
+                name="amount"
+                inputMode="decimal"
+                required
+                defaultValue={(expense.amountCents / 100).toFixed(2)}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">What for (optional)</span>
+              <input
+                name="note"
+                maxLength={80}
+                defaultValue={expense.note ?? ""}
+                className="field"
+              />
+            </label>
+            <label>
+              <span className="label">Date</span>
+              <input
+                type="date"
+                name="spentDate"
+                defaultValue={inputDateFormat.format(new Date(expense.spentAt))}
+                max={manilaToday()}
+                required
+                className="field"
+              />
+            </label>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                disabled={pending || submitting}
+                className="btn btn-primary w-full sm:w-auto"
+              >
+                {pending || submitting ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+            {state.error && (
+              <p role="alert" className="text-sm text-accent sm:col-span-4">
+                {state.error}
+              </p>
+            )}
+          </div>
+        </form>
+      )}
+    </li>
+  );
+}

@@ -443,6 +443,18 @@ export async function listExpenses(): Promise<ExpenseRow[]> {
   return rows.map((row) => ({ ...row, spentAt: row.spentAt.toISOString() }));
 }
 
+export async function updateExpense(
+  id: number,
+  input: { amountCents: number; note: string | null; spentAt: Date },
+): Promise<void> {
+  await query("UPDATE expenses SET amount_cents = $2, note = $3, spent_at = $4 WHERE id = $1", [
+    id,
+    input.amountCents,
+    input.note,
+    input.spentAt,
+  ]);
+}
+
 /** A second delete changes nothing. */
 export async function deleteExpense(id: number): Promise<void> {
   await query("DELETE FROM expenses WHERE id = $1", [id]);

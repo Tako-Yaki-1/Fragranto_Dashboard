@@ -34,6 +34,24 @@ test("records an expense and lists newest first", async () => {
   assert.equal(list[1].spentAt, "2026-03-02T04:00:00.000Z");
 });
 
+test("editing an expense updates its amount, note and date", async () => {
+  await resetDb();
+  await q.createExpense({ amountCents: 1500, note: "old note", spentAt: new Date("2026-03-02T12:00:00+08:00") });
+  const [row] = await q.listExpenses();
+
+  await q.updateExpense(row.id, {
+    amountCents: 4200,
+    note: "BDO + courier",
+    spentAt: new Date("2026-03-04T12:00:00+08:00"),
+  });
+
+  const [updated] = await q.listExpenses();
+  assert.equal(updated.id, row.id);
+  assert.equal(updated.amountCents, 4200);
+  assert.equal(updated.note, "BDO + courier");
+  assert.equal(updated.spentAt, "2026-03-04T04:00:00.000Z");
+});
+
 test("deleting an expense removes it once", async () => {
   await resetDb();
   await q.createExpense({ amountCents: 999, note: "gas", spentAt: new Date("2026-03-01T12:00:00+08:00") });

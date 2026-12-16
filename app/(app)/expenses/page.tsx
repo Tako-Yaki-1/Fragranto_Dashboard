@@ -1,11 +1,9 @@
-import { addExpenseAction, deleteExpenseAction } from "@/app/actions/expenses";
-import { DeleteButton } from "@/components/delete-button";
+import { addExpenseAction } from "@/app/actions/expenses";
 import { ExpenseForm } from "@/components/expense-form";
+import { ExpenseRowItem } from "@/components/expense-row";
 import { requireAuth } from "@/lib/auth";
 import { formatPeso, manilaToday } from "@/lib/calc";
 import { listExpenses } from "@/lib/queries";
-
-const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 
 export default async function ExpensesPage() {
   await requireAuth();
@@ -35,17 +33,7 @@ export default async function ExpensesPage() {
       ) : (
         <ul className="card divide-y divide-line">
           {expenses.map((expense) => (
-            <li key={expense.id} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-              <span className="text-sm font-medium">{dateFormat.format(new Date(expense.spentAt))}</span>
-              <span className="min-w-0 flex-1 truncate text-sm text-muted">{expense.note ?? "—"}</span>
-              <span className="text-sm font-semibold tabular-nums">{formatPeso(expense.amountCents)}</span>
-              <DeleteButton
-                id={expense.id}
-                name={`${formatPeso(expense.amountCents)}${expense.note ? ` — ${expense.note}` : ""}`}
-                description="This removes the expense from your totals. It cannot be undone."
-                action={deleteExpenseAction}
-              />
-            </li>
+            <ExpenseRowItem key={expense.id} expense={expense} />
           ))}
         </ul>
       )}

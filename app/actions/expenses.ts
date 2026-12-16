@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAuth } from "@/lib/auth";
 import { manilaDateToTimestamp, pesosToCentavos } from "@/lib/calc";
-import { createExpense, deleteExpense } from "@/lib/queries";
+import { createExpense, deleteExpense, updateExpense } from "@/lib/queries";
 import type { FormState } from "@/lib/types";
 import { idFrom, text } from "@/lib/validate";
 
@@ -20,6 +20,24 @@ export async function addExpenseAction(_prev: FormState, fd: FormData): Promise<
   if (!spentAt) return { error: "That date is in the future or invalid." };
 
   await createExpense({ amountCents, note, spentAt });
+  revalidatePath("/expenses");
+  revalidatePath("/");
+  return { ok: true };
+}
+
+export async function updateExpenseAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const id = idFrom(fd.get("id"));
+  const amountCents = pesosToCentavos(String(fd.get("amount") ?? ""));
+  const note = text(fd.get("note"), 80);
+  const spentAt = manilaDateToTimestamp(String(fd.get("spentDate") ?? ""));
+
+  if (!id) return { error: "Invalid expense." };
+  if (amountCents === null || amountCents === 0) return { error: "Enter an amount above zero." };
+  if (note === undefined) return { error: "What for must be 80 characters or fewer." };
+  if (!spentAt) return { error: "That date is in the future or invalid." };
+
+  await updateExpense(id, { amountCents, note, spentAt });
   revalidatePath("/expenses");
   revalidatePath("/");
   return { ok: true };
