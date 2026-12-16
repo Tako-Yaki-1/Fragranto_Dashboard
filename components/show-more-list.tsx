@@ -31,7 +31,7 @@ export function ShowMoreList({
       {items.length > limit && (
         <button
           type="button"
-          className="btn btn-outline mt-3 w-full"
+          className="btn btn-outline mt-3 w-full shrink-0"
           onClick={() => setExpanded((value) => !value)}
         >
           {expanded ? lessLabel : moreLabel}

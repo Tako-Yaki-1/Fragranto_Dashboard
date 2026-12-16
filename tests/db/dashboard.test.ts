@@ -50,32 +50,31 @@ test("day buckets split sales by Manila day and total them", async () => {
     label: "2026-03-14",
     revenueCents: 250000,
     netRevenueCents: 250000,
-    profitCents: 125000,
+    grossProfitCents: 125000,
     units: 1,
   });
   assert.deepEqual(byLabel.get("2026-03-15"), {
     label: "2026-03-15",
     revenueCents: 500000,
     netRevenueCents: 500000,
-    profitCents: 255000,
+    grossProfitCents: 255000,
     units: 2,
   });
   assert.deepEqual(byLabel.get("2026-03-01"), {
     label: "2026-03-01",
     revenueCents: 250000,
     netRevenueCents: 250000,
-    profitCents: 125000,
+    grossProfitCents: 125000,
     units: 1,
   });
 
   assert.equal(dash.revenueCents, 1000000);
   assert.equal(dash.grossProfitCents, 505000);
   assert.equal(dash.netRevenueCents, 1000000);
-  assert.equal(dash.profitCents, 505000);
   assert.equal(dash.units, 4);
 });
 
-test("expenses lower net revenue and profit in their own bucket and the total", async () => {
+test("expenses lower net revenue in their own bucket and the total", async () => {
   await resetDb();
   await seedSale(new Date("2026-03-14T23:30:00+08:00"), 1);
   await seedSale(new Date("2026-03-15T00:10:00+08:00"), 2);
@@ -89,12 +88,11 @@ test("expenses lower net revenue and profit in their own bucket and the total", 
   assert.equal(byLabel.get("2026-03-14")?.revenueCents, 250000);
   assert.equal(byLabel.get("2026-03-14")?.netRevenueCents, 248500);
   assert.equal(byLabel.get("2026-03-15")?.netRevenueCents, 475000);
-  assert.equal(byLabel.get("2026-03-14")?.profitCents, 123500);
-  assert.equal(byLabel.get("2026-03-15")?.profitCents, 230000);
+  assert.equal(byLabel.get("2026-03-14")?.grossProfitCents, 125000);
+  assert.equal(byLabel.get("2026-03-15")?.grossProfitCents, 255000);
   assert.equal(dash.expensesCents, 26500);
   assert.equal(dash.grossProfitCents, 125000 + 255000);
   assert.equal(dash.netRevenueCents, 750000 - 26500);
-  assert.equal(dash.profitCents, 125000 + 255000 - 26500);
 });
 
 test("other ranges use Monday weeks, months and years", async () => {
@@ -125,13 +123,13 @@ test("no sales gives zeroed buckets and totals", async () => {
   assert.equal(dash.buckets.length, 30);
   assert.ok(
     dash.buckets.every(
-      (b) => b.revenueCents === 0 && b.netRevenueCents === 0 && b.profitCents === 0 && b.units === 0,
+      (b) =>
+        b.revenueCents === 0 && b.netRevenueCents === 0 && b.grossProfitCents === 0 && b.units === 0,
     ),
   );
   assert.equal(dash.revenueCents, 0);
   assert.equal(dash.grossProfitCents, 0);
   assert.equal(dash.netRevenueCents, 0);
-  assert.equal(dash.profitCents, 0);
   assert.equal(dash.expensesCents, 0);
   assert.equal(dash.units, 0);
   assert.equal(dash.lowStockCount, 0);

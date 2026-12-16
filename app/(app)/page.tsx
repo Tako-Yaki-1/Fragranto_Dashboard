@@ -145,8 +145,8 @@ export default async function DashboardPage({
         />
         <StatCard
           label="Net profit (est.)"
-          value={formatPeso(dash.profitCents)}
-          hint={`${hint} · after expenses`}
+          value={formatPeso(dash.grossProfitCents)}
+          hint={hint}
         />
         <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
         <StatCard
@@ -176,27 +176,32 @@ export default async function DashboardPage({
           </div>
         </section>
 
-        <section aria-labelledby="low-stock" className="card">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="low-stock" className="font-display text-xl font-semibold">
-              Low stock
-            </h2>
-            <Link href="/products" className="-m-2 p-2 text-xs text-muted underline hover:text-accent">
-              All products
-            </Link>
-          </div>
+        <div className="min-w-0 xl:relative">
+          <section
+            aria-labelledby="low-stock"
+            className="card flex flex-col xl:absolute xl:inset-0"
+          >
+            <div className="flex shrink-0 items-baseline justify-between gap-3">
+              <h2 id="low-stock" className="font-display text-xl font-semibold">
+                Low stock
+              </h2>
+              <Link href="/products" className="-m-2 p-2 text-xs text-muted underline hover:text-accent">
+                All products
+              </Link>
+            </div>
 
-          {dash.lowStock.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
-          ) : (
-            <ShowMoreList
-              items={lowStockItems}
-              limit={VISIBLE_LOW_STOCK}
-              moreLabel="Show more"
-              className="mt-3 divide-y divide-line"
-            />
-          )}
-        </section>
+            {dash.lowStock.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">Stock looks healthy.</p>
+            ) : (
+              <ShowMoreList
+                items={lowStockItems}
+                limit={VISIBLE_LOW_STOCK}
+                moreLabel="Show more"
+                className="mt-3 divide-y divide-line xl:min-h-0 xl:flex-1 xl:overflow-y-auto"
+              />
+            )}
+          </section>
+        </div>
       </div>
 
       <section aria-labelledby="stock" className="card">

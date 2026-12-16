@@ -68,7 +68,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
     label: labelFor(bucket.label, range),
     units: bucket.units,
     revenue: bucket.netRevenueCents / 100,
-    profit: bucket.profitCents / 100,
+    profit: bucket.grossProfitCents / 100,
   }));
 
   return (
