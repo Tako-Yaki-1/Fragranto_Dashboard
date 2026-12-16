@@ -267,6 +267,30 @@
     animation: sale-highlight 1.8s var(--ease-out) both;
   }
 
+  /* Toast: arrives like it caught the action, shows its remaining time honestly, leaves faster. */
+  .toast {
+    animation: toast-in 240ms var(--ease-out) both;
+  }
+
+  .toast-out {
+    animation: toast-out 160ms ease both;
+    pointer-events: none;
+  }
+
+  .toast-swap {
+    animation: toast-swap 150ms ease both;
+  }
+
+  .toast-drain {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 2px;
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    transform-origin: left;
+    animation: toast-drain 6s linear forwards;
+  }
+
   .sale-row:has([data-pending]) {
     opacity: 0.55;
   }
@@ -356,6 +380,35 @@
   }
 }
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@keyframes toast-swap {
+  from {
+    opacity: 0.25;
+  }
+}
+
+@keyframes toast-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 @keyframes sale-highlight {
   from {
     background-color: color-mix(in srgb, var(--gold) 24%, transparent);
@@ -392,5 +445,34 @@
   .confirm-dialog[open] {
     transform: none;
     transition-duration: var(--dur-fast);
+  }
+
+  /* Toast feedback stays legible with opacity only: no rise, no draining time bar. */
+  .toast {
+    animation: toast-fade 150ms ease both;
+  }
+
+  .toast-out {
+    animation: toast-out-quiet 120ms ease both;
+  }
+
+  .toast-swap {
+    animation: none;
+  }
+
+  .toast-drain {
+    display: none;
+  }
+}
+
+@keyframes toast-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes toast-out-quiet {
+  to {
+    opacity: 0;
   }
 }
