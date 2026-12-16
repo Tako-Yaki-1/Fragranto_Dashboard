@@ -18,23 +18,32 @@ export default function DashboardLoading() {
         <div className="card xl:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="skeleton h-7 w-44" />
-            <div className="skeleton h-10 w-56 rounded-xl" />
+            <div className="skeleton h-14 w-56 rounded-lg" />
+          </div>
+          <div className="mt-4 flex items-center gap-4">
+            <div className="skeleton h-2 w-5 rounded-full" />
+            <div className="skeleton h-3 w-14" />
+            <div className="skeleton h-2 w-5 rounded-full" />
+            <div className="skeleton h-3 w-16" />
           </div>
           <div className="skeleton mt-4 h-80" />
         </div>
 
-        <div className="card">
-          <div className="flex items-baseline justify-between gap-3">
-            <div className="skeleton h-7 w-28" />
-            <div className="skeleton h-3 w-20" />
-          </div>
-          <div className="mt-4 space-y-4">
-            {[0, 1].map((key) => (
-              <div key={key} className="flex items-center justify-between gap-3">
-                <div className="skeleton h-4 w-36" />
-                <div className="skeleton h-6 w-16 rounded-full" />
-              </div>
-            ))}
+        <div className="min-w-0 xl:relative">
+          <div className="card flex flex-col xl:absolute xl:inset-0">
+            <div className="flex shrink-0 items-baseline justify-between gap-3">
+              <div className="skeleton h-7 w-28" />
+              <div className="skeleton h-3 w-20" />
+            </div>
+            <div className="mt-4 flex-1 space-y-4 xl:min-h-0 xl:overflow-hidden">
+              {Array.from({ length: 8 }, (_, key) => (
+                <div key={key} className="flex items-center justify-between gap-3">
+                  <div className="skeleton h-4 w-36" />
+                  <div className="skeleton h-5 w-16 rounded-full" />
+                </div>
+              ))}
+            </div>
+            <div className="skeleton mt-4 h-11 w-full shrink-0 rounded-lg" />
           </div>
         </div>
       </div>

@@ -17,7 +17,10 @@ export default function AvailableLoading() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-3">
                   <div className="skeleton h-6 w-36" />
-                  <div className="skeleton size-5 shrink-0 rounded-full" />
+                  <div className="flex shrink-0 items-center gap-2">
+                    <div className="skeleton h-3 w-12" />
+                    <div className="skeleton size-5 rounded-full" />
+                  </div>
                 </div>
                 <div className="skeleton mt-2 h-3 w-24" />
                 <div className="skeleton mt-2 h-3 w-32" />
