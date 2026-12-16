@@ -96,11 +96,12 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
                 />
               </div>
             </details>
-            <form action={archiveProductAction}>
-              <input type="hidden" name="id" value={product.id} />
-              <input type="hidden" name="archived" value={product.archived ? "false" : "true"} />
-              <ArchiveProductButton archived={product.archived} />
-            </form>
+            <ArchiveProductButton
+              id={product.id}
+              name={product.name}
+              archived={product.archived}
+              action={archiveProductAction}
+            />
             <DeleteButton
               id={product.id}
               name={product.name}

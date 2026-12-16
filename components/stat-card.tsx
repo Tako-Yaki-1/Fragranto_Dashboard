@@ -17,7 +17,7 @@ export function StatCard({
         <p className="label">{label}</p>
         {action}
       </div>
-      <p className="font-display text-xl font-semibold break-words tabular-nums sm:text-2xl xl:text-3xl">{value}</p>
+      <p className="font-display text-xl font-semibold break-words tabular-nums max-[359px]:text-lg sm:text-2xl xl:text-3xl">{value}</p>
       <p className="mt-1 text-xs text-muted">{hint}</p>
     </div>
   );

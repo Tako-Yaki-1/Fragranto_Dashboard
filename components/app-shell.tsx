@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
             <Link
               href="/sold"
-              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] lg:inline-flex"
+              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] lg:inline-flex"
             >
               Sold
             </Link>
@@ -160,7 +160,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="flex min-h-14 flex-col items-center justify-center"
           aria-label="Record a sale"
         >
-          <span className="grid size-14 -translate-y-3 place-items-center rounded-full bg-accent text-white shadow-lg transition-transform duration-150 active:scale-95">
+          <span className="grid size-14 max-[359px]:size-12 -translate-y-3 place-items-center rounded-full bg-accent text-on-accent shadow-lg transition-transform duration-150 active:scale-95">
             <Icon name="tag" />
           </span>
         </Link>

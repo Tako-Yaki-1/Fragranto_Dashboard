@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
 import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
-import { DeleteSaleButton } from "./delete-sale-button";
+import { DeleteButton } from "./delete-button";
 
 // Table from lg (1024px) up; below that rows stack, and the actions column must fit both buttons.
 export const ROW =
@@ -80,10 +80,12 @@ export function SaleRowItem({
         >
           {editing ? "Close" : "Edit"}
         </button>
-        <form action={deleteSaleAction}>
-          <input type="hidden" name="id" value={sale.id} />
-          <DeleteSaleButton />
-        </form>
+        <DeleteButton
+          id={sale.id}
+          name={`${sale.productName} · ${sizeText(sale.kind, sale.sizeMl)}`}
+          description="This removes the sale and returns its stock. It cannot be undone."
+          action={deleteSaleAction}
+        />
       </div>
 
       {editing && (

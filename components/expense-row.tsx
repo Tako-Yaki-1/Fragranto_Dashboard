@@ -28,11 +28,15 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
   }
 
   return (
-    <li className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span className="text-sm font-medium">{dateFormat.format(new Date(expense.spentAt))}</span>
-      <span className="min-w-0 flex-1 truncate text-sm text-muted">{expense.note ?? "—"}</span>
-      <span className="text-sm font-semibold tabular-nums">{formatPeso(expense.amountCents)}</span>
-      <div className="ml-auto flex items-center gap-2">
+    <li className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0 sm:flex sm:flex-wrap sm:gap-3">
+      <span className="text-sm font-medium sm:order-1">{dateFormat.format(new Date(expense.spentAt))}</span>
+      <span className="text-right text-sm font-semibold tabular-nums sm:order-3">
+        {formatPeso(expense.amountCents)}
+      </span>
+      <span className="col-span-2 min-w-0 truncate text-sm text-muted sm:order-2 sm:flex-1">
+        {expense.note ?? "—"}
+      </span>
+      <div className="col-span-2 ml-auto flex items-center gap-2 sm:order-4">
         <button
           type="button"
           onClick={() => setEditing((open) => !open)}
@@ -52,7 +56,7 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
       {editing && (
         <form
           onSubmit={handleSubmit}
-          className="w-full basis-full rounded-xl border border-dashed border-line p-3"
+          className="col-span-2 mt-2 w-full rounded-xl border border-dashed border-line p-3 sm:order-5 sm:basis-full"
         >
           <input type="hidden" name="id" value={expense.id} />
           <div className="grid gap-2 sm:grid-cols-[8rem_1fr_11rem_auto]">

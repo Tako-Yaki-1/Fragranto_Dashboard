@@ -179,12 +179,13 @@ export async function adjustStockAction(_prev: FormState, fd: FormData): Promise
   return { ok: true };
 }
 
-export async function archiveProductAction(fd: FormData): Promise<void> {
+export async function archiveProductAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAuth();
   const id = idFrom(fd.get("id"));
-  if (!id) return;
+  if (!id) return { error: "Invalid product." };
   await archiveProduct(id, String(fd.get("archived")) === "true");
   refresh();
+  return { ok: true };
 }
 
 export async function archiveVariantAction(fd: FormData): Promise<void> {

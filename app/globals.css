@@ -8,6 +8,7 @@
   --line: #ded2c1;
   --accent: #b42318;
   --accent-soft: #f6e2de;
+  --on-accent: #ffffff;
   --gold: #8a6a34;
   --chart-revenue: #b42318;
   --chart-profit: #8a6a34;
@@ -27,6 +28,7 @@
   --line: #2a252c;
   --accent: #ff5c5c;
   --accent-soft: #2a1518;
+  --on-accent: #0c0b0d;
   --gold: #c9a46a;
   --chart-revenue: #ff5c5c;
   --chart-profit: #c9a46a;
@@ -40,6 +42,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
   --color-gold: var(--gold);
   --color-chart-revenue: var(--chart-revenue);
   --color-chart-profit: var(--chart-profit);
@@ -165,7 +168,7 @@
 
   .btn-primary {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   .btn-primary:hover {

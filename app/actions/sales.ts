@@ -83,13 +83,14 @@ export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<
   return { ok: true };
 }
 
-export async function deleteSaleAction(fd: FormData): Promise<void> {
+export async function deleteSaleAction(_prev: FormState, fd: FormData): Promise<FormState> {
   await requireAuth();
   const id = idFrom(fd.get("id"));
-  if (!id) return;
+  if (!id) return { error: "Invalid sale." };
   await deleteSale(id);
   revalidatePath("/sales");
   revalidatePath("/");
   revalidatePath("/products");
   revalidatePath("/sold");
+  return { ok: true };
 }
