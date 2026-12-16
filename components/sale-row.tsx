@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
 import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
@@ -20,12 +20,28 @@ export function SaleRowItem({
   highlight: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const [picked, setPicked] = useState(sale.variantId);
   const [state, formAction, pending] = useActionState(updateSaleAction, {});
+  const [submitting, startTransition] = useTransition();
 
   // A saved edit closes the panel, so reopening it shows the new values.
   useEffect(() => {
     if (state.ok) setEditing(false);
   }, [state]);
+
+  // Picking another batch brings its own price and cost; the original keeps what was recorded.
+  const batch = variants.find((v) => v.variantId === picked);
+  const keepsRecorded = picked === sale.variantId || !batch;
+  const sellDefault = keepsRecorded ? sale.unitSellCents : batch.sellCents;
+  const costDefault = keepsRecorded ? sale.unitCostCents : batch.costCents;
+
+  // Submit through the action manually: the native `action` attribute resets all
+  // fields after a refused save, losing the edits.
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => formAction(data));
+  }
 
   return (
     <li
@@ -70,14 +86,19 @@ export function SaleRowItem({
 
       {editing && (
         <form
-          action={formAction}
+          onSubmit={handleSubmit}
           className="mt-3 w-full basis-full rounded-xl border border-dashed border-line p-3 sm:col-span-full"
         >
           <input type="hidden" name="id" value={sale.id} />
           <div className="grid gap-2 sm:grid-cols-3">
             <label>
               <span className="label">Size sold</span>
-              <select name="variantId" defaultValue={sale.variantId} className="field">
+              <select
+                name="variantId"
+                value={picked}
+                onChange={(event) => setPicked(Number(event.target.value))}
+                className="field"
+              >
                 {!variants.some((v) => v.variantId === sale.variantId) && (
                   <option value={sale.variantId}>{sizeText(sale.kind, sale.sizeMl)} — not for sale</option>
                 )}
@@ -119,20 +140,22 @@ export function SaleRowItem({
             <label>
               <span className="label">Unit price ₱</span>
               <input
+                key={picked}
                 name="unitSell"
                 inputMode="decimal"
                 required
-                defaultValue={(sale.unitSellCents / 100).toFixed(2)}
+                defaultValue={(sellDefault / 100).toFixed(2)}
                 className="field"
               />
             </label>
             <label>
               <span className="label">Cost ₱</span>
               <input
+                key={picked}
                 name="unitCost"
                 inputMode="decimal"
                 required
-                defaultValue={(sale.unitCostCents / 100).toFixed(2)}
+                defaultValue={(costDefault / 100).toFixed(2)}
                 className="field"
               />
             </label>
@@ -160,8 +183,8 @@ export function SaleRowItem({
                 Changing the size or quantity moves stock between sizes.
               </p>
             )}
-            <button type="submit" disabled={pending} className="btn btn-primary !min-h-11">
-              {pending ? "Saving…" : "Save changes"}
+            <button type="submit" disabled={pending || submitting} className="btn btn-primary !min-h-11">
+              {pending || submitting ? "Saving…" : "Save changes"}
             </button>
           </div>
         </form>

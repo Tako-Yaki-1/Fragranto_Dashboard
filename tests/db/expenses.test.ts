@@ -45,6 +45,19 @@ test("deleting an expense removes it once", async () => {
   assert.equal((await q.listExpenses()).length, 0);
 });
 
+test("every expense is listed, not just the first hundred", async () => {
+  await resetDb();
+  const spentAt = new Date("2026-04-01T12:00:00+08:00");
+  for (let centavos = 1; centavos <= 101; centavos++) {
+    await q.createExpense({ amountCents: centavos, note: null, spentAt });
+  }
+
+  const list = await q.listExpenses();
+  assert.equal(list.length, 101);
+  assert.equal(list[0].amountCents, 101);
+  assert.equal(list.at(-1)?.amountCents, 1);
+});
+
 test("a zero expense is refused by the database", async () => {
   await resetDb();
   await assert.rejects(

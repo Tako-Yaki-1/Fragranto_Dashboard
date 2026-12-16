@@ -80,7 +80,7 @@ export default async function DashboardPage({
           <RangeToggle current={range} />
         </div>
         <div className="mt-4">
-          {dash.units === 0 ? (
+          {dash.units === 0 && dash.expensesCents === 0 ? (
             <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
               No sales in this range yet.
             </p>

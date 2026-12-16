@@ -64,7 +64,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="transition-theme sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4">
           <Brand compact />
-          <nav className="hidden items-center gap-1 sm:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
             {NAV.map((item) => (
               <Link
                 key={item.href}
@@ -84,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ThemeToggle />
             <Link
               href="/sold"
-              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] sm:inline-flex"
+              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] lg:inline-flex"
             >
               Sold
             </Link>
@@ -103,13 +103,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:pb-16">
+      <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 lg:pb-16">
         {children}
       </main>
 
       <nav
         aria-label="Mobile"
-        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface/95 backdrop-blur-md sm:hidden"
+        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV.slice(0, 2).map((item) => (

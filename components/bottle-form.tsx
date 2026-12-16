@@ -8,7 +8,7 @@ type Props = {
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
 };
 
-/** Sets up the perfume's single sealed-bottle row; decants are added below. */
+/** Adds a bottle batch; decants are added below. */
 export function BottleForm({ productId, action }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 

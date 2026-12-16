@@ -75,6 +75,27 @@ test("restocking at a new cost blends the price", async () => {
   assert.deepEqual(await q.deleteProduct(productId), { ok: true });
 });
 
+test("a blocked delete reports every sale, not just one", async () => {
+  const productId = await q.createProduct({ name: "Count Test", brand: null, notes: null });
+  const id = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 3 });
+  const soldAt = new Date("2026-05-01T12:00:00+08:00");
+  for (let i = 0; i < 2; i++) {
+    await q.createSale({
+      variantId: id,
+      qty: 1,
+      unitSellCents: 100000,
+      extraCostCents: 0,
+      buyerName: null,
+      soldAt,
+    });
+  }
+
+  assert.deepEqual(await q.deleteVariant(id), { ok: false, sales: 2 });
+  assert.deepEqual(await q.deleteProduct(productId), { ok: false, sales: 2 });
+
+  await q.deleteProductWithSales(productId);
+});
+
 test("updates product metadata and variant price", async () => {
   const [product] = await q.listProducts();
   await q.updateProduct(product.id, { name: "Noir Oud Intense", brand: null, notes: "smoky, amber" });

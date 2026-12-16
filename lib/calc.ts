@@ -7,9 +7,14 @@ export function sizeText(kind: VariantKind, sizeMl: number): string {
   return kind === "bottle" ? "full bottle" : `${sizeMl} ml`;
 }
 
-const SHORT_DATE = new Intl.DateTimeFormat("en-PH", { timeZone: MANILA, month: "short", day: "numeric" });
+const SHORT_DATE = new Intl.DateTimeFormat("en-PH", {
+  timeZone: MANILA,
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+});
 
-/** Short Manila date for telling stock batches apart, e.g. "16 Dec". */
+/** Short Manila date for telling stock batches apart, e.g. "16 Dec 2026". */
 export function addedText(createdAt: string): string {
   return SHORT_DATE.format(new Date(createdAt));
 }

@@ -61,6 +61,7 @@ export function VariantRow({ variant }: { variant: Variant }) {
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        {/* A batch's price is changed with Edit; a new price means a new batch. */}
         <form action={stockAction} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="id" value={variant.id} />
           <label className="w-16">
@@ -73,14 +74,6 @@ export function VariantRow({ variant }: { variant: Variant }) {
               className="field"
               aria-label={`Quantity to adjust for ${sizeText(variant.kind, variant.sizeMl)}`}
             />
-          </label>
-          <label className="w-24">
-            <span className="label">New cost ₱</span>
-            <input name="cost" inputMode="decimal" placeholder="unchanged" className="field" />
-          </label>
-          <label className="w-24">
-            <span className="label">New sell ₱</span>
-            <input name="sell" inputMode="decimal" placeholder="unchanged" className="field" />
           </label>
           <button type="submit" name="op" value="in" disabled={stockPending} className="btn btn-outline">
             + Add

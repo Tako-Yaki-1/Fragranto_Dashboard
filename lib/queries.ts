@@ -146,15 +146,17 @@ export async function deleteProduct(
 ): Promise<{ ok: true } | { ok: false; sales: number }> {
   const { rows } = await query<{ sales: number }>(
     `WITH blocked AS (
-       SELECT 1 FROM sales s JOIN variants v ON v.id = s.variant_id WHERE v.product_id = $1 LIMIT 1
+       SELECT count(*)::int AS sales
+       FROM sales s JOIN variants v ON v.id = s.variant_id
+       WHERE v.product_id = $1
      ),
      gone AS (
-       DELETE FROM variants WHERE product_id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+       DELETE FROM variants WHERE product_id = $1 AND (SELECT sales FROM blocked) = 0 RETURNING id
      ),
      removed AS (
-       DELETE FROM products WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+       DELETE FROM products WHERE id = $1 AND (SELECT sales FROM blocked) = 0 RETURNING id
      )
-     SELECT (SELECT count(*) FROM blocked)::int AS sales`,
+     SELECT sales FROM blocked`,
     [id],
   );
   return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
@@ -166,12 +168,12 @@ export async function deleteVariant(
 ): Promise<{ ok: true } | { ok: false; sales: number }> {
   const { rows } = await query<{ sales: number }>(
     `WITH blocked AS (
-       SELECT 1 FROM sales WHERE variant_id = $1 LIMIT 1
+       SELECT count(*)::int AS sales FROM sales WHERE variant_id = $1
      ),
      gone AS (
-       DELETE FROM variants WHERE id = $1 AND NOT EXISTS (SELECT 1 FROM blocked) RETURNING id
+       DELETE FROM variants WHERE id = $1 AND (SELECT sales FROM blocked) = 0 RETURNING id
      )
-     SELECT (SELECT count(*) FROM blocked)::int AS sales`,
+     SELECT sales FROM blocked`,
     [id],
   );
   return rows[0].sales > 0 ? { ok: false, sales: rows[0].sales } : { ok: true };
@@ -347,12 +349,15 @@ export async function updateSale(
   // has committed its units, so a refused move leaves both sizes untouched.
   const { rows } = await query<{ id: number }>(
     `WITH cur AS (
-       SELECT variant_id, qty FROM sales WHERE id = $1
+       SELECT s.variant_id, s.qty, v.product_id
+       FROM sales s JOIN variants v ON v.id = s.variant_id
+       WHERE s.id = $1
      ),
      take AS (
        UPDATE variants v SET stock = v.stock - $3
        FROM cur
-       WHERE v.id = $2 AND v.id <> cur.variant_id AND v.stock >= $3 AND NOT v.archived
+       WHERE v.id = $2 AND v.product_id = cur.product_id AND v.id <> cur.variant_id
+         AND v.stock >= $3 AND NOT v.archived
        RETURNING v.id
      ),
      restore AS (
@@ -364,7 +369,8 @@ export async function updateSale(
      same AS (
        UPDATE variants v SET stock = v.stock + cur.qty - $3
        FROM cur
-       WHERE v.id = $2 AND v.id = cur.variant_id AND v.stock + cur.qty - $3 >= 0
+       WHERE v.id = $2 AND v.product_id = cur.product_id AND v.id = cur.variant_id
+         AND v.stock + cur.qty - $3 >= 0
        RETURNING v.id
      )
      UPDATE sales
@@ -408,13 +414,12 @@ export async function createExpense(input: {
   return rows[0].id;
 }
 
-export async function listExpenses(limit = 100): Promise<ExpenseRow[]> {
+/** Every expense, newest first: the page totals the whole ledger, so nothing is capped. */
+export async function listExpenses(): Promise<ExpenseRow[]> {
   const { rows } = await query<Omit<ExpenseRow, "spentAt"> & { spentAt: Date }>(
     `SELECT id, amount_cents AS "amountCents", note, spent_at AS "spentAt"
      FROM expenses
-     ORDER BY spent_at DESC, id DESC
-     LIMIT $1`,
-    [limit],
+     ORDER BY spent_at DESC, id DESC`,
   );
   return rows.map((row) => ({ ...row, spentAt: row.spentAt.toISOString() }));
 }

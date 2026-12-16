@@ -250,6 +250,26 @@ test("editing a sale to another size moves stock between them", async () => {
   await resetDb();
 });
 
+test("editing a sale cannot move it to another perfume", async () => {
+  const { variantId } = await seed(2);
+  const otherProduct = await q.createProduct({ name: "Other Perfume", brand: null, notes: null });
+  const otherId = await q.addVariant({
+    productId: otherProduct,
+    sizeMl: 50,
+    sellCents: 200000,
+    costCents: 120000,
+    stock: 3,
+  });
+  assert.equal((await q.createSale(saleInput(variantId, 1))).ok, true);
+  const [row] = await q.listSales();
+
+  const moved = await q.updateSale(row.id, { ...saleInput(otherId, 1), unitCostCents: 120000 });
+  assert.equal(moved.ok, false);
+  assert.equal(await stockOf(variantId), 1);
+  assert.equal(await stockOf(otherId), 3);
+  assert.equal((await q.listSales())[0].variantId, variantId);
+});
+
 test("deleting a sale returns stock exactly once", async () => {
   const { variantId } = await seed(1);
   const sale = await q.createSale(saleInput(variantId, 1));
