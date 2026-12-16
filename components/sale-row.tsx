@@ -6,7 +6,9 @@ import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
 import { DeleteSaleButton } from "./delete-sale-button";
 
-export const ROW = "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_7rem_5.5rem] sm:items-center sm:gap-3";
+// The actions column must fit both buttons or it overflows left into the buyer cell.
+export const ROW =
+  "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] sm:items-center sm:gap-3";
 const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
 
@@ -67,7 +69,7 @@ export function SaleRowItem({
         {formatPeso(sale.profitCents)}
       </span>
 
-      <span className="truncate text-sm text-muted">{sale.buyerName ?? "—"}</span>
+      <span className="min-w-0 truncate text-sm text-muted">{sale.buyerName ?? "—"}</span>
 
       <div className="ml-auto flex items-center gap-2 sm:ml-0 sm:justify-self-end">
         <button
