@@ -7,6 +7,24 @@ export default function AvailableLoading() {
         <div className="skeleton mt-2 h-4 w-52" />
       </div>
 
+      <div className="card" aria-hidden>
+        <div className="flex items-baseline justify-between gap-3">
+          <div className="skeleton h-7 w-32" />
+          <div className="skeleton h-3 w-32" />
+        </div>
+        <div className="mt-2 space-y-3">
+          {[0, 1, 2].map((key) => (
+            <div key={key} className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="skeleton size-7 shrink-0 rounded-full" />
+                <div className="skeleton h-4 w-40 max-w-full" />
+              </div>
+              <div className="skeleton h-9 w-20 shrink-0 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div className="skeleton h-11 rounded-lg" aria-hidden />
 
       <ul className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>

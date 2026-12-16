@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS variants (
   sell_cents  int NOT NULL CHECK (sell_cents >= 0),
   cost_cents  int NOT NULL CHECK (cost_cents >= 0),
   stock       int NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  volume_ml   int NOT NULL DEFAULT 0 CHECK (volume_ml >= 0),
   archived    boolean NOT NULL DEFAULT false,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -62,3 +63,7 @@ ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_product_id_size_ml_kind_
 ALTER TABLE variants DROP CONSTRAINT IF EXISTS variants_size_ml_check;
 ALTER TABLE variants ADD CONSTRAINT variants_size_ml_check CHECK (size_ml >= 0);
 UPDATE variants SET kind = 'decant' WHERE kind = 'bottle' AND size_ml > 0;
+
+-- Full bottles carry their volume for bottle-to-decant conversion; older bottles assume 100 ml.
+ALTER TABLE variants ADD COLUMN IF NOT EXISTS volume_ml int NOT NULL DEFAULT 0;
+UPDATE variants SET volume_ml = 100 WHERE kind = 'bottle' AND volume_ml = 0;

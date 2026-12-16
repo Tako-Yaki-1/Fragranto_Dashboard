@@ -10,6 +10,7 @@ import {
   adjustStock,
   archiveProduct,
   archiveVariant,
+  convertBottle,
   createProduct,
   deleteProduct,
   deleteProductImage,
@@ -30,6 +31,7 @@ const MAX_IMAGE_BYTES = 1024 * 1024;
 
 function refresh() {
   revalidatePath("/products");
+  revalidatePath("/available");
   revalidatePath("/");
   revalidatePath("/sold");
 }
@@ -107,13 +109,15 @@ export async function addBottleAction(_prev: FormState, fd: FormData): Promise<F
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
   const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
   const stock = wholeNumber(fd.get("stock"), 0, 100000);
+  const volumeMl = wholeNumber(fd.get("volumeMl"), 1, 10000);
 
   if (!productId) return { error: "Invalid product." };
   if (sellCents === null) return { error: "Enter a valid selling price." };
   if (costCents === null) return { error: "Enter a valid cost." };
   if (stock === null) return { error: "Stock must be 0–100000." };
+  if (volumeMl === null) return { error: "Bottle volume must be whole millilitres, 1–10000." };
 
-  await addBottle({ productId, sellCents, costCents, stock });
+  await addBottle({ productId, sellCents, costCents, stock, volumeMl });
   refresh();
   return { ok: true };
 }
@@ -123,12 +127,33 @@ export async function updateVariantAction(_prev: FormState, fd: FormData): Promi
   const id = idFrom(fd.get("id"));
   const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
   const costCents = pesosToCentavos(String(fd.get("cost") ?? ""));
+  const volumeRaw = String(fd.get("volumeMl") ?? "").trim();
+  const volumeMl = volumeRaw === "" ? undefined : wholeNumber(volumeRaw, 1, 10000);
 
   if (!id) return { error: "Invalid size." };
   if (sellCents === null) return { error: "Enter a valid selling price." };
   if (costCents === null) return { error: "Enter a valid cost." };
+  if (volumeMl === null) return { error: "Bottle volume must be whole millilitres, 1–10000." };
 
-  await updateVariant(id, { sellCents, costCents });
+  await updateVariant(id, { sellCents, costCents, volumeMl });
+  refresh();
+  return { ok: true };
+}
+
+export async function convertBottleAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAuth();
+  const bottleId = idFrom(fd.get("bottleId"));
+  const sizeMl = wholeNumber(fd.get("sizeMl"), 1, 1000);
+  const qty = wholeNumber(fd.get("qty"), 1, 10000);
+  const sellCents = pesosToCentavos(String(fd.get("sell") ?? ""));
+
+  if (!bottleId) return { error: "Invalid bottle batch." };
+  if (sizeMl === null) return { error: "Size must be whole millilitres, 1–1000." };
+  if (qty === null) return { error: "Quantity must be 1–10000." };
+  if (sellCents === null) return { error: "Enter a valid selling price." };
+
+  const result = await convertBottle({ bottleId, sizeMl, qty, sellCents });
+  if (!result.ok) return { error: result.error };
   refresh();
   return { ok: true };
 }

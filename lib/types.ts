@@ -19,6 +19,8 @@ export type Variant = {
   sellCents: number;
   costCents: number;
   stock: number;
+  /** Millilitres in one full bottle; 0 for decants. */
+  volumeMl: number;
   archived: boolean;
   createdAt: string;
 };
@@ -81,6 +83,18 @@ export type LowStock = {
   sizeMl: number;
   kind: VariantKind;
   stock: number;
+  /** Rounded days of stock left at the last-30-day sales pace; null when none sold. */
+  daysLeft: number | null;
+};
+
+export type BestSeller = {
+  productId: number;
+  productName: string;
+  kind: VariantKind;
+  sizeMl: number;
+  units: number;
+  revenueCents: number;
+  grossProfitCents: number;
 };
 
 export type DashboardTotals = {

@@ -40,6 +40,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
   revalidatePath("/sales");
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/available");
   revalidatePath("/sold");
   redirect(`/sales?new=${result.id}`);
 }
@@ -79,6 +80,7 @@ export async function updateSaleAction(_prev: FormState, fd: FormData): Promise<
   revalidatePath("/sales");
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/available");
   revalidatePath("/sold");
   return { ok: true };
 }
@@ -91,6 +93,7 @@ export async function deleteSaleAction(_prev: FormState, fd: FormData): Promise<
   revalidatePath("/sales");
   revalidatePath("/");
   revalidatePath("/products");
+  revalidatePath("/available");
   revalidatePath("/sold");
   return { ok: true };
 }

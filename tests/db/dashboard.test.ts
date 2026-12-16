@@ -210,9 +210,9 @@ test("low stock lists active sizes at or below two, smallest first", async () =>
 
   const dash = await q.getDashboard("day", now);
   assert.deepEqual(dash.lowStock, [
-    { productId, productName: "Noir Oud", sizeMl: 50, kind: "decant", stock: 0 },
-    { productId, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1 },
-    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
+    { productId, productName: "Noir Oud", sizeMl: 50, kind: "decant", stock: 0, daysLeft: null },
+    { productId, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1, daysLeft: null },
+    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2, daysLeft: null },
   ]);
   assert.equal(dash.lowStockCount, 3);
 });
@@ -229,7 +229,7 @@ test("a size with several batches is judged on its total stock", async () => {
 
   const dash = await q.getDashboard("day", now);
   assert.deepEqual(dash.lowStock, [
-    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
+    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2, daysLeft: null },
   ]);
 });
 

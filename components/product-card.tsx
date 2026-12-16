@@ -31,6 +31,11 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
   const decants = product.variants.filter((variant) => variant.kind === "decant");
   const sizes = [...new Set(decants.map((variant) => variant.sizeMl))].sort((a, b) => a - b);
   const inStock = pieces(product.variants);
+  // Variants arrive oldest first, so the last active batch per size carries the latest price.
+  const sellBySize: Record<number, number> = {};
+  for (const decant of decants) {
+    if (!decant.archived) sellBySize[decant.sizeMl] = decant.sellCents;
+  }
 
   return (
     <details className={`card group ${product.archived ? "opacity-70" : ""}`}>
@@ -117,7 +122,12 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
           {bottles.length > 0 && (
             <ul className="mt-2 space-y-2">
               {bottles.map((variant) => (
-                <VariantRow key={variant.id} variant={variant} />
+                <VariantRow
+                  key={variant.id}
+                  variant={variant}
+                  sellBySize={sellBySize}
+                  productArchived={product.archived}
+                />
               ))}
             </ul>
           )}

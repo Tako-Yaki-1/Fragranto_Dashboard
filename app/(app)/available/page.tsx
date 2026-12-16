@@ -1,9 +1,10 @@
 import Link from "next/link";
+import { BestSellers } from "@/components/best-sellers";
 import { FilteredItems, NoMatches, SearchBox, SearchScope } from "@/components/list-search";
 import { availableRows, type AvailableProduct, type AvailableSize } from "@/lib/available";
 import { requireAuth } from "@/lib/auth";
 import { formatPeso, sizeText } from "@/lib/calc";
-import { listProducts } from "@/lib/queries";
+import { getBestSellers, listProducts } from "@/lib/queries";
 
 /** "₱950.00", or "₱950.00–₱1,000.00" when batches of the size were bought at different prices. */
 function priceText(size: AvailableSize): string {
@@ -21,9 +22,20 @@ function searchText(row: AvailableProduct): string {
 
 export default async function AvailablePage() {
   await requireAuth();
-  const rows = availableRows(await listProducts());
+  const [products, bestSellers] = await Promise.all([listProducts(), getBestSellers()]);
+  const rows = availableRows(products);
   const pieces = rows.reduce((sum, row) => sum + row.pieces, 0);
   const soldOut = rows.filter((row) => row.soldOut).length;
+  const stockBySize = new Map<string, number>();
+  for (const row of rows) {
+    for (const size of row.sizes) {
+      stockBySize.set(`${row.id}:${size.kind}:${size.sizeMl}`, size.stock);
+    }
+  }
+  const sellerItems = bestSellers.map((seller) => ({
+    ...seller,
+    soldOut: (stockBySize.get(`${seller.productId}:${seller.kind}:${seller.sizeMl}`) ?? 0) === 0,
+  }));
 
   const items = rows.map((row) => ({
     id: row.id,
@@ -115,6 +127,8 @@ export default async function AvailablePage() {
           {soldOut > 0 && ` · ${soldOut} sold out`}
         </p>
       </header>
+
+      <BestSellers items={sellerItems} />
 
       {rows.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">

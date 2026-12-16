@@ -91,9 +91,17 @@ async function main() {
       const ids = [];
       for (const variant of product.variants) {
         const row = await client.query(
-          `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
-           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-          [productId, variant.sizeMl, variant.kind, variant.sellCents, variant.costCents, variant.stock],
+          `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock, volume_ml)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+          [
+            productId,
+            variant.sizeMl,
+            variant.kind,
+            variant.sellCents,
+            variant.costCents,
+            variant.stock,
+            variant.kind === "bottle" ? 100 : 0,
+          ],
         );
         ids.push({ id: row.rows[0].id, ...variant });
       }

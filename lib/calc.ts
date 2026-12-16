@@ -33,6 +33,11 @@ export function pesosToCentavos(input: string | number | null): number | null {
   return centavos <= MAX_CENTAVOS ? centavos : null;
 }
 
+/** Cost per decant when a bottle's whole cost is split across the pieces produced. */
+export function decantCostCents(bottleCostCents: number, pieces: number): number {
+  return Math.round(bottleCostCents / pieces);
+}
+
 export function formatPeso(cents: number): string {
   return new Intl.NumberFormat("en-PH", {
     style: "currency",

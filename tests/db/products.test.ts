@@ -185,14 +185,91 @@ test("a second batch of the same size is a new row, oldest first", async () => {
 test("each bottle added is its own batch at its own price", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
-  await q.addBottle({ productId, sellCents: 650000, costCents: 420000, stock: 1 });
-  await q.addBottle({ productId, sellCents: 700000, costCents: 450000, stock: 2 });
+  await q.addBottle({ productId, sellCents: 650000, costCents: 420000, stock: 1, volumeMl: 100 });
+  await q.addBottle({ productId, sellCents: 700000, costCents: 450000, stock: 2, volumeMl: 100 });
 
   const [product] = await q.listProducts();
   const bottles = product.variants.filter((v) => v.kind === "bottle");
   assert.equal(bottles.length, 2);
   assert.deepEqual(bottles.map((b) => b.sellCents), [650000, 700000]);
   assert.deepEqual(bottles.map((b) => b.stock), [1, 2]);
+  assert.deepEqual(bottles.map((b) => b.volumeMl), [100, 100]);
+
+  await resetDb();
+});
+
+test("converting a bottle consumes one, splits its whole cost and adds a decant batch", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Pour Oud", brand: null, notes: null });
+  await q.addBottle({ productId, sellCents: 650000, costCents: 240000, stock: 2, volumeMl: 100 });
+  const [before] = await q.listProducts();
+  const bottle = before.variants.find((v) => v.kind === "bottle")!;
+  const find = async () =>
+    (await q.listProducts()).find((p) => p.id === productId)!.variants;
+
+  // 9 × 10 ml = 90 of 100 ml: allowed with a warning; ₱2,400 split over 9 = ₱266.67 each.
+  const under = await q.convertBottle({ bottleId: bottle.id, sizeMl: 10, qty: 9, sellCents: 95000 });
+  assert.equal(under.ok, true);
+  assert.match(under.ok ? (under.warning ?? "") : "", /90 of 100 ml/);
+  let variants = await find();
+  assert.equal(variants.find((v) => v.id === bottle.id)?.stock, 1);
+  const decant = variants.find((v) => v.kind === "decant")!;
+  assert.deepEqual(
+    { sizeMl: decant.sizeMl, sellCents: decant.sellCents, costCents: decant.costCents, stock: decant.stock, volumeMl: decant.volumeMl },
+    { sizeMl: 10, sellCents: 95000, costCents: 26667, stock: 9, volumeMl: 0 },
+  );
+
+  // Over the bottle volume is refused and changes nothing.
+  const over = await q.convertBottle({ bottleId: bottle.id, sizeMl: 10, qty: 11, sellCents: 95000 });
+  assert.deepEqual(over, {
+    ok: false,
+    error: "That pours 110 ml from a 100 ml bottle. Lower the quantity or size.",
+  });
+  assert.equal((await find()).find((v) => v.id === bottle.id)?.stock, 1);
+  assert.equal((await find()).filter((v) => v.kind === "decant").length, 1);
+
+  // Exact match: last bottle consumed, no warning, ₱2,400 / 20 = ₱120 each.
+  const exact = await q.convertBottle({ bottleId: bottle.id, sizeMl: 5, qty: 20, sellCents: 55000 });
+  assert.deepEqual(exact, { ok: true, batchId: exact.ok ? exact.batchId : 0 });
+  variants = await find();
+  assert.equal(variants.find((v) => v.id === bottle.id)?.stock, 0);
+  const second = variants.filter((v) => v.kind === "decant").find((v) => v.sizeMl === 5)!;
+  assert.equal(second.costCents, 12000);
+  assert.equal(second.stock, 20);
+
+  // Now empty: refused.
+  const empty = await q.convertBottle({ bottleId: bottle.id, sizeMl: 5, qty: 1, sellCents: 55000 });
+  assert.equal(empty.ok, false);
+  assert.match(empty.ok ? "" : empty.error, /out of stock/);
+
+  await resetDb();
+});
+
+test("zero-cost bottles convert silently and archived rows are refused", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Free Sample", brand: null, notes: null });
+  await q.addBottle({ productId, sellCents: 100000, costCents: 0, stock: 1, volumeMl: 50 });
+  await q.addBottle({ productId, sellCents: 100000, costCents: 100000, stock: 1, volumeMl: 50 });
+  let variants = (await q.listProducts())[0].variants;
+  const free = variants.find((v) => v.costCents === 0)!;
+  const archived = variants.find((v) => v.costCents === 100000)!;
+  await q.archiveVariant(archived.id, true);
+
+  const result = await q.convertBottle({ bottleId: free.id, sizeMl: 10, qty: 5, sellCents: 30000 });
+  assert.equal(result.ok, true);
+  assert.equal(result.ok ? result.warning : "x", undefined);
+  variants = (await q.listProducts())[0].variants;
+  const decant = variants.find((v) => v.kind === "decant")!;
+  assert.equal(decant.costCents, 0);
+  assert.equal(decant.stock, 5);
+
+  const refused = await q.convertBottle({ bottleId: archived.id, sizeMl: 10, qty: 5, sellCents: 30000 });
+  assert.equal(refused.ok, false);
+  assert.match(refused.ok ? "" : refused.error, /not available/);
+
+  await q.archiveProduct(productId, true);
+  const hidden = await q.convertBottle({ bottleId: free.id, sizeMl: 5, qty: 1, sellCents: 30000 });
+  assert.equal(hidden.ok, false);
 
   await resetDb();
 });

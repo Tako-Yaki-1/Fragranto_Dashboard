@@ -7,19 +7,10 @@ export default function ExpensesLoading() {
         <div className="skeleton mt-2 h-4 w-44" />
       </div>
 
-      <div className="card" aria-hidden>
-        <div className="skeleton h-7 w-40" />
-        <div className="mt-4 grid gap-2 sm:grid-cols-[8rem_1fr_11rem_auto]">
-          {[0, 1, 2].map((key) => (
-            <div key={key}>
-              <div className="skeleton h-3 w-20" />
-              <div className="skeleton mt-2 h-11 w-full rounded-lg" />
-            </div>
-          ))}
-          <div className="flex items-end">
-            <div className="skeleton h-11 w-full rounded-lg sm:w-32" />
-          </div>
-        </div>
+      <div className="card flex min-h-14 items-center gap-2" aria-hidden>
+        <div className="skeleton size-5 rounded-full" />
+        <div className="skeleton h-6 w-40" />
+        <div className="skeleton ml-auto size-5 rounded-full" />
       </div>
 
       <ul className="card divide-y divide-line" aria-hidden>

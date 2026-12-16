@@ -9,6 +9,11 @@ export default function SalesLoading() {
 
       <div className="skeleton h-11 rounded-lg" aria-hidden />
 
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1" aria-hidden>
+        <div className="skeleton h-3 w-16" />
+        <div className="skeleton h-3 w-52" />
+      </div>
+
       <div className="card !p-0 overflow-x-auto" aria-hidden>
         <div className="lg:min-w-[46rem]">
           <div className="hidden border-b border-line px-4 py-2 lg:grid lg:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] lg:items-center lg:gap-3">

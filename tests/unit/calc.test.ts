@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  decantCostCents,
   formatPeso,
   manilaDateToTimestamp,
   manilaToday,
@@ -42,6 +43,13 @@ test("totals", () => {
     margin: 23000 / 35000,
   });
   assert.equal(saleTotals({ qty: 1, unitSellCents: 0, unitCostCents: 0 }).margin, 0);
+});
+
+test("decant cost splits the whole bottle cost across pieces, rounded to the centavo", () => {
+  assert.equal(decantCostCents(240000, 9), 26667);
+  assert.equal(decantCostCents(240000, 10), 24000);
+  assert.equal(decantCostCents(240000, 20), 12000);
+  assert.equal(decantCostCents(0, 9), 0);
 });
 
 test("manila dates", () => {

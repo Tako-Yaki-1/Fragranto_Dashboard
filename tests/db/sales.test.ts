@@ -193,7 +193,7 @@ test("editing a sale saves the fields and moves stock by the difference", async 
 test("editing a sale to another size moves stock between them", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Move Test", brand: null, notes: null });
-  await q.addBottle({ productId, sellCents: 500000, costCents: 300000, stock: 1 });
+  await q.addBottle({ productId, sellCents: 500000, costCents: 300000, stock: 1, volumeMl: 100 });
   const decantId = await q.addVariant({
     productId,
     sizeMl: 10,

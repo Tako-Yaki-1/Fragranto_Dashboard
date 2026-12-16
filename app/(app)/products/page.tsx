@@ -1,4 +1,5 @@
 import { createProductAction } from "@/app/actions/products";
+import { CollapsibleCard } from "@/components/collapsible-card";
 import { FilteredItems, NoMatches, SearchBox, SearchScope } from "@/components/list-search";
 import { ProductCard } from "@/components/product-card";
 import { ProductForm } from "@/components/product-form";
@@ -19,16 +20,23 @@ export default async function ProductsPage() {
         </p>
       </header>
 
-      <section className="card">
-        <h2 className="mb-3 font-display text-xl font-semibold">Add a perfume</h2>
-        <ProductForm action={createProductAction} submitLabel="Add perfume" />
-      </section>
-
       {products.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
-          No perfumes yet — add your first.
-        </p>
+        <>
+          <section className="card">
+            <h2 className="mb-3 font-display text-xl font-semibold">Add a perfume</h2>
+            <ProductForm action={createProductAction} submitLabel="Add perfume" />
+          </section>
+          <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">
+            No perfumes yet — add your first.
+          </p>
+        </>
       ) : (
+        <CollapsibleCard title="Add a perfume">
+          <ProductForm action={createProductAction} submitLabel="Add perfume" />
+        </CollapsibleCard>
+      )}
+
+      {products.length > 0 && (
         <SearchScope>
           <SearchBox label="Search perfumes" placeholder="Search name, brand or notes" />
           <div className="space-y-4">

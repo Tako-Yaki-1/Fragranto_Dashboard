@@ -7,7 +7,7 @@ type Search = { query: string; setQuery: (query: string) => void };
 
 const SearchContext = createContext<Search | null>(null);
 
-function useSearch(): Search {
+export function useSearch(): Search {
   const value = useContext(SearchContext);
   if (!value) throw new Error("SearchBox, FilteredItems and NoMatches must sit inside <SearchScope>.");
   return value;

@@ -1,5 +1,6 @@
+import { decantCostCents } from "./calc";
 import { pool, query } from "./db";
-import type { Bucket, Dashboard, ExpenseRow, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
+import type { BestSeller, Bucket, Dashboard, ExpenseRow, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -11,7 +12,7 @@ const PRODUCT_SELECT = `
            json_agg(
              json_build_object(
                'id', v.id, 'sizeMl', v.size_ml, 'kind', v.kind, 'sellCents', v.sell_cents,
-               'costCents', v.cost_cents, 'stock', v.stock, 'archived', v.archived,
+               'costCents', v.cost_cents, 'stock', v.stock, 'volumeMl', v.volume_ml, 'archived', v.archived,
                'createdAt', v.created_at
              ) ORDER BY v.size_ml, v.created_at, v.id
            ) FILTER (WHERE v.id IS NOT NULL),
@@ -74,23 +75,100 @@ export async function addBottle(input: {
   sellCents: number;
   costCents: number;
   stock: number;
+  volumeMl: number;
 }): Promise<void> {
   await query(
-    `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock)
-     VALUES ($1, 0, 'bottle', $2, $3, $4)`,
-    [input.productId, input.sellCents, input.costCents, input.stock],
+    `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock, volume_ml)
+     VALUES ($1, 0, 'bottle', $2, $3, $4, $5)`,
+    [input.productId, input.sellCents, input.costCents, input.stock, input.volumeMl],
   );
 }
 
 export async function updateVariant(
   id: number,
-  input: { sellCents: number; costCents: number },
+  input: { sellCents: number; costCents: number; volumeMl?: number },
 ): Promise<void> {
-  await query("UPDATE variants SET sell_cents = $2, cost_cents = $3 WHERE id = $1", [
-    id,
-    input.sellCents,
-    input.costCents,
-  ]);
+  await query(
+    "UPDATE variants SET sell_cents = $2, cost_cents = $3, volume_ml = COALESCE($4, volume_ml) WHERE id = $1",
+    [id, input.sellCents, input.costCents, input.volumeMl ?? null],
+  );
+}
+
+/**
+ * Pours one full bottle into a single decant size. The bottle's whole cost is split
+ * across the pieces produced; going over the bottle's volume is refused, under is allowed.
+ */
+export async function convertBottle(input: {
+  bottleId: number;
+  sizeMl: number;
+  qty: number;
+  sellCents: number;
+}): Promise<{ ok: true; batchId: number; warning?: string } | { ok: false; error: string }> {
+  const producedMl = input.sizeMl * input.qty;
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query<{
+      product_id: number;
+      cost_cents: number;
+      stock: number;
+      volume_ml: number;
+    }>(
+      `SELECT v.product_id, v.cost_cents, v.stock, v.volume_ml
+       FROM variants v JOIN products p ON p.id = v.product_id
+       WHERE v.id = $1 AND v.kind = 'bottle' AND NOT v.archived AND NOT p.archived
+       FOR UPDATE OF v`,
+      [input.bottleId],
+    );
+    const bottle = rows[0];
+    if (!bottle) {
+      await client.query("ROLLBACK");
+      return { ok: false, error: "That bottle batch is not available to convert." };
+    }
+    if (bottle.stock < 1) {
+      await client.query("ROLLBACK");
+      return { ok: false, error: "That bottle batch is out of stock." };
+    }
+    if (bottle.volume_ml <= 0) {
+      await client.query("ROLLBACK");
+      return { ok: false, error: "Set this bottle's volume before converting it." };
+    }
+    if (producedMl > bottle.volume_ml) {
+      await client.query("ROLLBACK");
+      return {
+        ok: false,
+        error: `That pours ${producedMl} ml from a ${bottle.volume_ml} ml bottle. Lower the quantity or size.`,
+      };
+    }
+
+    await client.query("UPDATE variants SET stock = stock - 1 WHERE id = $1", [input.bottleId]);
+    const inserted = await client.query<{ id: number }>(
+      `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock, volume_ml)
+       VALUES ($1, $2, 'decant', $3, $4, $5, 0) RETURNING id`,
+      [
+        bottle.product_id,
+        input.sizeMl,
+        input.sellCents,
+        decantCostCents(bottle.cost_cents, input.qty),
+        input.qty,
+      ],
+    );
+    await client.query("COMMIT");
+    const batchId = inserted.rows[0].id;
+    if (producedMl < bottle.volume_ml) {
+      return {
+        ok: true,
+        batchId,
+        warning: `Used ${producedMl} of ${bottle.volume_ml} ml; the whole bottle cost still splits across the ${input.qty} piece${input.qty === 1 ? "" : "s"}.`,
+      };
+    }
+    return { ok: true, batchId };
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /** Adds or removes stock; a restock may carry a new cost and sell price. */
@@ -573,18 +651,55 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     units: Number(previousRow.units),
   };
 
-  // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
-  const { rows: lowStock } = await query<LowStock & { total: string }>(
-    `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
-            SUM(v.stock)::int AS stock, COUNT(*) OVER ()::text AS total
-     FROM variants v
-     JOIN products p ON p.id = v.product_id
-     WHERE NOT v.archived AND NOT p.archived
-     GROUP BY p.id, p.name, v.size_ml, v.kind
-     HAVING SUM(v.stock) <= 2
-     ORDER BY stock, p.name, v.size_ml, v.kind`,
+  // Restock list: low stock (2 or fewer on hand), plus anything selling fast enough
+  // that its last-30-day pace leaves 14 days or fewer. Judged per size, not per batch.
+  const { rows: lowStockRows } = await query<{
+    productId: number;
+    productName: string;
+    sizeMl: number;
+    kind: LowStock["kind"];
+    stock: number;
+    sold30: number;
+  }>(
+    `WITH sold AS (
+       SELECT v.product_id, v.kind, v.size_ml, SUM(s.qty)::int AS units
+       FROM sales s
+       JOIN variants v ON v.id = s.variant_id
+       WHERE s.sold_at > $1::timestamptz - interval '30 days'
+         AND s.sold_at <= $1::timestamptz
+       GROUP BY 1, 2, 3
+     ),
+     stock AS (
+       SELECT p.id AS product_id, p.name AS product_name, v.size_ml, v.kind, SUM(v.stock)::int AS stock
+       FROM variants v
+       JOIN products p ON p.id = v.product_id
+       WHERE NOT v.archived AND NOT p.archived
+       GROUP BY p.id, p.name, v.size_ml, v.kind
+     )
+     SELECT stock.product_id AS "productId", stock.product_name AS "productName",
+            stock.size_ml AS "sizeMl", stock.kind, stock.stock,
+            COALESCE(sold.units, 0)::int AS "sold30"
+     FROM stock
+     LEFT JOIN sold
+       ON sold.product_id = stock.product_id AND sold.kind = stock.kind AND sold.size_ml = stock.size_ml
+     WHERE stock.stock <= 2
+        OR (COALESCE(sold.units, 0) > 0 AND stock.stock * 30.0 / sold.units <= 14)`,
+    [now],
   );
-  const lowStockCount = lowStock.length > 0 ? Number(lowStock[0].total) : 0;
+  const lowStock: LowStock[] = lowStockRows
+    .map(({ sold30, ...row }) => ({
+      ...row,
+      daysLeft:
+        sold30 > 0 ? (row.stock === 0 ? 0 : Math.max(1, Math.round((row.stock * 30) / sold30))) : null,
+    }))
+    .sort(
+      (a, b) =>
+        (a.daysLeft ?? Number.POSITIVE_INFINITY) - (b.daysLeft ?? Number.POSITIVE_INFINITY) ||
+        a.stock - b.stock ||
+        a.productName.localeCompare(b.productName) ||
+        a.sizeMl - b.sizeMl ||
+        a.kind.localeCompare(b.kind),
+    );
 
   return {
     buckets,
@@ -594,7 +709,41 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     netProfitCents,
     units,
     previous,
-    lowStock: lowStock.map(({ total: _total, ...item }) => item),
-    lowStockCount,
+    lowStock,
+    lowStockCount: lowStock.length,
   };
+}
+
+/** Top five product sizes by units sold in the last 30 days; ties break by revenue then name. */
+export async function getBestSellers(now: Date = new Date()): Promise<BestSeller[]> {
+  const { rows } = await query<{
+    productId: number;
+    productName: string;
+    kind: BestSeller["kind"];
+    sizeMl: number;
+    units: number;
+    revenueCents: string;
+    grossProfitCents: string;
+  }>(
+    `SELECT p.id AS "productId", p.name AS "productName", v.kind, v.size_ml AS "sizeMl",
+            SUM(s.qty)::int AS units,
+            SUM(s.qty::bigint * s.unit_sell_cents)::text AS "revenueCents",
+            SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents)::text AS "grossProfitCents"
+     FROM sales s
+     JOIN variants v ON v.id = s.variant_id
+     JOIN products p ON p.id = v.product_id
+     WHERE NOT v.archived AND NOT p.archived
+       AND s.sold_at > $1::timestamptz - interval '30 days'
+       AND s.sold_at <= $1::timestamptz
+     GROUP BY p.id, p.name, v.kind, v.size_ml
+     ORDER BY SUM(s.qty) DESC, SUM(s.qty::bigint * s.unit_sell_cents) DESC,
+              p.name ASC, v.size_ml ASC, v.kind ASC
+     LIMIT 5`,
+    [now],
+  );
+  return rows.map((row) => ({
+    ...row,
+    revenueCents: Number(row.revenueCents),
+    grossProfitCents: Number(row.grossProfitCents),
+  }));
 }

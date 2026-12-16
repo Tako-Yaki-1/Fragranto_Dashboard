@@ -1,14 +1,21 @@
 import { addExpenseAction } from "@/app/actions/expenses";
+import { CollapsibleCard } from "@/components/collapsible-card";
 import { ExpenseForm } from "@/components/expense-form";
 import { ExpenseRowItem } from "@/components/expense-row";
 import { requireAuth } from "@/lib/auth";
 import { formatPeso, manilaToday } from "@/lib/calc";
 import { listExpenses } from "@/lib/queries";
 
-export default async function ExpensesPage() {
+export default async function ExpensesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
   await requireAuth();
+  const params = await searchParams;
   const expenses = await listExpenses();
   const total = expenses.reduce((sum, expense) => sum + expense.amountCents, 0);
+  const autoOpen = params.add === "1" || expenses.length === 0;
 
   return (
     <div className="space-y-6">
@@ -21,10 +28,16 @@ export default async function ExpensesPage() {
         </p>
       </header>
 
-      <section className="card">
-        <h2 className="mb-3 font-display text-xl font-semibold">Add an expense</h2>
-        <ExpenseForm action={addExpenseAction} today={manilaToday()} />
-      </section>
+      {autoOpen ? (
+        <section className="card">
+          <h2 className="mb-3 font-display text-xl font-semibold">Add an expense</h2>
+          <ExpenseForm action={addExpenseAction} today={manilaToday()} />
+        </section>
+      ) : (
+        <CollapsibleCard title="Add an expense">
+          <ExpenseForm action={addExpenseAction} today={manilaToday()} />
+        </CollapsibleCard>
+      )}
 
       {expenses.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-8 text-center text-sm text-muted">

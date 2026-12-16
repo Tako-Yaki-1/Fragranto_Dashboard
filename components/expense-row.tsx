@@ -33,7 +33,7 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
       <span className="text-right text-sm font-semibold tabular-nums sm:order-3">
         {formatPeso(expense.amountCents)}
       </span>
-      <span className="col-span-2 min-w-0 truncate text-sm text-muted sm:order-2 sm:flex-1">
+      <span className="col-span-2 min-w-0 break-words text-sm text-muted sm:order-2 sm:flex-1">
         {expense.note ?? "—"}
       </span>
       <div className="col-span-2 ml-auto flex items-center gap-2 sm:order-4">
