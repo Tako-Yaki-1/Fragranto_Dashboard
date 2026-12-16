@@ -27,14 +27,19 @@ export default async function AvailablePage() {
   const pieces = rows.reduce((sum, row) => sum + row.pieces, 0);
   const soldOut = rows.filter((row) => row.soldOut).length;
   const stockBySize = new Map<string, number>();
+  const sellBatchBySize = new Map<string, number>();
   for (const row of rows) {
     for (const size of row.sizes) {
       stockBySize.set(`${row.id}:${size.kind}:${size.sizeMl}`, size.stock);
+      if (size.sellBatchId) {
+        sellBatchBySize.set(`${row.id}:${size.kind}:${size.sizeMl}`, size.sellBatchId);
+      }
     }
   }
   const sellerItems = bestSellers.map((seller) => ({
     ...seller,
     soldOut: (stockBySize.get(`${seller.productId}:${seller.kind}:${seller.sizeMl}`) ?? 0) === 0,
+    sellBatchId: sellBatchBySize.get(`${seller.productId}:${seller.kind}:${seller.sizeMl}`) ?? null,
   }));
 
   const items = rows.map((row) => ({
@@ -107,6 +112,14 @@ export default async function AvailablePage() {
                     >
                       {size.stock === 0 ? "Out of stock" : `${size.stock} in stock`}
                     </span>
+                    {size.sellBatchId && (
+                      <Link
+                        href={`/sold?variant=${size.sellBatchId}`}
+                        className="btn btn-outline !min-h-9 !px-2.5 !text-xs"
+                      >
+                        Sell
+                      </Link>
+                    )}
                   </span>
                 </li>
               ))}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deleteSaleAction, recordSale } from "@/app/actions/sales";
 import { addedText, formatPeso, pesosToCentavos, sizeText } from "@/lib/calc";
+import { pickPrefill } from "@/lib/sold";
 import type { SellableVariant } from "@/lib/types";
 import { useToast } from "./toast";
 
@@ -40,7 +41,15 @@ function AnimatedMoney({ cents, className }: { cents: number; className: string 
   return <span className={className}>{formatPeso(useAnimatedCents(cents))}</span>;
 }
 
-export function SoldForm({ variants, today }: { variants: SellableVariant[]; today: string }) {
+export function SoldForm({
+  variants,
+  today,
+  initialVariantId = null,
+}: {
+  variants: SellableVariant[];
+  today: string;
+  initialVariantId?: number | null;
+}) {
   const [state, formAction, pending] = useActionState(recordSale, {});
   const [submitting, startTransition] = useTransition();
   const toast = useToast();
@@ -63,6 +72,16 @@ export function SoldForm({ variants, today }: { variants: SellableVariant[]; tod
   useEffect(() => {
     if (state.error) errorRef.current?.focus();
   }, [state.error]);
+
+  // A "Sell this" tap lands here preselected: one perfume, one batch, its price.
+  useEffect(() => {
+    const prefill = pickPrefill(variants, initialVariantId);
+    if (!prefill) return;
+    setProductId(String(prefill.productId));
+    setVariantId(String(prefill.variantId));
+    setPrice(prefill.price);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A recorded sale keeps the form open: selection, buyer and date stay, ready for the next one.
   useEffect(() => {

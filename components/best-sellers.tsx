@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { formatPeso, sizeText } from "@/lib/calc";
 import type { BestSeller } from "@/lib/types";
 
-type Item = BestSeller & { soldOut: boolean };
+type Item = BestSeller & { soldOut: boolean; sellBatchId?: number | null };
 
 /** Compact top-five sellers for the Available page; tap a line for profit and margin. */
 export function BestSellers({ items }: { items: Item[] }) {
@@ -85,6 +86,16 @@ export function BestSellers({ items }: { items: Item[] }) {
                         {margin === null ? "—" : `${margin}%`}
                       </dd>
                     </div>
+                    {item.sellBatchId ? (
+                      <div className="col-span-2">
+                        <Link
+                          href={`/sold?variant=${item.sellBatchId}`}
+                          className="btn btn-outline !min-h-9 !px-3 !text-xs"
+                        >
+                          Sell
+                        </Link>
+                      </div>
+                    ) : null}
                   </dl>
                 </details>
               </li>

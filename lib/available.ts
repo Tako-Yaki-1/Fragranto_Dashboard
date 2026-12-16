@@ -8,6 +8,9 @@ export type AvailableSize = {
   /** Cheapest and dearest batch price; equal when every batch shares one price. */
   minSellCents: number;
   maxSellCents: number;
+  /** First active batch with stock — the one a "Sell this" tap preselects. */
+  sellBatchId: number | null;
+  sellBatchSellCents: number | null;
 };
 
 export type AvailableProduct = {
@@ -35,19 +38,26 @@ export function availableRows(products: ProductWithVariants[]): AvailableProduct
       for (const variant of product.variants) {
         if (variant.archived) continue;
         const key = `${variant.kind}:${variant.sizeMl}`;
-        const entry = bySize.get(key);
-        if (entry) {
-          entry.stock += variant.stock;
-          entry.minSellCents = Math.min(entry.minSellCents, variant.sellCents);
-          entry.maxSellCents = Math.max(entry.maxSellCents, variant.sellCents);
-        } else {
-          bySize.set(key, {
+        let entry = bySize.get(key);
+        if (!entry) {
+          entry = {
             kind: variant.kind,
             sizeMl: variant.sizeMl,
-            stock: variant.stock,
+            stock: 0,
             minSellCents: variant.sellCents,
             maxSellCents: variant.sellCents,
-          });
+            sellBatchId: null,
+            sellBatchSellCents: null,
+          };
+          bySize.set(key, entry);
+        }
+        entry.stock += variant.stock;
+        entry.minSellCents = Math.min(entry.minSellCents, variant.sellCents);
+        entry.maxSellCents = Math.max(entry.maxSellCents, variant.sellCents);
+        // Variants arrive oldest first, so the first one with stock wins the prefill.
+        if (entry.sellBatchId === null && variant.stock > 0) {
+          entry.sellBatchId = variant.id;
+          entry.sellBatchSellCents = variant.sellCents;
         }
       }
       const sizes = [...bySize.values()].sort((a, b) => a.sizeMl - b.sizeMl);

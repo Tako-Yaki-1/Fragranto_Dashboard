@@ -46,8 +46,8 @@ test("sizes are summed across batches and keep their price range", () => {
 
   assert.equal(rows.length, 1);
   assert.deepEqual(rows[0].sizes, [
-    { kind: "bottle", sizeMl: 0, stock: 0, minSellCents: 650000, maxSellCents: 650000 },
-    { kind: "decant", sizeMl: 10, stock: 3, minSellCents: 95000, maxSellCents: 100000 },
+    { kind: "bottle", sizeMl: 0, stock: 0, minSellCents: 650000, maxSellCents: 650000, sellBatchId: null, sellBatchSellCents: null },
+    { kind: "decant", sizeMl: 10, stock: 3, minSellCents: 95000, maxSellCents: 100000, sellBatchId: 1, sellBatchSellCents: 95000 },
   ]);
   assert.equal(rows[0].pieces, 3);
   assert.equal(rows[0].soldOut, false);

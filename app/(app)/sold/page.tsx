@@ -4,8 +4,15 @@ import { manilaToday } from "@/lib/calc";
 import { requireAuth } from "@/lib/auth";
 import { listSellableVariants, listUnsizedProductNames } from "@/lib/queries";
 
-export default async function SoldPage() {
+export default async function SoldPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ variant?: string }>;
+}) {
   await requireAuth();
+  const params = await searchParams;
+  const requested = Number(params.variant);
+  const initialVariantId = Number.isInteger(requested) && requested > 0 ? requested : null;
   const [variants, unsized] = await Promise.all([listSellableVariants(), listUnsizedProductNames()]);
   const today = manilaToday();
 
@@ -26,7 +33,7 @@ export default async function SoldPage() {
           </Link>
         </div>
       ) : (
-        <SoldForm variants={variants} today={today} />
+        <SoldForm variants={variants} today={today} initialVariantId={initialVariantId} />
       )}
 
       {unsized.length > 0 && (
