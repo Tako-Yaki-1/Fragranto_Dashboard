@@ -83,8 +83,6 @@ export type LowStock = {
   sizeMl: number;
   kind: VariantKind;
   stock: number;
-  /** Rounded days of stock left at the last-30-day sales pace; null when none sold. */
-  daysLeft: number | null;
 };
 
 export type BestSeller = {

@@ -46,32 +46,29 @@ export default async function DashboardPage({
   const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
   const grossProfitDelta = delta(dash.grossProfitCents, dash.previous.grossProfitCents);
   const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
-  const lowStockItems = dash.lowStock.map((item) => {
-    const reorderSoon = item.stock > 0 && item.daysLeft !== null && item.daysLeft <= 14;
-    return {
-      id: `${item.productId}-${item.kind}-${item.sizeMl}`,
-      node: (
-        <li className="flex items-start justify-between gap-3 py-2">
-          <span className="min-w-0 text-sm">
-            {item.productName}
-            <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
-            {item.daysLeft !== null && item.stock > 0 && (
-              <span className="block text-xs text-muted">
-                ~{item.daysLeft} day{item.daysLeft === 1 ? "" : "s"} left
-              </span>
-            )}
-          </span>
-          <span
-            className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
-              item.stock === 0 || reorderSoon ? "bg-accent-soft text-accent" : "bg-bg text-muted"
-            }`}
-          >
-            {item.stock === 0 ? "Out of stock" : reorderSoon ? "Reorder soon" : `${item.stock} left`}
-          </span>
-        </li>
-      ),
-    };
-  });
+  const lowStockItems = dash.lowStock.map((item) => ({
+    id: `${item.productId}-${item.kind}-${item.sizeMl}`,
+    node: (
+      <li className="flex items-start justify-between gap-3 py-2">
+        <span className="min-w-0 text-sm">
+          {item.productName}
+          <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
+          {item.stock > 0 && (
+            <span className="block text-xs text-muted">
+              {item.stock} left
+            </span>
+          )}
+        </span>
+        <span
+          className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
+            item.stock === 0 ? "bg-accent-soft text-accent" : "border border-line bg-bg text-accent"
+          }`}
+        >
+          {item.stock === 0 ? "Out of stock" : "Reorder soon"}
+        </span>
+      </li>
+    ),
+  }));
 
   return (
     <div className="space-y-6">
@@ -133,7 +130,7 @@ export default async function DashboardPage({
           <StatCard
             label="Restock alerts"
             value={String(dash.lowStockCount)}
-            hint="Low stock or ≤14 days left"
+            hint="Sizes at 2 or fewer"
           />
           <StatCard
             label="Inventory value"

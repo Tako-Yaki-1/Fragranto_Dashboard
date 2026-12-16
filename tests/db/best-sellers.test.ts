@@ -43,55 +43,6 @@ async function productWithSize(
   return { productId, variantId };
 }
 
-test("restock shows 30-day pace days left, reorder soon at 14 days, and the <=2 fallback", async () => {
-  await resetDb();
-  // 10 left, 30 sold in 30 days: 10 days left.
-  await productWithSize("Fast Ten", 10, 10, 30);
-  // 5 left, 5 sold in 30 days: 30 days left, not flagged.
-  await productWithSize("Slow Twenty", 20, 5, 5);
-  // 3 left, 1 sold: 90 days left, not flagged.
-  await productWithSize("Slower Thirty", 30, 3, 1);
-  // 2 left, no sales: fallback low-stock row.
-  await productWithSize("Fallback Forty", 40, 2, 0);
-  // Sold out after recent sales: 0 days left.
-  await productWithSize("Gone Fifty", 50, 0, 10);
-  // One old sale outside the 30-day window does not count as pace.
-  const sixty = await q.createProduct({ name: "Old Sixty", brand: null, notes: null });
-  const sixtyVariant = await q.addVariant({
-    productId: sixty,
-    sizeMl: 60,
-    sellCents: 100000,
-    costCents: 50000,
-    stock: 2,
-  });
-  const sale = await q.createSale({
-    variantId: sixtyVariant,
-    qty: 1,
-    unitSellCents: 100000,
-    extraCostCents: 0,
-    buyerName: null,
-    soldAt: daysAgo(31),
-  });
-  assert.equal(sale.ok, true);
-  // Archived variant is ignored.
-  const archived = await productWithSize("Hidden Seventy", 70, 0, 5);
-  await q.archiveVariant(archived.variantId, true);
-
-  const dash = await q.getDashboard("day", now);
-  assert.deepEqual(
-    dash.lowStock.map((item) => [item.productName, item.sizeMl, item.stock, item.daysLeft]),
-    [
-      ["Gone Fifty", 50, 0, 0],
-      ["Fast Ten", 10, 10, 10],
-      ["Old Sixty", 60, 1, null],
-      ["Fallback Forty", 40, 2, null],
-    ],
-  );
-  assert.equal(dash.lowStockCount, 4);
-
-  await resetDb();
-});
-
 test("best sellers rank top five by 30-day units, break ties by revenue then name, and skip archived/old", async () => {
   await resetDb();
   await productWithSize("Beta", 10, 0, 5, 120000, 60000); // 5 units, ₱6,000 revenue

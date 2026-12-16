@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "test": "node --import tsx --test tests/unit/calc.test.ts tests/unit/session.test.ts tests/unit/rate-limit.test.ts tests/unit/available.test.ts tests/unit/search.test.ts",
-    "test:db": "node --import tsx --test --test-concurrency=1 tests/db/products.test.ts tests/db/sales.test.ts tests/db/dashboard.test.ts tests/db/restock.test.ts tests/db/expenses.test.ts",
+    "test:db": "node --import tsx --test --test-concurrency=1 tests/db/products.test.ts tests/db/sales.test.ts tests/db/dashboard.test.ts tests/db/best-sellers.test.ts tests/db/expenses.test.ts",
     "db:setup": "node scripts/db-setup.mjs",
     "db:backup": "node scripts/db-backup.mjs",
     "seed": "node scripts/seed.mjs"

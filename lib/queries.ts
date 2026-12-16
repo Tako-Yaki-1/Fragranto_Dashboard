@@ -651,55 +651,17 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     units: Number(previousRow.units),
   };
 
-  // Restock list: low stock (2 or fewer on hand), plus anything selling fast enough
-  // that its last-30-day pace leaves 14 days or fewer. Judged per size, not per batch.
-  const { rows: lowStockRows } = await query<{
-    productId: number;
-    productName: string;
-    sizeMl: number;
-    kind: LowStock["kind"];
-    stock: number;
-    sold30: number;
-  }>(
-    `WITH sold AS (
-       SELECT v.product_id, v.kind, v.size_ml, SUM(s.qty)::int AS units
-       FROM sales s
-       JOIN variants v ON v.id = s.variant_id
-       WHERE s.sold_at > $1::timestamptz - interval '30 days'
-         AND s.sold_at <= $1::timestamptz
-       GROUP BY 1, 2, 3
-     ),
-     stock AS (
-       SELECT p.id AS product_id, p.name AS product_name, v.size_ml, v.kind, SUM(v.stock)::int AS stock
-       FROM variants v
-       JOIN products p ON p.id = v.product_id
-       WHERE NOT v.archived AND NOT p.archived
-       GROUP BY p.id, p.name, v.size_ml, v.kind
-     )
-     SELECT stock.product_id AS "productId", stock.product_name AS "productName",
-            stock.size_ml AS "sizeMl", stock.kind, stock.stock,
-            COALESCE(sold.units, 0)::int AS "sold30"
-     FROM stock
-     LEFT JOIN sold
-       ON sold.product_id = stock.product_id AND sold.kind = stock.kind AND sold.size_ml = stock.size_ml
-     WHERE stock.stock <= 2
-        OR (COALESCE(sold.units, 0) > 0 AND stock.stock * 30.0 / sold.units <= 14)`,
-    [now],
+  // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
+  const { rows: lowStock } = await query<LowStock>(
+    `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
+            SUM(v.stock)::int AS stock
+     FROM variants v
+     JOIN products p ON p.id = v.product_id
+     WHERE NOT v.archived AND NOT p.archived
+     GROUP BY p.id, p.name, v.size_ml, v.kind
+     HAVING SUM(v.stock) <= 2
+     ORDER BY stock, p.name, v.size_ml, v.kind`,
   );
-  const lowStock: LowStock[] = lowStockRows
-    .map(({ sold30, ...row }) => ({
-      ...row,
-      daysLeft:
-        sold30 > 0 ? (row.stock === 0 ? 0 : Math.max(1, Math.round((row.stock * 30) / sold30))) : null,
-    }))
-    .sort(
-      (a, b) =>
-        (a.daysLeft ?? Number.POSITIVE_INFINITY) - (b.daysLeft ?? Number.POSITIVE_INFINITY) ||
-        a.stock - b.stock ||
-        a.productName.localeCompare(b.productName) ||
-        a.sizeMl - b.sizeMl ||
-        a.kind.localeCompare(b.kind),
-    );
 
   return {
     buckets,
