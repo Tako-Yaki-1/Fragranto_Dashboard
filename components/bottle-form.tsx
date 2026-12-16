@@ -30,7 +30,7 @@ export function BottleForm({ productId, action }: Props) {
         </label>
         <div className="flex items-end">
           <button type="submit" disabled={pending} className="btn btn-outline w-full">
-            {pending ? "Saving…" : "Set up bottle"}
+            {pending ? "Saving…" : "Add bottle"}
           </button>
         </div>
       </div>

@@ -6,19 +6,25 @@ import type { FormState } from "@/lib/types";
 type Props = {
   productId: number;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
+  /** When set, adds another batch of this size instead of a new size. */
+  sizeMl?: number;
 };
 
-export function VariantForm({ productId, action }: Props) {
+export function VariantForm({ productId, action, sizeMl }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
+  const fixed = sizeMl !== undefined;
 
   return (
     <form action={formAction} className="mt-3 rounded-xl border border-dashed border-line p-3">
       <input type="hidden" name="productId" value={productId} />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <label>
-          <span className="label">Size (ml)</span>
-          <input name="sizeMl" inputMode="numeric" required placeholder="10" className="field" />
-        </label>
+      {fixed && <input type="hidden" name="sizeMl" value={sizeMl} />}
+      <div className={`grid grid-cols-2 gap-2 ${fixed ? "sm:grid-cols-4" : "sm:grid-cols-5"}`}>
+        {!fixed && (
+          <label>
+            <span className="label">Size (ml)</span>
+            <input name="sizeMl" inputMode="numeric" required placeholder="10" className="field" />
+          </label>
+        )}
         <label>
           <span className="label">Sell ₱</span>
           <input name="sell" inputMode="decimal" required placeholder="3500" className="field" />
@@ -33,7 +39,7 @@ export function VariantForm({ productId, action }: Props) {
         </label>
         <div className="flex items-end">
           <button type="submit" disabled={pending} className="btn btn-outline w-full">
-            {pending ? "Adding…" : "Add decant"}
+            {pending ? "Adding…" : fixed ? `Add ${sizeMl} ml batch` : "Add decant"}
           </button>
         </div>
       </div>

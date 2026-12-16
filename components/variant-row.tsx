@@ -11,6 +11,8 @@ import {
 } from "@/app/actions/products";
 import { DeleteButton } from "./delete-button";
 
+const addedFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
+
 export function VariantRow({ variant }: { variant: Variant }) {
   const [stockState, stockAction, stockPending] = useActionState(adjustStockAction, {});
   const [editState, editAction, editPending] = useActionState(updateVariantAction, {});
@@ -25,12 +27,15 @@ export function VariantRow({ variant }: { variant: Variant }) {
           {formatPeso(variant.sellCents)}
           <span className="text-muted"> · cost {formatPeso(variant.costCents)}</span>
         </span>
+        <span className="text-xs text-muted">
+          added {addedFormat.format(new Date(variant.createdAt))}
+        </span>
         <span
           className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-            variant.stock <= 2 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
+            variant.stock === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
           }`}
         >
-          {variant.stock} in stock
+          {variant.stock === 0 ? "Out of stock" : `${variant.stock} in stock`}
         </span>
         {variant.archived && <span className="text-xs font-medium text-muted">Archived</span>}
         <div className="ml-auto flex items-center gap-2">
@@ -46,10 +51,10 @@ export function VariantRow({ variant }: { variant: Variant }) {
             name={sizeText(variant.kind, variant.sizeMl)}
             description={
               variant.kind === "bottle"
-                ? "This removes the full bottle from this perfume. It cannot be undone."
-                : "This removes this decant size from the perfume. It cannot be undone."
+                ? "This removes this bottle batch. It cannot be undone."
+                : `This removes this batch of ${variant.sizeMl} ml. It cannot be undone.`
             }
-            forceLabel="Also delete all sales of this size. This changes my revenue and profit history."
+            forceLabel="Also delete all sales of this batch. This changes my revenue and profit history."
             action={deleteVariantAction}
           />
         </div>

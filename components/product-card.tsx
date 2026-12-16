@@ -14,9 +14,21 @@ import { ProductImage } from "./product-image";
 import { VariantForm } from "./variant-form";
 import { VariantRow } from "./variant-row";
 
+/** Pieces left in these batches, ignoring archived ones. */
+function pieces(rows: ProductWithVariants["variants"]): number {
+  return rows.reduce((sum, variant) => (variant.archived ? sum : sum + variant.stock), 0);
+}
+
+/** "10 ml · 7 in stock"; the count is left off when there are none. */
+function heading(label: string, rows: ProductWithVariants["variants"]): string {
+  const count = pieces(rows);
+  return count === 0 ? label : `${label} · ${count} in stock`;
+}
+
 export function ProductCard({ product }: { product: ProductWithVariants }) {
-  const bottle = product.variants.find((variant) => variant.kind === "bottle");
+  const bottles = product.variants.filter((variant) => variant.kind === "bottle");
   const decants = product.variants.filter((variant) => variant.kind === "decant");
+  const sizes = [...new Set(decants.map((variant) => variant.sizeMl))].sort((a, b) => a - b);
 
   return (
     <article className={`card ${product.archived ? "opacity-70" : ""}`}>
@@ -63,22 +75,35 @@ export function ProductCard({ product }: { product: ProductWithVariants }) {
         </div>
       </div>
 
-      {bottle ? (
-        <ul className="mt-4">
-          <VariantRow variant={bottle} />
-        </ul>
-      ) : (
+      <section className="mt-4">
+        <h3 className="label">{heading("Full bottles", bottles)}</h3>
+        {bottles.length > 0 && (
+          <ul className="mt-2 space-y-2">
+            {bottles.map((variant) => (
+              <VariantRow key={variant.id} variant={variant} />
+            ))}
+          </ul>
+        )}
         <BottleForm productId={product.id} action={addBottleAction} />
-      )}
+      </section>
 
-      {decants.length > 0 ? (
-        <ul className="mt-2 space-y-2">
-          {decants.map((variant) => (
-            <VariantRow key={variant.id} variant={variant} />
-          ))}
-        </ul>
-      ) : (
+      {sizes.length === 0 ? (
         <p className="mt-4 text-sm text-muted">No decants yet.</p>
+      ) : (
+        sizes.map((size) => {
+          const batches = decants.filter((variant) => variant.sizeMl === size);
+          return (
+            <section key={size} className="mt-4">
+              <h3 className="label">{heading(`${size} ml`, batches)}</h3>
+              <ul className="mt-2 space-y-2">
+                {batches.map((variant) => (
+                  <VariantRow key={variant.id} variant={variant} />
+                ))}
+              </ul>
+              <VariantForm productId={product.id} action={addVariantAction} sizeMl={size} />
+            </section>
+          );
+        })
       )}
 
       <VariantForm productId={product.id} action={addVariantAction} />
