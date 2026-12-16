@@ -2,14 +2,58 @@ export default function DashboardLoading() {
   return (
     <div className="space-y-6" role="status">
       <span className="sr-only">Loading dashboard…</span>
-      <div className="skeleton h-9 w-44" aria-hidden />
-      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" aria-hidden>
-        {[0, 1, 2, 3].map((key) => (
-          <div key={key} className="skeleton h-[5.5rem]" />
+      <div className="skeleton h-9 w-44 sm:h-10" aria-hidden />
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5" aria-hidden>
+        {Array.from({ length: 10 }, (_, key) => (
+          <div key={key} className="card">
+            <div className="skeleton h-3 w-24" />
+            <div className="skeleton mt-3 h-7 w-16 xl:h-9" />
+            <div className="skeleton mt-2 h-3 w-28" />
+          </div>
         ))}
       </div>
-      <div className="skeleton h-28" aria-hidden />
-      <div className="skeleton h-[25rem]" aria-hidden />
+
+      <div className="grid gap-6 xl:grid-cols-3 xl:items-start" aria-hidden>
+        <div className="card xl:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="skeleton h-7 w-44" />
+            <div className="skeleton h-10 w-56 rounded-xl" />
+          </div>
+          <div className="skeleton mt-4 h-80" />
+        </div>
+
+        <div className="card">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="skeleton h-7 w-28" />
+            <div className="skeleton h-3 w-20" />
+          </div>
+          <div className="mt-4 space-y-4">
+            {[0, 1].map((key) => (
+              <div key={key} className="flex items-center justify-between gap-3">
+                <div className="skeleton h-4 w-36" />
+                <div className="skeleton h-6 w-16 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="card" aria-hidden>
+        <div className="skeleton h-7 w-56" />
+        <div className="mt-4 space-y-4">
+          {[0, 1].map((key) => (
+            <div key={key} className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <div className="skeleton h-4 w-40" />
+              <div className="space-y-1.5">
+                <div className="skeleton ml-auto h-5 w-20" />
+                <div className="skeleton ml-auto h-3 w-28" />
+              </div>
+              <div className="skeleton h-3 w-64 basis-full" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
