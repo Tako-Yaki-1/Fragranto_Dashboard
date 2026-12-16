@@ -66,6 +66,7 @@ test("day buckets split sales by Manila day and total them", async () => {
   });
 
   assert.equal(dash.revenueCents, 1000000);
+  assert.equal(dash.grossProfitCents, 505000);
   assert.equal(dash.profitCents, 505000);
   assert.equal(dash.units, 4);
 });
@@ -85,6 +86,7 @@ test("expenses lower profit in their own bucket and the total", async () => {
   assert.equal(byLabel.get("2026-03-14")?.profitCents, 123500);
   assert.equal(byLabel.get("2026-03-15")?.profitCents, 230000);
   assert.equal(dash.expensesCents, 26500);
+  assert.equal(dash.grossProfitCents, 125000 + 255000);
   assert.equal(dash.profitCents, 125000 + 255000 - 26500);
 });
 
@@ -116,9 +118,11 @@ test("no sales gives zeroed buckets and totals", async () => {
   assert.equal(dash.buckets.length, 30);
   assert.ok(dash.buckets.every((b) => b.revenueCents === 0 && b.profitCents === 0 && b.units === 0));
   assert.equal(dash.revenueCents, 0);
+  assert.equal(dash.grossProfitCents, 0);
   assert.equal(dash.profitCents, 0);
   assert.equal(dash.expensesCents, 0);
   assert.equal(dash.units, 0);
+  assert.equal(dash.lowStockCount, 0);
 });
 
 test("low stock lists active sizes at or below two, smallest first", async () => {
@@ -143,6 +147,7 @@ test("low stock lists active sizes at or below two, smallest first", async () =>
     { productId, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1 },
     { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
   ]);
+  assert.equal(dash.lowStockCount, 3);
 });
 
 test("a size with several batches is judged on its total stock", async () => {

@@ -258,24 +258,43 @@ export async function listUnsizedProductNames(): Promise<string[]> {
 export async function inventoryCounts(): Promise<{
   perfumes: number;
   available: number;
+  outOfStock: number;
   units: number;
+  inventoryValueCents: number;
 }> {
-  const { rows } = await query<{ perfumes: number; available: number; units: number }>(
+  const { rows } = await query<{
+    perfumes: number;
+    available: number;
+    outOfStock: number;
+    units: number;
+    inventoryValueCents: string;
+  }>(
     `SELECT count(*)::int AS perfumes,
             count(*) FILTER (WHERE EXISTS (
               SELECT 1 FROM variants v
               WHERE v.product_id = p.id AND NOT v.archived AND v.stock > 0
             ))::int AS available,
+            count(*) FILTER (WHERE NOT EXISTS (
+              SELECT 1 FROM variants v
+              WHERE v.product_id = p.id AND NOT v.archived AND v.stock > 0
+            ))::int AS "outOfStock",
             COALESCE((
               SELECT sum(v.stock)
               FROM variants v
               JOIN products ap ON ap.id = v.product_id
               WHERE NOT v.archived AND NOT ap.archived
-            ), 0)::int AS units
+            ), 0)::int AS units,
+            COALESCE((
+              SELECT sum(v.stock::bigint * v.cost_cents)
+              FROM variants v
+              JOIN products ap ON ap.id = v.product_id
+              WHERE NOT v.archived AND NOT ap.archived
+            ), 0)::text AS "inventoryValueCents"
      FROM products p
      WHERE NOT p.archived`,
   );
-  return rows[0];
+  const row = rows[0];
+  return { ...row, inventoryValueCents: Number(row.inventoryValueCents) };
 }
 
 export async function createSale(input: {
@@ -442,6 +461,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   const { rows } = await query<{
     label: string;
     revenueCents: string;
+    grossProfitCents: string;
     profitCents: string;
     expensesCents: string;
     units: string;
@@ -461,6 +481,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      )
      SELECT to_char(b.bucket, 'YYYY-MM-DD') AS label,
             COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)::text AS "revenueCents",
+            COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text AS "grossProfitCents",
             (COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)
               - COALESCE(e.expense_cents, 0))::text AS "profitCents",
             COALESCE(e.expense_cents, 0)::text AS "expensesCents",
@@ -480,14 +501,15 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     units: Number(row.units),
   }));
   const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
+  const grossProfitCents = rows.reduce((sum, row) => sum + Number(row.grossProfitCents), 0);
   const profitCents = buckets.reduce((sum, b) => sum + b.profitCents, 0);
   const expensesCents = rows.reduce((sum, row) => sum + Number(row.expensesCents), 0);
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
   // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
-  const { rows: lowStock } = await query<LowStock>(
+  const { rows: lowStock } = await query<LowStock & { total: string }>(
     `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
-            SUM(v.stock)::int AS stock
+            SUM(v.stock)::int AS stock, COUNT(*) OVER ()::text AS total
      FROM variants v
      JOIN products p ON p.id = v.product_id
      WHERE NOT v.archived AND NOT p.archived
@@ -496,13 +518,16 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      ORDER BY stock, p.name, v.size_ml, v.kind
      LIMIT 20`,
   );
+  const lowStockCount = lowStock.length > 0 ? Number(lowStock[0].total) : 0;
 
   return {
     buckets,
     revenueCents,
+    grossProfitCents,
     profitCents,
     expensesCents,
     units,
-    lowStock,
+    lowStock: lowStock.map(({ total: _total, ...item }) => item),
+    lowStockCount,
   };
 }

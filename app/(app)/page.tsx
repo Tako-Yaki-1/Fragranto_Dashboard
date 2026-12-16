@@ -42,11 +42,16 @@ export default async function DashboardPage({
         else bySize.set(key, { kind: variant.kind, sizeMl: variant.sizeMl, stock: variant.stock });
       }
       const sizes = [...bySize.values()];
+      const valueCents = product.variants.reduce(
+        (sum, variant) => (variant.archived ? sum : sum + variant.stock * variant.costCents),
+        0,
+      );
       return {
         id: product.id,
         name: product.name,
         sizes,
         units: sizes.reduce((sum, size) => sum + size.stock, 0),
+        valueCents,
       };
     });
 
@@ -56,11 +61,23 @@ export default async function DashboardPage({
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Dashboard</h1>
       </header>
 
-      <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <StatCard label="Revenue" value={formatPeso(dash.revenueCents)} hint={hint} />
-        <StatCard label="Profit" value={formatPeso(dash.profitCents)} hint={`${hint} · net of expenses`} />
+      <section aria-label="Summary" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        <StatCard label="Total perfumes" value={String(counts.perfumes)} hint="Current stock" />
+        <StatCard label="Total units sold" value={String(dash.units)} hint={hint} />
+        <StatCard label="Available stock" value={String(counts.units)} hint="Current stock" />
+        <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Current stock" />
         <StatCard
-          label="Expenses"
+          label="Total sales revenue"
+          value={formatPeso(dash.revenueCents)}
+          hint={hint}
+        />
+        <StatCard
+          label="Gross profit"
+          value={formatPeso(dash.grossProfitCents)}
+          hint={`${hint} · before expenses`}
+        />
+        <StatCard
+          label="Operating expenses"
           value={formatPeso(dash.expensesCents)}
           hint={hint}
           action={
@@ -69,7 +86,17 @@ export default async function DashboardPage({
             </Link>
           }
         />
-        <StatCard label="Pieces sold" value={String(dash.units)} hint={hint} />
+        <StatCard
+          label="Net profit (est.)"
+          value={formatPeso(dash.profitCents)}
+          hint={`${hint} · after expenses`}
+        />
+        <StatCard label="Low stock items" value={String(dash.lowStockCount)} hint="Sizes at 2 or fewer" />
+        <StatCard
+          label="Inventory value"
+          value={formatPeso(counts.inventoryValueCents)}
+          hint="Paid for stock on hand"
+        />
       </section>
 
       {/* On a wide screen the chart takes two thirds and the two lists sit beside it. */}
@@ -150,7 +177,7 @@ export default async function DashboardPage({
 
       <section aria-labelledby="stock" className="card">
         <h2 id="stock" className="font-display text-xl font-semibold">
-          Stock by perfume
+          Inventory stock per perfume
         </h2>
         {stockRows.length === 0 ? (
           <p className="mt-3 text-sm text-muted">
@@ -169,8 +196,13 @@ export default async function DashboardPage({
                   {row.sizes.length === 0 ? (
                     <span className="text-sm text-muted">No sizes yet</span>
                   ) : (
-                    <span className="font-display text-lg font-semibold tabular-nums">
-                      {row.units} piece{row.units === 1 ? "" : "s"}
+                    <span className="text-right">
+                      <span className="block font-display text-lg font-semibold tabular-nums">
+                        {row.units} piece{row.units === 1 ? "" : "s"}
+                      </span>
+                      <span className="block text-xs tabular-nums text-muted">
+                        {formatPeso(row.valueCents)} value
+                      </span>
                     </span>
                   )}
                 </div>

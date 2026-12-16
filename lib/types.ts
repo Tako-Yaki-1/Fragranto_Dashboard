@@ -84,8 +84,10 @@ export type LowStock = {
 export type Dashboard = {
   buckets: Bucket[];
   revenueCents: number;
+  grossProfitCents: number;
   profitCents: number;
   expensesCents: number;
   units: number;
   lowStock: LowStock[];
+  lowStockCount: number;
 };

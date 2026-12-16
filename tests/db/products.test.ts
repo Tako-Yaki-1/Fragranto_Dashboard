@@ -148,10 +148,22 @@ test("inventory counts skip archived rows and zero stock", async () => {
   await q.addVariant({ productId: gone, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 9 });
   await q.archiveProduct(gone, true);
 
-  assert.deepEqual(await q.inventoryCounts(), { perfumes: 2, available: 1, units: 3 });
+  assert.deepEqual(await q.inventoryCounts(), {
+    perfumes: 2,
+    available: 1,
+    outOfStock: 1,
+    units: 3,
+    inventoryValueCents: 300000,
+  });
 
   await resetDb();
-  assert.deepEqual(await q.inventoryCounts(), { perfumes: 0, available: 0, units: 0 });
+  assert.deepEqual(await q.inventoryCounts(), {
+    perfumes: 0,
+    available: 0,
+    outOfStock: 0,
+    units: 0,
+    inventoryValueCents: 0,
+  });
 });
 
 test("a second batch of the same size is a new row, oldest first", async () => {

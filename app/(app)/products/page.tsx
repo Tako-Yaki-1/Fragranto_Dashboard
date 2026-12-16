@@ -14,8 +14,8 @@ export default async function ProductsPage() {
       <header>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Products</h1>
         <p className="mt-1 text-sm text-muted">
-          {counts.perfumes} perfume{counts.perfumes === 1 ? "" : "s"} · {counts.available} in
-          stock · {counts.units} piece{counts.units === 1 ? "" : "s"}
+          {counts.perfumes} total perfume{counts.perfumes === 1 ? "" : "s"} · {counts.available} in
+          stock · {counts.outOfStock} out of stock
         </p>
       </header>
 
