@@ -6,9 +6,9 @@ import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
 import { DeleteSaleButton } from "./delete-sale-button";
 
-// The actions column must fit both buttons or it overflows left into the buyer cell.
+// Table from lg (1024px) up; below that rows stack, and the actions column must fit both buttons.
 export const ROW =
-  "sm:grid sm:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] sm:items-center sm:gap-3";
+  "lg:grid lg:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] lg:items-center lg:gap-3";
 const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium" });
 const inputDateFormat = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Manila" });
 
@@ -58,20 +58,20 @@ export function SaleRowItem({
         <span className="text-muted"> · {sizeText(sale.kind, sale.sizeMl)}</span>
       </span>
 
-      <span className="text-sm text-muted sm:text-right sm:text-ink">×{sale.qty}</span>
+      <span className="text-sm text-muted lg:text-right lg:text-ink">×{sale.qty}</span>
 
-      <span className="text-sm font-semibold sm:text-right">{formatPeso(sale.revenueCents)}</span>
+      <span className="text-sm font-semibold lg:text-right">{formatPeso(sale.revenueCents)}</span>
 
       <span
-        className={`text-sm sm:text-right ${sale.profitCents < 0 ? "font-semibold text-accent" : "text-muted sm:text-ink"}`}
+        className={`text-sm lg:text-right ${sale.profitCents < 0 ? "font-semibold text-accent" : "text-muted lg:text-ink"}`}
       >
-        <span className="text-muted sm:hidden">profit </span>
+        <span className="text-muted lg:hidden">profit </span>
         {formatPeso(sale.profitCents)}
       </span>
 
       <span className="min-w-0 truncate text-sm text-muted">{sale.buyerName ?? "—"}</span>
 
-      <div className="ml-auto flex items-center gap-2 sm:ml-0 sm:justify-self-end">
+      <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
         <button
           type="button"
           onClick={() => setEditing((open) => !open)}
@@ -89,7 +89,7 @@ export function SaleRowItem({
       {editing && (
         <form
           onSubmit={handleSubmit}
-          className="mt-3 w-full basis-full rounded-xl border border-dashed border-line p-3 sm:col-span-full"
+          className="mt-3 w-full basis-full rounded-xl border border-dashed border-line p-3 lg:col-span-full"
         >
           <input type="hidden" name="id" value={sale.id} />
           <div className="grid gap-2 sm:grid-cols-3">
