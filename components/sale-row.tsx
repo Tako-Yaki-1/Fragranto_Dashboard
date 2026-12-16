@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { deleteSaleAction, updateSaleAction } from "@/app/actions/sales";
-import { formatPeso, manilaToday, sizeText } from "@/lib/calc";
+import { addedText, formatPeso, manilaToday, sizeText } from "@/lib/calc";
 import type { SaleRow, SellableVariant } from "@/lib/types";
 import { DeleteSaleButton } from "./delete-sale-button";
 
@@ -87,7 +87,8 @@ export function SaleRowItem({
                     value={v.variantId}
                     disabled={v.stock === 0 && v.variantId !== sale.variantId}
                   >
-                    {sizeText(v.kind, v.sizeMl)} — {formatPeso(v.sellCents)} ({v.stock} left)
+                    {sizeText(v.kind, v.sizeMl)} · added {addedText(v.createdAt)} — {formatPeso(v.sellCents)} (
+                    {v.stock} left)
                   </option>
                 ))}
               </select>

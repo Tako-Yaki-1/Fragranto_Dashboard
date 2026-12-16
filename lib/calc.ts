@@ -7,6 +7,13 @@ export function sizeText(kind: VariantKind, sizeMl: number): string {
   return kind === "bottle" ? "full bottle" : `${sizeMl} ml`;
 }
 
+const SHORT_DATE = new Intl.DateTimeFormat("en-PH", { timeZone: MANILA, month: "short", day: "numeric" });
+
+/** Short Manila date for telling stock batches apart, e.g. "16 Dec". */
+export function addedText(createdAt: string): string {
+  return SHORT_DATE.format(new Date(createdAt));
+}
+
 /** Largest amount accepted for one price or cost: 10,000,000 pesos, safely inside Postgres's int range. */
 const MAX_CENTAVOS = 1_000_000_000;
 
