@@ -144,7 +144,52 @@ test("no sales gives zeroed buckets and totals", async () => {
   assert.equal(dash.expensesCents, 0);
   assert.equal(dash.netProfitCents, 0);
   assert.equal(dash.units, 0);
+  assert.deepEqual(dash.previous, {
+    revenueCents: 0,
+    grossProfitCents: 0,
+    expensesCents: 0,
+    netProfitCents: 0,
+    units: 0,
+  });
   assert.equal(dash.lowStockCount, 0);
+});
+
+test("previous period covers the window immediately before the current buckets", async () => {
+  await resetDb();
+  // Day window is 2026-02-14..2026-03-15, so the previous 30 days are 2026-01-15..2026-02-13.
+  await seedSale(new Date("2026-01-15T10:00:00+08:00"), 1);
+  await seedSale(new Date("2026-02-13T23:30:00+08:00"), 2);
+  await seedSale(new Date("2026-02-14T00:10:00+08:00"), 1);
+  await seedSale(new Date("2026-03-15T10:00:00+08:00"), 1);
+  await seedSale(new Date("2026-01-14T10:00:00+08:00"), 1);
+  await q.createExpense({ amountCents: 4000, note: "prior", spentAt: new Date("2026-02-13T09:00:00+08:00") });
+  await q.createExpense({ amountCents: 1000, note: "current", spentAt: new Date("2026-02-14T09:00:00+08:00") });
+
+  const day = await q.getDashboard("day", now);
+  assert.deepEqual(day.previous, {
+    revenueCents: 750000,
+    grossProfitCents: 125000 + 255000,
+    expensesCents: 4000,
+    netProfitCents: 125000 + 255000 - 4000,
+    units: 3,
+  });
+
+  // Week window is 2025-12-22..2026-03-15, so the previous 12 weeks are 2025-09-29..2025-12-15.
+  await resetDb();
+  await seedSale(new Date("2025-09-29T10:00:00+08:00"), 1);
+  await seedSale(new Date("2025-12-15T23:30:00+08:00"), 1);
+  await seedSale(new Date("2025-12-22T00:10:00+08:00"), 1);
+  await seedSale(new Date("2025-09-28T23:30:00+08:00"), 1);
+  await q.createExpense({ amountCents: 3000, note: "prior", spentAt: new Date("2025-12-15T09:00:00+08:00") });
+  await q.createExpense({ amountCents: 5000, note: "outside", spentAt: new Date("2025-09-28T09:00:00+08:00") });
+  const week = await q.getDashboard("week", now);
+  assert.deepEqual(week.previous, {
+    revenueCents: 500000,
+    grossProfitCents: 2 * 125000,
+    expensesCents: 3000,
+    netProfitCents: 2 * 125000 - 3000,
+    units: 2,
+  });
 });
 
 test("low stock lists active sizes at or below two, smallest first", async () => {

@@ -521,6 +521,58 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   const netProfitCents = grossProfitCents - expensesCents;
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
+  // The same number of buckets immediately before the current window.
+  const { rows: previousRows } = await query<{
+    revenueCents: string;
+    grossProfitCents: string;
+    expensesCents: string;
+    units: string;
+  }>(
+    `WITH bounds AS (
+       SELECT date_trunc($2::text, $1::timestamptz AT TIME ZONE 'Asia/Manila') AS end_bucket
+     ),
+     b AS (
+       SELECT generate_series(
+         end_bucket - (2 * $3 - 1) * $4::interval,
+         end_bucket - $3 * $4::interval,
+         $4::interval
+       ) AS bucket
+       FROM bounds
+     ),
+     s AS (
+       SELECT date_trunc($2::text, sold_at AT TIME ZONE 'Asia/Manila') AS bucket,
+              SUM(qty::bigint * unit_sell_cents) AS revenue_cents,
+              SUM(qty::bigint * (unit_sell_cents - unit_cost_cents) - extra_cost_cents) AS gross_profit_cents,
+              SUM(qty) AS units
+       FROM sales
+       GROUP BY 1
+     ),
+     e AS (
+       SELECT date_trunc($2::text, spent_at AT TIME ZONE 'Asia/Manila') AS bucket,
+              SUM(amount_cents) AS expense_cents
+       FROM expenses
+       GROUP BY 1
+     )
+     SELECT COALESCE(SUM(s.revenue_cents), 0)::text AS "revenueCents",
+            COALESCE(SUM(s.gross_profit_cents), 0)::text AS "grossProfitCents",
+            COALESCE(SUM(e.expense_cents), 0)::text AS "expensesCents",
+            COALESCE(SUM(s.units), 0)::text AS units
+     FROM b
+     LEFT JOIN s ON s.bucket = b.bucket
+     LEFT JOIN e ON e.bucket = b.bucket`,
+    [now, spec.unit, spec.count, spec.step],
+  );
+  const previousRow = previousRows[0];
+  const previousGrossProfitCents = Number(previousRow.grossProfitCents);
+  const previousExpensesCents = Number(previousRow.expensesCents);
+  const previous = {
+    revenueCents: Number(previousRow.revenueCents),
+    grossProfitCents: previousGrossProfitCents,
+    expensesCents: previousExpensesCents,
+    netProfitCents: previousGrossProfitCents - previousExpensesCents,
+    units: Number(previousRow.units),
+  };
+
   // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
   const { rows: lowStock } = await query<LowStock & { total: string }>(
     `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
@@ -541,6 +593,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     expensesCents,
     netProfitCents,
     units,
+    previous,
     lowStock: lowStock.map(({ total: _total, ...item }) => item),
     lowStockCount,
   };

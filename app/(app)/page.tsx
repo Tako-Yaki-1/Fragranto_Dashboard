@@ -20,6 +20,19 @@ const HINTS: Record<Range, string> = {
 const VISIBLE_STOCK = 5;
 const VISIBLE_LOW_STOCK = 8;
 
+/** Short direction label comparing the selected range with the window before it. */
+function delta(current: number, previous: number): { text: string; trend: -1 | 0 | 1 } {
+  if (previous === 0) {
+    return { text: current === 0 ? "No activity" : "No prior activity", trend: 0 };
+  }
+  const change = ((current - previous) / Math.abs(previous)) * 100;
+  if (Math.abs(change) < 1) return { text: "Steady vs prior", trend: 0 };
+  return {
+    text: `${change > 0 ? "+" : "−"}${Math.abs(Math.round(change))}% vs prior`,
+    trend: change > 0 ? 1 : -1,
+  };
+}
+
 type StockRow = {
   id: number;
   name: string;
@@ -69,6 +82,11 @@ export default async function DashboardPage({
     listProducts(),
   ]);
   const hint = HINTS[range];
+  const hasChartData = dash.units > 0 || dash.expensesCents > 0;
+  const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
+  const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
+  const netMarginPct =
+    dash.revenueCents === 0 ? null : Math.round((dash.netProfitCents / dash.revenueCents) * 100);
   const stockRows = products
     .filter((product) => !product.archived)
     .map((product) => {
@@ -164,13 +182,60 @@ export default async function DashboardPage({
             </h2>
             <RangeToggle current={range} />
           </div>
+          {hasChartData && (
+            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-line pt-4 sm:grid-cols-3">
+              <div className="min-w-0">
+                <dt className="text-[11px] font-medium tracking-[0.12em] text-muted uppercase">
+                  Revenue
+                </dt>
+                <dd className="mt-1 font-display text-xl font-semibold break-words tabular-nums sm:text-2xl">
+                  {formatPeso(dash.revenueCents)}
+                </dd>
+                <dd
+                  className={`mt-0.5 text-[11px] ${revenueDelta.trend < 0 ? "text-accent" : "text-muted"}`}
+                >
+                  {revenueDelta.text}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[11px] font-medium tracking-[0.12em] text-muted uppercase">
+                  Net profit
+                </dt>
+                <dd
+                  className={`mt-1 font-display text-xl font-semibold break-words tabular-nums sm:text-2xl ${
+                    dash.netProfitCents < 0 ? "text-accent" : ""
+                  }`}
+                >
+                  {formatPeso(dash.netProfitCents)}
+                </dd>
+                <dd
+                  className={`mt-0.5 text-[11px] ${profitDelta.trend < 0 ? "text-accent" : "text-muted"}`}
+                >
+                  {profitDelta.text}
+                </dd>
+              </div>
+              <div className="col-span-2 min-w-0 sm:col-span-1">
+                <dt className="text-[11px] font-medium tracking-[0.12em] text-muted uppercase">
+                  Net margin
+                </dt>
+                <dd
+                  className={`mt-1 font-display text-xl font-semibold tabular-nums sm:text-2xl ${
+                    netMarginPct !== null && netMarginPct < 0 ? "text-accent" : ""
+                  }`}
+                >
+                  {netMarginPct === null ? "—" : `${netMarginPct}%`}
+                </dd>
+                <dd className="mt-0.5 text-[11px] text-muted">Net profit ÷ revenue</dd>
+              </div>
+            </dl>
+          )}
           <div className="mt-4">
-            {dash.units === 0 && dash.expensesCents === 0 ? (
+            {hasChartData ? (
+              <SalesChart data={dash.buckets} range={range} />
+            ) : (
               <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
                 No sales in this range yet.
               </p>
-            ) : (
-              <SalesChart data={dash.buckets} range={range} />
             )}
           </div>
         </section>
