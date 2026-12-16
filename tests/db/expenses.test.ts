@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import test, { before } from "node:test";
+import { resetDb, useTestDb } from "./helper";
+
+useTestDb();
+
+let q: typeof import("../../lib/queries");
+
+before(async () => {
+  q = await import("../../lib/queries");
+});
+
+test("records an expense and lists newest first", async () => {
+  await resetDb();
+  await q.createExpense({
+    amountCents: 1500,
+    note: "BDO transfer fee",
+    spentAt: new Date("2026-03-02T12:00:00+08:00"),
+  });
+  await q.createExpense({
+    amountCents: 25000,
+    note: null,
+    spentAt: new Date("2026-03-05T12:00:00+08:00"),
+  });
+
+  const list = await q.listExpenses();
+  assert.deepEqual(
+    list.map((expense) => [expense.amountCents, expense.note]),
+    [
+      [25000, null],
+      [1500, "BDO transfer fee"],
+    ],
+  );
+  assert.equal(list[1].spentAt, "2026-03-02T04:00:00.000Z");
+});
+
+test("deleting an expense removes it once", async () => {
+  await resetDb();
+  await q.createExpense({ amountCents: 999, note: "gas", spentAt: new Date("2026-03-01T12:00:00+08:00") });
+  const [row] = await q.listExpenses();
+
+  await q.deleteExpense(row.id);
+  assert.equal((await q.listExpenses()).length, 0);
+  await q.deleteExpense(row.id);
+  assert.equal((await q.listExpenses()).length, 0);
+});
+
+test("a zero expense is refused by the database", async () => {
+  await resetDb();
+  await assert.rejects(
+    q.createExpense({ amountCents: 0, note: null, spentAt: new Date("2026-03-01T12:00:00+08:00") }),
+    (error: { code?: string }) => error.code === "23514",
+  );
+});

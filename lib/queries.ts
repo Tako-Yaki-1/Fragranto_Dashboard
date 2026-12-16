@@ -1,5 +1,5 @@
 import { pool, query } from "./db";
-import type { Bucket, Dashboard, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
+import type { Bucket, Dashboard, ExpenseRow, LowStock, ProductWithVariants, Range, SaleRow, SellableVariant } from "./types";
 
 type ProductRow = Omit<ProductWithVariants, "variants"> & { variants: ProductWithVariants["variants"] };
 
@@ -394,6 +394,34 @@ export async function deleteSale(id: number): Promise<void> {
      UPDATE variants v SET stock = v.stock + s.qty FROM s WHERE v.id = s.variant_id`,
     [id],
   );
+}
+
+export async function createExpense(input: {
+  amountCents: number;
+  note: string | null;
+  spentAt: Date;
+}): Promise<number> {
+  const { rows } = await query<{ id: number }>(
+    "INSERT INTO expenses (amount_cents, note, spent_at) VALUES ($1, $2, $3) RETURNING id",
+    [input.amountCents, input.note, input.spentAt],
+  );
+  return rows[0].id;
+}
+
+export async function listExpenses(limit = 100): Promise<ExpenseRow[]> {
+  const { rows } = await query<Omit<ExpenseRow, "spentAt"> & { spentAt: Date }>(
+    `SELECT id, amount_cents AS "amountCents", note, spent_at AS "spentAt"
+     FROM expenses
+     ORDER BY spent_at DESC, id DESC
+     LIMIT $1`,
+    [limit],
+  );
+  return rows.map((row) => ({ ...row, spentAt: row.spentAt.toISOString() }));
+}
+
+/** A second delete changes nothing. */
+export async function deleteExpense(id: number): Promise<void> {
+  await query("DELETE FROM expenses WHERE id = $1", [id]);
 }
 
 // Bucket size per range. Values are code constants, never user input.

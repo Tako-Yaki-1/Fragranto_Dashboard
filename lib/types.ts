@@ -59,6 +59,13 @@ export type SaleRow = {
 
 export type Range = "day" | "week" | "month" | "year";
 
+export type ExpenseRow = {
+  id: number;
+  amountCents: number;
+  note: string | null;
+  spentAt: string;
+};
+
 export type Bucket = {
   label: string;
   revenueCents: number;

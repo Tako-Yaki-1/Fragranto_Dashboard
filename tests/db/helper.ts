@@ -14,5 +14,5 @@ export function useTestDb(): void {
 
 export async function resetDb(): Promise<void> {
   const { query } = await import("../../lib/db");
-  await query("TRUNCATE sales, variants, products RESTART IDENTITY CASCADE");
+  await query("TRUNCATE sales, variants, products, expenses RESTART IDENTITY CASCADE");
 }
