@@ -662,9 +662,14 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   };
 
   // Low stock is judged per size, not per batch: two 1-piece batches are 2 on hand.
+  // batchId is the oldest active batch of that size — the one a quick +1 restock adjusts.
   const { rows: lowStock } = await query<LowStock>(
     `SELECT p.id AS "productId", p.name AS "productName", v.size_ml AS "sizeMl", v.kind,
-            SUM(v.stock)::int AS stock
+            SUM(v.stock)::int AS stock,
+            (SELECT v2.id FROM variants v2
+             WHERE v2.product_id = p.id AND v2.kind = v.kind AND v2.size_ml = v.size_ml
+               AND NOT v2.archived
+             ORDER BY v2.created_at, v2.id LIMIT 1) AS "batchId"
      FROM variants v
      JOIN products p ON p.id = v.product_id
      WHERE NOT v.archived AND NOT p.archived

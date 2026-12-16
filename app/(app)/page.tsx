@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RangeToggle } from "@/components/range-toggle";
+import { RestockPlus } from "@/components/restock-plus";
 import { SalesChart } from "@/components/sales-chart";
 import { StatCard } from "@/components/stat-card";
 import { formatPeso, sizeText } from "@/lib/calc";
@@ -57,19 +58,25 @@ export default async function DashboardPage({
           {item.productName}
           <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
         </span>
-        <span
-          className="shrink-0 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold transition-[color,background-color,border-color] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
-          style={
-            item.stock === 0
-              ? { borderColor: "transparent", backgroundColor: "var(--accent-soft)", color: "var(--accent)" }
-              : {
-                  borderColor: `color-mix(in srgb, var(--accent) ${edge}%, var(--line))`,
-                  backgroundColor: `color-mix(in srgb, var(--accent) ${fill}%, var(--bg))`,
-                  color: `color-mix(in srgb, var(--accent) ${tone}%, var(--muted))`,
-                }
-          }
-        >
-          {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+        <span className="flex shrink-0 items-center gap-2">
+          <span
+            className="whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-semibold transition-[color,background-color,border-color] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
+            style={
+              item.stock === 0
+                ? { borderColor: "transparent", backgroundColor: "var(--accent-soft)", color: "var(--accent)" }
+                : {
+                    borderColor: `color-mix(in srgb, var(--accent) ${edge}%, var(--line))`,
+                    backgroundColor: `color-mix(in srgb, var(--accent) ${fill}%, var(--bg))`,
+                    color: `color-mix(in srgb, var(--accent) ${tone}%, var(--muted))`,
+                  }
+            }
+          >
+            {item.stock === 0 ? "Out of stock" : `${item.stock} left`}
+          </span>
+          <RestockPlus
+            batchId={item.batchId}
+            label={`${item.productName} · ${sizeText(item.kind, item.sizeMl)}`}
+          />
         </span>
       </li>
     );

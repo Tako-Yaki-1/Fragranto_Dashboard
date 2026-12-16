@@ -192,15 +192,15 @@ test("previous period covers the window immediately before the current buckets",
   });
 });
 
-test("low stock lists active sizes at or below two, smallest first", async () => {
+test("low stock lists active sizes at or below two, smallest first, with the first active batch id", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
   const add = (sizeMl: number, stock: number) =>
     q.addVariant({ productId, sizeMl, sellCents: 100000, costCents: 50000, stock });
   await add(10, 3);
-  await add(30, 2);
-  await add(50, 0);
-  await add(100, 1);
+  const id30 = await add(30, 2);
+  const id50 = await add(50, 0);
+  const id100 = await add(100, 1);
   const hidden = await add(200, 1);
   await q.archiveVariant(hidden, true);
 
@@ -210,26 +210,28 @@ test("low stock lists active sizes at or below two, smallest first", async () =>
 
   const dash = await q.getDashboard("day", now);
   assert.deepEqual(dash.lowStock, [
-    { productId, productName: "Noir Oud", sizeMl: 50, kind: "decant", stock: 0 },
-    { productId, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1 },
-    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
+    { productId, productName: "Noir Oud", sizeMl: 50, kind: "decant", stock: 0, batchId: id50 },
+    { productId, productName: "Noir Oud", sizeMl: 100, kind: "decant", stock: 1, batchId: id100 },
+    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2, batchId: id30 },
   ]);
   assert.equal(dash.lowStockCount, 3);
 });
 
-test("a size with several batches is judged on its total stock", async () => {
+test("a size with several batches is judged on its total stock, and batchId is the oldest active batch", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Noir Oud", brand: null, notes: null });
   // 1 + 2 = 3 on hand: not low, however it is split across batches.
   await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 1 });
   await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 2 });
   // 1 + 1 = 2: one low row, not two.
+  const older = await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 50000, stock: 1 });
   await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 50000, stock: 1 });
-  await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 50000, stock: 1 });
+  const archivedBatch = await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 50000, stock: 4 });
+  await q.archiveVariant(archivedBatch, true);
 
   const dash = await q.getDashboard("day", now);
   assert.deepEqual(dash.lowStock, [
-    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2 },
+    { productId, productName: "Noir Oud", sizeMl: 30, kind: "decant", stock: 2, batchId: older },
   ]);
 });
 

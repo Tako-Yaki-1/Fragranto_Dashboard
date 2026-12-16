@@ -51,7 +51,10 @@ export default function DashboardLoading() {
               {Array.from({ length: 8 }, (_, key) => (
                 <div key={key} className="flex items-center justify-between gap-3">
                   <div className="skeleton h-4 w-36" />
-                  <div className="skeleton h-5 w-20 rounded-full" />
+                  <div className="flex items-center gap-2">
+                    <div className="skeleton h-5 w-20 rounded-full" />
+                    <div className="skeleton h-9 w-10 rounded-lg" />
+                  </div>
                 </div>
               ))}
             </div>

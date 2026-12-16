@@ -83,6 +83,8 @@ export type LowStock = {
   sizeMl: number;
   kind: VariantKind;
   stock: number;
+  /** First active batch of this size — the one a quick +1 restock adjusts. */
+  batchId: number;
 };
 
 export type BestSeller = {
