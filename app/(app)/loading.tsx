@@ -14,7 +14,7 @@ export default function DashboardLoading() {
             {section === 0 && <div className="skeleton h-4 w-24" />}
           </div>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
-            {Array.from({ length: 5 }, (_, key) => (
+            {Array.from({ length: section === 0 ? 6 : 5 }, (_, key) => (
               <div key={key} className="card">
                 <div className="skeleton h-3 w-24" />
                 <div className="skeleton mt-3 h-7 w-16 xl:h-9" />

@@ -49,7 +49,9 @@ test("day buckets split sales by Manila day and total them", async () => {
   assert.deepEqual(byLabel.get("2026-03-14"), {
     label: "2026-03-14",
     revenueCents: 250000,
-    grossProfitCents: 125000,
+    cogsCents: 120000,
+    grossProfitCents: 130000,
+    saleCostsCents: 5000,
     expensesCents: 0,
     netProfitCents: 125000,
     units: 1,
@@ -57,7 +59,9 @@ test("day buckets split sales by Manila day and total them", async () => {
   assert.deepEqual(byLabel.get("2026-03-15"), {
     label: "2026-03-15",
     revenueCents: 500000,
-    grossProfitCents: 255000,
+    cogsCents: 240000,
+    grossProfitCents: 260000,
+    saleCostsCents: 5000,
     expensesCents: 0,
     netProfitCents: 255000,
     units: 2,
@@ -65,14 +69,18 @@ test("day buckets split sales by Manila day and total them", async () => {
   assert.deepEqual(byLabel.get("2026-03-01"), {
     label: "2026-03-01",
     revenueCents: 250000,
-    grossProfitCents: 125000,
+    cogsCents: 120000,
+    grossProfitCents: 130000,
+    saleCostsCents: 5000,
     expensesCents: 0,
     netProfitCents: 125000,
     units: 1,
   });
 
   assert.equal(dash.revenueCents, 1000000);
-  assert.equal(dash.grossProfitCents, 505000);
+  assert.equal(dash.cogsCents, 480000);
+  assert.equal(dash.grossProfitCents, 520000);
+  assert.equal(dash.saleCostsCents, 15000);
   assert.equal(dash.expensesCents, 0);
   assert.equal(dash.netProfitCents, 505000);
   assert.equal(dash.units, 4);
@@ -90,17 +98,23 @@ test("expenses lower net profit in their own bucket and the total", async () => 
   const dash = await q.getDashboard("day", now);
   const byLabel = new Map(dash.buckets.map((bucket) => [bucket.label, bucket]));
   assert.equal(byLabel.get("2026-03-14")?.revenueCents, 250000);
-  assert.equal(byLabel.get("2026-03-14")?.grossProfitCents, 125000);
+  assert.equal(byLabel.get("2026-03-14")?.cogsCents, 120000);
+  assert.equal(byLabel.get("2026-03-14")?.grossProfitCents, 130000);
+  assert.equal(byLabel.get("2026-03-14")?.saleCostsCents, 5000);
   assert.equal(byLabel.get("2026-03-14")?.expensesCents, 1500);
   assert.equal(byLabel.get("2026-03-14")?.netProfitCents, 123500);
   assert.equal(byLabel.get("2026-03-15")?.revenueCents, 500000);
-  assert.equal(byLabel.get("2026-03-15")?.grossProfitCents, 255000);
+  assert.equal(byLabel.get("2026-03-15")?.cogsCents, 240000);
+  assert.equal(byLabel.get("2026-03-15")?.grossProfitCents, 260000);
+  assert.equal(byLabel.get("2026-03-15")?.saleCostsCents, 5000);
   assert.equal(byLabel.get("2026-03-15")?.expensesCents, 25000);
   assert.equal(byLabel.get("2026-03-15")?.netProfitCents, 230000);
   assert.equal(dash.revenueCents, 750000);
-  assert.equal(dash.grossProfitCents, 125000 + 255000);
+  assert.equal(dash.cogsCents, 360000);
+  assert.equal(dash.grossProfitCents, 130000 + 260000);
+  assert.equal(dash.saleCostsCents, 10000);
   assert.equal(dash.expensesCents, 26500);
-  assert.equal(dash.netProfitCents, 125000 + 255000 - 26500);
+  assert.equal(dash.netProfitCents, 130000 + 260000 - 10000 - 26500);
 });
 
 test("other ranges use Monday weeks, months and years", async () => {
@@ -133,20 +147,26 @@ test("no sales gives zeroed buckets and totals", async () => {
     dash.buckets.every(
       (b) =>
         b.revenueCents === 0 &&
+        b.cogsCents === 0 &&
         b.grossProfitCents === 0 &&
+        b.saleCostsCents === 0 &&
         b.expensesCents === 0 &&
         b.netProfitCents === 0 &&
         b.units === 0,
     ),
   );
   assert.equal(dash.revenueCents, 0);
+  assert.equal(dash.cogsCents, 0);
   assert.equal(dash.grossProfitCents, 0);
+  assert.equal(dash.saleCostsCents, 0);
   assert.equal(dash.expensesCents, 0);
   assert.equal(dash.netProfitCents, 0);
   assert.equal(dash.units, 0);
   assert.deepEqual(dash.previous, {
     revenueCents: 0,
+    cogsCents: 0,
     grossProfitCents: 0,
+    saleCostsCents: 0,
     expensesCents: 0,
     netProfitCents: 0,
     units: 0,
@@ -168,9 +188,11 @@ test("previous period covers the window immediately before the current buckets",
   const day = await q.getDashboard("day", now);
   assert.deepEqual(day.previous, {
     revenueCents: 750000,
-    grossProfitCents: 125000 + 255000,
+    cogsCents: 360000,
+    grossProfitCents: 130000 + 260000,
+    saleCostsCents: 10000,
     expensesCents: 4000,
-    netProfitCents: 125000 + 255000 - 4000,
+    netProfitCents: 130000 + 260000 - 10000 - 4000,
     units: 3,
   });
 
@@ -185,9 +207,11 @@ test("previous period covers the window immediately before the current buckets",
   const week = await q.getDashboard("week", now);
   assert.deepEqual(week.previous, {
     revenueCents: 500000,
-    grossProfitCents: 2 * 125000,
+    cogsCents: 240000,
+    grossProfitCents: 2 * 130000,
+    saleCostsCents: 10000,
     expensesCents: 3000,
-    netProfitCents: 2 * 125000 - 3000,
+    netProfitCents: 2 * 130000 - 10000 - 3000,
     units: 2,
   });
 });

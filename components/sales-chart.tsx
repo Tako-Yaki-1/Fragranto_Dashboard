@@ -48,7 +48,9 @@ type Point = {
   label: string;
   units: number;
   revenue: number;
+  cogs: number;
   grossProfit: number;
+  saleCosts: number;
   expenses: number;
   profit: number;
 };
@@ -60,8 +62,10 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Tooltip
   if (!active || !point) return null;
   const rows = [
     { label: "Revenue", value: point.revenue },
+    { label: "− COGS", value: point.cogs },
     { label: "Gross profit", value: point.grossProfit },
-    { label: "Expenses", value: point.expenses },
+    { label: "− Sale costs", value: point.saleCosts },
+    { label: "Operating expenses", value: point.expenses },
     { label: "Net profit", value: point.profit },
   ];
   return (
@@ -198,7 +202,9 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
     label: labelFor(bucket.label, range),
     units: bucket.units,
     revenue: bucket.revenueCents / 100,
+    cogs: bucket.cogsCents / 100,
     grossProfit: bucket.grossProfitCents / 100,
+    saleCosts: bucket.saleCostsCents / 100,
     expenses: bucket.expensesCents / 100,
     profit: bucket.netProfitCents / 100,
   }));

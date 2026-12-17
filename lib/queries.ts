@@ -561,6 +561,8 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   const { rows } = await query<{
     label: string;
     revenueCents: string;
+    cogsCents: string;
+    saleCostsCents: string;
     grossProfitCents: string;
     expensesCents: string;
     units: string;
@@ -580,7 +582,9 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      )
      SELECT to_char(b.bucket, 'YYYY-MM-DD') AS label,
             COALESCE(SUM(s.qty::bigint * s.unit_sell_cents), 0)::text AS "revenueCents",
-            COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents), 0)::text AS "grossProfitCents",
+            COALESCE(SUM(s.qty::bigint * s.unit_cost_cents), 0)::text AS "cogsCents",
+            COALESCE(SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents)), 0)::text AS "grossProfitCents",
+            COALESCE(SUM(s.extra_cost_cents), 0)::text AS "saleCostsCents",
             COALESCE(e.expense_cents, 0)::text AS "expensesCents",
             COALESCE(SUM(s.qty), 0)::text AS units
      FROM b
@@ -593,25 +597,32 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
 
   const buckets: Bucket[] = rows.map((row) => {
     const grossProfitCents = Number(row.grossProfitCents);
+    const saleCostsCents = Number(row.saleCostsCents);
     const expensesCents = Number(row.expensesCents);
     return {
       label: row.label,
       revenueCents: Number(row.revenueCents),
+      cogsCents: Number(row.cogsCents),
       grossProfitCents,
+      saleCostsCents,
       expensesCents,
-      netProfitCents: grossProfitCents - expensesCents,
+      netProfitCents: grossProfitCents - saleCostsCents - expensesCents,
       units: Number(row.units),
     };
   });
   const revenueCents = buckets.reduce((sum, b) => sum + b.revenueCents, 0);
+  const cogsCents = buckets.reduce((sum, b) => sum + b.cogsCents, 0);
   const grossProfitCents = buckets.reduce((sum, b) => sum + b.grossProfitCents, 0);
+  const saleCostsCents = buckets.reduce((sum, b) => sum + b.saleCostsCents, 0);
   const expensesCents = buckets.reduce((sum, b) => sum + b.expensesCents, 0);
-  const netProfitCents = grossProfitCents - expensesCents;
+  const netProfitCents = grossProfitCents - saleCostsCents - expensesCents;
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
   // The same number of buckets immediately before the current window.
   const { rows: previousRows } = await query<{
     revenueCents: string;
+    cogsCents: string;
+    saleCostsCents: string;
     grossProfitCents: string;
     expensesCents: string;
     units: string;
@@ -630,7 +641,9 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
      s AS (
        SELECT date_trunc($2::text, sold_at AT TIME ZONE 'Asia/Manila') AS bucket,
               SUM(qty::bigint * unit_sell_cents) AS revenue_cents,
-              SUM(qty::bigint * (unit_sell_cents - unit_cost_cents) - extra_cost_cents) AS gross_profit_cents,
+              SUM(qty::bigint * unit_cost_cents) AS cogs_cents,
+               SUM(qty::bigint * (unit_sell_cents - unit_cost_cents)) AS gross_profit_cents,
+               SUM(extra_cost_cents) AS sale_costs_cents,
               SUM(qty) AS units
        FROM sales
        GROUP BY 1
@@ -642,7 +655,9 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
        GROUP BY 1
      )
      SELECT COALESCE(SUM(s.revenue_cents), 0)::text AS "revenueCents",
-            COALESCE(SUM(s.gross_profit_cents), 0)::text AS "grossProfitCents",
+            COALESCE(SUM(s.cogs_cents), 0)::text AS "cogsCents",
+             COALESCE(SUM(s.gross_profit_cents), 0)::text AS "grossProfitCents",
+             COALESCE(SUM(s.sale_costs_cents), 0)::text AS "saleCostsCents",
             COALESCE(SUM(e.expense_cents), 0)::text AS "expensesCents",
             COALESCE(SUM(s.units), 0)::text AS units
      FROM b
@@ -652,12 +667,15 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   );
   const previousRow = previousRows[0];
   const previousGrossProfitCents = Number(previousRow.grossProfitCents);
+  const previousSaleCostsCents = Number(previousRow.saleCostsCents);
   const previousExpensesCents = Number(previousRow.expensesCents);
   const previous = {
     revenueCents: Number(previousRow.revenueCents),
+    cogsCents: Number(previousRow.cogsCents),
     grossProfitCents: previousGrossProfitCents,
+    saleCostsCents: previousSaleCostsCents,
     expensesCents: previousExpensesCents,
-    netProfitCents: previousGrossProfitCents - previousExpensesCents,
+    netProfitCents: previousGrossProfitCents - previousSaleCostsCents - previousExpensesCents,
     units: Number(previousRow.units),
   };
 
@@ -681,7 +699,9 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   return {
     buckets,
     revenueCents,
+    cogsCents,
     grossProfitCents,
+    saleCostsCents,
     expensesCents,
     netProfitCents,
     units,
@@ -705,7 +725,7 @@ export async function getBestSellers(now: Date = new Date()): Promise<BestSeller
     `SELECT p.id AS "productId", p.name AS "productName", v.kind, v.size_ml AS "sizeMl",
             SUM(s.qty)::int AS units,
             SUM(s.qty::bigint * s.unit_sell_cents)::text AS "revenueCents",
-            SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents) - s.extra_cost_cents)::text AS "grossProfitCents"
+            SUM(s.qty::bigint * (s.unit_sell_cents - s.unit_cost_cents))::text AS "grossProfitCents"
      FROM sales s
      JOIN variants v ON v.id = s.variant_id
      JOIN products p ON p.id = v.product_id
