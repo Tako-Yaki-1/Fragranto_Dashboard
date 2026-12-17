@@ -10,6 +10,7 @@ export function StatCard({
   delta,
   animateCents,
   animateUnits,
+  tone,
   action,
 }: {
   label: string;
@@ -18,6 +19,8 @@ export function StatCard({
   delta?: { text: string; trend: -1 | 0 | 1 };
   animateCents?: number;
   animateUnits?: number;
+  /** "deduction" renders the statement's minus lines one step smaller, so subtotals read heavier. */
+  tone?: "deduction";
   action?: ReactNode;
 }) {
   return (
@@ -26,7 +29,13 @@ export function StatCard({
         <p className="label">{label}</p>
         {action}
       </div>
-      <p className="font-display text-xl font-semibold break-words tabular-nums max-[359px]:text-lg sm:text-2xl xl:text-3xl">
+      <p
+        className={`font-display font-semibold break-words tabular-nums ${
+          tone === "deduction"
+            ? "text-lg text-muted max-[359px]:text-base sm:text-xl xl:text-2xl"
+            : "text-xl max-[359px]:text-lg sm:text-2xl xl:text-3xl"
+        }`}
+      >
         {animateCents !== undefined ? (
           <AnimatedMoney cents={animateCents} />
         ) : animateUnits !== undefined ? (

@@ -44,6 +44,8 @@ export default async function DashboardPage({
   const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
   const grossProfitDelta = delta(dash.grossProfitCents, dash.previous.grossProfitCents);
   const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
+  // COGS = Revenue − Gross profit (stock cost of sold units + their shipping/packaging).
+  const cogsCents = dash.revenueCents - dash.grossProfitCents;
   const lowStockItems = dash.lowStock.map((item) => {
     // Closer to zero, redder: 2 left is lightly tinted, 1 left stronger, 0 solid "Out of stock".
     const tone = item.stock === 0 ? 100 : item.stock === 1 ? 80 : 45;
@@ -94,7 +96,9 @@ export default async function DashboardPage({
             <h2 id="period" className="font-display text-xl font-semibold">
               This period
             </h2>
-            <p className="text-xs text-muted">{hint}</p>
+            <p className="text-xs text-muted">
+              {hint} · {dash.units} unit{dash.units === 1 ? "" : "s"} sold
+            </p>
           </div>
           <Link
             href="/expenses?add=1"
@@ -103,37 +107,40 @@ export default async function DashboardPage({
             + Add expense
           </Link>
         </div>
+        {/* P&L order: Revenue − COGS = Gross profit; − Operating expenses = Net profit. */}
         <div className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           <StatCard
-            label="Total units sold"
-            value={String(dash.units)}
-            hint="Pieces sold"
-            animateUnits={dash.units}
-          />
-          <StatCard
-            label="Total sales revenue"
+            label="Revenue"
             value={formatPeso(dash.revenueCents)}
             hint="Qty × selling price"
             delta={revenueDelta}
             animateCents={dash.revenueCents}
           />
           <StatCard
+            label="− COGS"
+            value={formatPeso(cogsCents)}
+            hint="Stock cost + shipping on sold items"
+            tone="deduction"
+            animateCents={cogsCents}
+          />
+          <StatCard
             label="Gross profit"
             value={formatPeso(dash.grossProfitCents)}
-            hint="Revenue − stock cost & shipping"
+            hint="Revenue − COGS"
             delta={grossProfitDelta}
             animateCents={dash.grossProfitCents}
           />
           <StatCard
-            label="Operating expenses"
+            label="− Operating expenses"
             value={formatPeso(dash.expensesCents)}
             hint="Bills outside sales"
+            tone="deduction"
             animateCents={dash.expensesCents}
           />
           <StatCard
-            label="Net profit (est.)"
+            label="Net profit"
             value={formatPeso(dash.netProfitCents)}
-            hint="Gross profit − expenses"
+            hint="Gross profit − operating expenses"
             delta={profitDelta}
             animateCents={dash.netProfitCents}
           />
