@@ -19,14 +19,14 @@ export function CollapsibleCard({
         >
           +
         </span>
-        <span className="font-display text-xl font-semibold">{title}</span>
+        <span className="font-display text-xl font-semibold transition-colors duration-150 group-hover:text-accent">{title}</span>
         <svg
           aria-hidden
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
           strokeWidth={2}
-          className="ml-auto size-5 shrink-0 text-muted transition-[transform,color] duration-200 ease-[var(--ease-out)] group-open:rotate-180 group-open:text-accent motion-reduce:transition-none"
+          className="ml-auto size-5 shrink-0 text-muted transition-[transform,color] duration-200 ease-[var(--ease-out)] group-hover:text-accent group-open:rotate-180 group-open:text-accent motion-reduce:transition-none"
         >
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

@@ -95,7 +95,7 @@ export default async function DashboardPage({
               This period
             </h2>
             <p className="text-xs text-muted">
-              {hint} · {dash.units} unit{dash.units === 1 ? "" : "s"} sold
+              {hint} · {dash.units} piece{dash.units === 1 ? "" : "s"} sold
             </p>
           </div>
           <Link

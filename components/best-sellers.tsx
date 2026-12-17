@@ -27,7 +27,7 @@ export function BestSellers({ items }: { items: Item[] }) {
             return (
               <li key={`${item.productId}:${item.kind}:${item.sizeMl}`}>
                 <details className="group/bs">
-                  <summary className="flex cursor-pointer list-none items-center gap-3 py-3 [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl py-3 pl-3 pr-1 transition-colors duration-150 hover:bg-bg [&::-webkit-details-marker]:hidden">
                     <span
                       className={`grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${
                         index === 0 ? "bg-accent-soft text-accent" : "bg-bg text-muted"
@@ -35,7 +35,7 @@ export function BestSellers({ items }: { items: Item[] }) {
                     >
                       {index + 1}
                     </span>
-                    <span className="min-w-0 flex-1 text-sm">
+                    <span className="min-w-0 flex-1 text-sm transition-colors duration-150 group-hover/bs:text-accent">
                       {item.productName}
                       <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
                       {item.soldOut && (
