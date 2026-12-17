@@ -7,7 +7,6 @@ export function StatCard({
   label,
   value,
   hint,
-  delta,
   animateCents,
   animateUnits,
   tone,
@@ -16,7 +15,6 @@ export function StatCard({
   label: string;
   value: string;
   hint: string;
-  delta?: { text: string; trend: -1 | 0 | 1 };
   animateCents?: number;
   animateUnits?: number;
   /** "deduction" renders the statement's minus lines one step smaller, so subtotals read heavier. */
@@ -45,11 +43,6 @@ export function StatCard({
         )}
       </p>
       <p className="mt-1 text-xs text-muted">{hint}</p>
-      {delta && (
-        <p className={`mt-0.5 text-[11px] ${delta.trend < 0 ? "text-accent" : "text-muted"}`}>
-          {delta.text}
-        </p>
-      )}
     </div>
   );
 }

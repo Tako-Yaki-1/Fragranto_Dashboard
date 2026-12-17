@@ -17,19 +17,6 @@ const HINTS: Record<Range, string> = {
   year: "Last 5 years",
 };
 
-/** Short direction label comparing the selected range with the window before it. */
-function delta(current: number, previous: number): { text: string; trend: -1 | 0 | 1 } {
-  if (previous === 0) {
-    return { text: current === 0 ? "No activity" : "No prior activity", trend: 0 };
-  }
-  const change = ((current - previous) / Math.abs(previous)) * 100;
-  if (Math.abs(change) < 1) return { text: "Steady vs prior", trend: 0 };
-  return {
-    text: `${change > 0 ? "+" : "−"}${Math.abs(Math.round(change))}% vs prior`,
-    trend: change > 0 ? 1 : -1,
-  };
-}
-
 export default async function DashboardPage({
   searchParams,
 }: {
@@ -41,9 +28,6 @@ export default async function DashboardPage({
   const [dash, counts] = await Promise.all([getDashboard(range), inventoryCounts()]);
   const hint = HINTS[range];
   const hasChartData = dash.units > 0 || dash.expensesCents > 0;
-  const revenueDelta = delta(dash.revenueCents, dash.previous.revenueCents);
-  const grossProfitDelta = delta(dash.grossProfitCents, dash.previous.grossProfitCents);
-  const profitDelta = delta(dash.netProfitCents, dash.previous.netProfitCents);
   const lowStockItems = dash.lowStock.map((item) => {
     // Closer to zero, redder: 2 left is lightly tinted, 1 left stronger, 0 solid "Out of stock".
     const tone = item.stock === 0 ? 100 : item.stock === 1 ? 80 : 45;
@@ -111,7 +95,6 @@ export default async function DashboardPage({
             label="Revenue"
             value={formatPeso(dash.revenueCents)}
             hint="Qty × selling price"
-            delta={revenueDelta}
             animateCents={dash.revenueCents}
           />
           <StatCard
@@ -125,7 +108,6 @@ export default async function DashboardPage({
             label="Gross profit"
             value={formatPeso(dash.grossProfitCents)}
             hint="Revenue − COGS"
-            delta={grossProfitDelta}
             animateCents={dash.grossProfitCents}
           />
           <StatCard
@@ -146,7 +128,6 @@ export default async function DashboardPage({
             label="Net profit"
             value={formatPeso(dash.netProfitCents)}
             hint="Gross profit − sale & operating costs"
-            delta={profitDelta}
             animateCents={dash.netProfitCents}
           />
         </div>
