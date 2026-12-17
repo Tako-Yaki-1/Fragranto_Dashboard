@@ -12,7 +12,9 @@ const PRODUCT_SELECT = `
            json_agg(
              json_build_object(
                'id', v.id, 'sizeMl', v.size_ml, 'kind', v.kind, 'sellCents', v.sell_cents,
-               'costCents', v.cost_cents, 'stock', v.stock, 'volumeMl', v.volume_ml, 'archived', v.archived,
+               'costCents', v.cost_cents, 'stock', v.stock, 'volumeMl', v.volume_ml,
+               'convertedFrom', v.converted_from, 'containerCostCents', v.container_cost_cents,
+               'archived', v.archived,
                'createdAt', v.created_at
              ) ORDER BY v.size_ml, v.created_at, v.id
            ) FILTER (WHERE v.id IS NOT NULL),
@@ -103,6 +105,8 @@ export async function convertBottle(input: {
   sizeMl: number;
   qty: number;
   sellCents: number;
+  /** Empty decant bottle cost per piece, included in the allocated unit cost. */
+  containerCostCents?: number;
 }): Promise<{ ok: true; batchId: number; warning?: string } | { ok: false; error: string }> {
   const producedMl = input.sizeMl * input.qty;
   const client = await pool.connect();
@@ -142,15 +146,20 @@ export async function convertBottle(input: {
     }
 
     await client.query("UPDATE variants SET stock = stock - 1 WHERE id = $1", [input.bottleId]);
+    // Decant unit cost = (whole bottle cost + containers for the produced pieces) / pieces.
+    const containerCostCents = input.containerCostCents ?? 0;
+    const totalConversionCost = bottle.cost_cents + containerCostCents * input.qty;
     const inserted = await client.query<{ id: number }>(
-      `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock, volume_ml)
-       VALUES ($1, $2, 'decant', $3, $4, $5, 0) RETURNING id`,
+      `INSERT INTO variants (product_id, size_ml, kind, sell_cents, cost_cents, stock, volume_ml, converted_from, container_cost_cents)
+       VALUES ($1, $2, 'decant', $3, $4, $5, 0, $6, $7) RETURNING id`,
       [
         bottle.product_id,
         input.sizeMl,
         input.sellCents,
-        decantCostCents(bottle.cost_cents, input.qty),
+        decantCostCents(totalConversionCost, input.qty),
         input.qty,
+        input.bottleId,
+        containerCostCents,
       ],
     );
     await client.query("COMMIT");

@@ -11,6 +11,8 @@ const base = {
   costCents: 60000,
   stock: 1,
   volumeMl: 0,
+  convertedFrom: null,
+  containerCostCents: 0,
   archived: false,
   createdAt: "2026-01-01T00:00:00.000Z",
 };

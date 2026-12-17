@@ -21,6 +21,10 @@ export type Variant = {
   stock: number;
   /** Millilitres in one full bottle; 0 for decants. */
   volumeMl: number;
+  /** The bottle batch this decant was poured from, for conversion history. */
+  convertedFrom: number | null;
+  /** Empty decant bottle cost included in this batch's allocated unit cost. */
+  containerCostCents: number;
   archived: boolean;
   createdAt: string;
 };

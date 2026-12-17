@@ -47,9 +47,12 @@ npm run dev        # http://localhost:3000
   Each purchase is its own batch with its own price, cost and stock, so adding the
   same size again at a new price keeps the old batch intact. Sold-out and archived
   batches collapse behind "Show N older batches". A full bottle can be **Converted**
-  into decants: it consumes one bottle and splits its whole cost across the pieces
-  produced. Adjust stock with the − / + stepper; one photo per perfume; archive
-  instead of deleting anything with sales history.
+  into decants: it consumes one bottle and splits its whole cost — plus the empty
+  decant bottle cost you enter — across the pieces produced. The conversion is
+  recorded on each decant batch (source bottle, container cost, date) and is an
+  inventory transfer only: it never touches revenue or profit. Adjust stock with
+  the − / + stepper; one photo per perfume; archive instead of deleting anything
+  with sales history.
 - **Sold** (`/sold`) — record a sale: perfume, batch, quantity, optional buyer,
   editable unit price, optional shipping/packaging cost, and a sale date (today by
   default, past allowed, future rejected). The form stays open for the next sale and

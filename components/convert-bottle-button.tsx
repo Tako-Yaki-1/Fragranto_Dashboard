@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { decantCostCents, formatPeso } from "@/lib/calc";
+import { decantCostCents, formatPeso, pesosToCentavos } from "@/lib/calc";
 import type { FormState } from "@/lib/types";
 import { useToast } from "./toast";
 
@@ -35,6 +35,7 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
   const [price, setPrice] = useState(
     sellBySize[defaultSize] !== undefined ? (sellBySize[defaultSize] / 100).toFixed(2) : "",
   );
+  const [container, setContainer] = useState("");
 
   useEffect(() => {
     if (state.ok) {
@@ -55,7 +56,10 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
   const producedMl = valid ? sizeNum * qtyNum : 0;
   const over = valid && producedMl > volumeMl;
   const under = valid && producedMl <= volumeMl && producedMl < volumeMl;
-  const perPiece = valid ? decantCostCents(costCents, qtyNum) : 0;
+  const containerCents = pesosToCentavos(container) ?? 0;
+  // Decant unit cost = (whole bottle cost + empty containers for the pieces) / pieces.
+  const perPiece = valid ? decantCostCents(costCents + containerCents * qtyNum, qtyNum) : 0;
+  const totalConversion = valid ? costCents + containerCents * qtyNum : 0;
 
   return (
     <>
@@ -78,7 +82,7 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
 
         <form action={formAction} className="mt-4">
           <input type="hidden" name="bottleId" value={bottleId} />
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <label>
               <span className="label">Size (ml)</span>
               <input
@@ -117,12 +121,30 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
                 className="field"
               />
             </label>
+            <label>
+              <span className="label">Empty decant bottle ₱ (each)</span>
+              <input
+                name="containerCost"
+                inputMode="decimal"
+                value={container}
+                onChange={(event) => setContainer(event.target.value)}
+                placeholder="15"
+                className="field"
+              />
+            </label>
           </div>
 
           <div className="mt-3 rounded-lg bg-bg p-3 text-xs text-muted" aria-live="polite">
             {valid && (
               <p>
                 New batch: {qtyNum} × {sizeNum} ml · cost {formatPeso(perPiece)} each
+                {containerCents > 0 && <> (incl. {formatPeso(containerCents)} container)</>}
+              </p>
+            )}
+            {valid && totalConversion !== costCents && (
+              <p>
+                Total conversion cost: {formatPeso(costCents)} bottle + {formatPeso(containerCents * qtyNum)}{" "}
+                containers = {formatPeso(totalConversion)}
               </p>
             )}
             {over && (

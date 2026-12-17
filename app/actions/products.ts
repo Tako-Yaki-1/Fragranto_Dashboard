@@ -152,7 +152,11 @@ export async function convertBottleAction(_prev: FormState, fd: FormData): Promi
   if (qty === null) return { error: "Quantity must be 1–10000." };
   if (sellCents === null) return { error: "Enter a valid selling price." };
 
-  const result = await convertBottle({ bottleId, sizeMl, qty, sellCents });
+  const containerRaw = String(fd.get("containerCost") ?? "").trim();
+  const containerCostCents = containerRaw === "" ? 0 : pesosToCentavos(containerRaw);
+  if (containerCostCents === null) return { error: "Enter a valid empty decant bottle cost." };
+
+  const result = await convertBottle({ bottleId, sizeMl, qty, sellCents, containerCostCents });
   if (!result.ok) return { error: result.error };
   refresh();
   return { ok: true };

@@ -262,6 +262,83 @@ test("converting a bottle consumes one, splits its whole cost and adds a decant 
   await resetDb();
 });
 
+test("conversion allocates the bottle cost plus container cost across the pieces", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Container Test", brand: null, notes: null });
+  // The prompt's example: ₱2,000 bottle → 10 × 10 ml with ₱15 empty bottles.
+  await q.addBottle({ productId, sellCents: 300000, costCents: 200000, stock: 1, volumeMl: 100 });
+  const [before] = await q.listProducts();
+  const bottle = before.variants.find((v) => v.kind === "bottle")!;
+
+  const result = await q.convertBottle({
+    bottleId: bottle.id,
+    sizeMl: 10,
+    qty: 10,
+    sellCents: 30000,
+    containerCostCents: 1500,
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.ok ? result.warning : "x", undefined);
+
+  const [after] = await q.listProducts();
+  const decant = after.variants.find((v) => v.kind === "decant")!;
+  // (₱2,000 + 10 × ₱15) / 10 = ₱215 per decant.
+  assert.deepEqual(
+    { costCents: decant.costCents, stock: decant.stock, container: decant.containerCostCents, from: decant.convertedFrom },
+    { costCents: 21500, stock: 10, container: 1500, from: bottle.id },
+  );
+  assert.equal(after.variants.find((v) => v.id === bottle.id)?.stock, 0);
+
+  // Pure inventory transfer: no sale, no revenue, no profit.
+  assert.equal((await q.listSales()).length, 0);
+  const dash = await q.getDashboard("day", new Date());
+  assert.equal(dash.revenueCents, 0);
+  assert.equal(dash.netProfitCents, 0);
+
+  // Inventory value: bottle gone (0 × cost), decants carry bottle cost + containers.
+  assert.equal((await q.inventoryCounts()).inventoryValueCents, 10 * 21500);
+
+  await resetDb();
+});
+
+test("selling a converted decant books COGS at its saved unit cost, and history survives cost edits", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Converted Sale", brand: null, notes: null });
+  await q.addBottle({ productId, sellCents: 300000, costCents: 200000, stock: 1, volumeMl: 100 });
+  const bottle = (await q.listProducts())[0].variants.find((v) => v.kind === "bottle")!;
+  await q.convertBottle({ bottleId: bottle.id, sizeMl: 10, qty: 10, sellCents: 30000, containerCostCents: 1500 });
+
+  const soldAt = new Date("2026-03-15T12:00:00+08:00");
+  const sale = await q.createSale({
+    variantId: (await q.listProducts())[0].variants.find((v) => v.kind === "decant")!.id,
+    qty: 1,
+    unitSellCents: 30000,
+    extraCostCents: 0,
+    buyerName: null,
+    soldAt,
+  });
+  assert.equal(sale.ok, true);
+
+  // COGS uses the saved unit cost (₱215), not the bottle's ₱2,000 or a blended figure.
+  const dash = await q.getDashboard("day", soldAt);
+  assert.equal(dash.cogsCents, 21500);
+  assert.equal(dash.grossProfitCents, 30000 - 21500);
+  assert.equal(dash.netProfitCents, 30000 - 21500);
+
+  // Inventory value drops by exactly the sold decant's allocated cost.
+  assert.equal((await q.inventoryCounts()).inventoryValueCents, 9 * 21500);
+
+  // Changing the product's batch costs afterwards leaves recorded sales untouched.
+  await q.updateVariant((await q.listProducts())[0].variants.find((v) => v.kind === "decant")!.id, {
+    sellCents: 30000,
+    costCents: 99900,
+  });
+  const [row] = await q.listSales();
+  assert.equal(row.unitCostCents, 21500);
+
+  await resetDb();
+});
+
 test("zero-cost bottles convert silently and archived rows are refused", async () => {
   await resetDb();
   const productId = await q.createProduct({ name: "Free Sample", brand: null, notes: null });

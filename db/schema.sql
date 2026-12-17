@@ -16,6 +16,8 @@ CREATE TABLE IF NOT EXISTS variants (
   cost_cents  int NOT NULL CHECK (cost_cents >= 0),
   stock       int NOT NULL DEFAULT 0 CHECK (stock >= 0),
   volume_ml   int NOT NULL DEFAULT 0 CHECK (volume_ml >= 0),
+  converted_from       int REFERENCES variants(id) ON DELETE SET NULL,
+  container_cost_cents int NOT NULL DEFAULT 0 CHECK (container_cost_cents >= 0),
   archived    boolean NOT NULL DEFAULT false,
   created_at  timestamptz NOT NULL DEFAULT now()
 );
@@ -67,3 +69,8 @@ UPDATE variants SET kind = 'decant' WHERE kind = 'bottle' AND size_ml > 0;
 -- Full bottles carry their volume for bottle-to-decant conversion; older bottles assume 100 ml.
 ALTER TABLE variants ADD COLUMN IF NOT EXISTS volume_ml int NOT NULL DEFAULT 0;
 UPDATE variants SET volume_ml = 100 WHERE kind = 'bottle' AND volume_ml = 0;
+
+-- Conversion history: which bottle a decant batch was poured from, and the empty
+-- decant container cost included in its allocated unit cost.
+ALTER TABLE variants ADD COLUMN IF NOT EXISTS converted_from int REFERENCES variants(id) ON DELETE SET NULL;
+ALTER TABLE variants ADD COLUMN IF NOT EXISTS container_cost_cents int NOT NULL DEFAULT 0;
