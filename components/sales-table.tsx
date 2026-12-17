@@ -67,7 +67,7 @@ export function SalesTable({
             <span>Perfume</span>
             <span className="text-right">Qty</span>
             <span className="text-right">SRP</span>
-            <span className="text-right">Profit after sale costs</span>
+            <span className="text-right">Markup</span>
             <span>Buyer</span>
             <span />
           </div>
