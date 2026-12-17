@@ -34,7 +34,7 @@ npm run dev        # http://localhost:3000
 ## Screens
 
 - **Dashboard** (`/`) — a profit-and-loss summary for the chosen range in statement
-  order: Revenue → − Cost of goods sold → Gross profit → Capital investment →
+  order: Capital investment → Revenue → − Cost of goods sold → Gross profit →
   − Other operating expenses → Net profit, plus catalogue-and-stock cards (products,
   available stock, out of stock, restock alerts, inventory value) and a
   revenue/profit chart (Day / Week / Month / Year) beside the Restock list with

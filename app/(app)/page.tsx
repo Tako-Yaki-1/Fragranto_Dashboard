@@ -89,8 +89,14 @@ export default async function DashboardPage({
             + Add expense
           </Link>
         </div>
-        {/* P&L order: Revenue − COGS = Gross profit; Capital investment is show-only. Net profit = COGS − other operating expenses (owner's definition). */}
+        {/* Order: Capital investment (show-only) → Revenue − COGS = Gross profit → − Other operating expenses → Net profit = COGS − other operating expenses (owner's definition). */}
         <div className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
+          <StatCard
+            label="Capital investment"
+            value={formatPeso(dash.cogsCents + counts.inventoryValueCents)}
+            hint="COGS + current inventory value"
+            animateCents={dash.cogsCents + counts.inventoryValueCents}
+          />
           <StatCard
             label="Revenue"
             value={formatPeso(dash.revenueCents)}
@@ -109,12 +115,6 @@ export default async function DashboardPage({
             value={formatPeso(dash.grossProfitCents)}
             hint="Revenue − COGS"
             animateCents={dash.grossProfitCents}
-          />
-          <StatCard
-            label="Capital investment"
-            value={formatPeso(dash.cogsCents + counts.inventoryValueCents)}
-            hint="COGS + current inventory value"
-            animateCents={dash.cogsCents + counts.inventoryValueCents}
           />
           <StatCard
             label="− Other operating expenses"
