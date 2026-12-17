@@ -95,92 +95,92 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <ToastProvider>
-    <KeyboardShortcuts />
-    <div className="min-h-dvh bg-bg text-ink transition-theme">
-      <header className="transition-theme sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 xl:max-w-7xl">
-          <Brand compact />
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            {NAV.map((item) => (
+      <KeyboardShortcuts />
+      <div className="min-h-dvh bg-bg text-ink transition-theme">
+        <header className="transition-theme sticky top-0 z-30 border-b border-line bg-bg/80 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 xl:max-w-7xl">
+            <Brand compact />
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+              {NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                  className={`flex h-11 items-center rounded-full px-4 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97] ${
+                    isActive(pathname, item.href)
+                      ? "bg-accent-soft text-accent"
+                      : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
               <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className={`flex h-11 items-center rounded-full px-4 text-sm font-medium transition-[color,background-color,transform] duration-150 active:scale-[0.97] ${
-                  isActive(pathname, item.href)
-                    ? "bg-accent-soft text-accent"
-                    : "text-muted hover:text-ink"
-                }`}
+                href="/sold"
+                className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] lg:inline-flex"
               >
-                {item.label}
+                Sold
               </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Link
-              href="/sold"
-              className="hidden h-11 items-center rounded-full bg-accent px-5 text-sm font-semibold text-on-accent transition-[opacity,transform] duration-150 hover:opacity-90 active:scale-[0.98] lg:inline-flex"
-            >
-              Sold
-            </Link>
-            <form action={logout}>
-              <button
-                type="submit"
-                aria-label="Log out"
-                className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-[color,border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-95"
-              >
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-                  <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            </form>
+              <form action={logout}>
+                <button
+                  type="submit"
+                  aria-label="Log out"
+                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-surface text-muted transition-[color,border-color,transform] duration-150 hover:border-accent hover:text-accent active:scale-95"
+                >
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </form>
+            </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 lg:pb-16 xl:max-w-7xl">
-        {children}
-      </main>
+        <main className="mx-auto max-w-5xl px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 lg:pb-16 xl:max-w-7xl">
+          {children}
+        </main>
 
-      <nav
-        aria-label="Mobile"
-        className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        {NAV.slice(0, 2).map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={mobileLink(isActive(pathname, item.href))}
-          >
-            <Icon name={ICONS[item.href]} />
-            {item.label}
-          </Link>
-        ))}
-        <Link
-          href="/sold"
-          className="flex min-h-14 flex-col items-center justify-center"
-          aria-label="Record a sale"
+        <nav
+          aria-label="Mobile"
+          className="transition-theme fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
+          style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
-          <span className="grid size-14 max-[359px]:size-12 -translate-y-3 place-items-center rounded-full bg-accent text-on-accent shadow-lg transition-transform duration-150 active:scale-95">
-            <Icon name="tag" />
-          </span>
-        </Link>
-        {NAV.slice(2).map((item) => (
+          {NAV.slice(0, 2).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              className={mobileLink(isActive(pathname, item.href))}
+            >
+              <Icon name={ICONS[item.href]} />
+              {item.label}
+            </Link>
+          ))}
           <Link
-            key={item.href}
-            href={item.href}
-            aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            className={mobileLink(isActive(pathname, item.href))}
+            href="/sold"
+            className="flex min-h-14 flex-col items-center justify-center"
+            aria-label="Record a sale"
           >
-            <Icon name={ICONS[item.href]} />
-            {item.label}
+            <span className="grid size-14 max-[359px]:size-12 -translate-y-3 place-items-center rounded-full bg-accent text-on-accent shadow-lg transition-transform duration-150 active:scale-95">
+              <Icon name="tag" />
+            </span>
           </Link>
-        ))}
-      </nav>
-    </div>
+          {NAV.slice(2).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
+              className={mobileLink(isActive(pathname, item.href))}
+            >
+              <Icon name={ICONS[item.href]} />
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
     </ToastProvider>
   );
 }

@@ -54,7 +54,7 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
         <DeleteButton
           id={expense.id}
           name={`${formatPeso(expense.amountCents)}${expense.note ? ` — ${expense.note}` : ""}`}
-          description="This removes the expense from your totals. It cannot be undone."
+          description="This removes the expense from your totals. You can undo for a few seconds."
           action={deleteExpenseAction}
           onSuccess={() => {
             const fd = new FormData();

@@ -65,8 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={{ show }}>
       <div
         aria-live="polite"
-        className="toast-region pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4"
-        style={{ bottom: "calc(5.25rem + env(safe-area-inset-bottom))" }}
+        className="toast-region pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-6"
       >
         {toast && (
           <div

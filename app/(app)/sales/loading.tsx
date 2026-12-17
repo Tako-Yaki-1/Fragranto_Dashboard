@@ -16,8 +16,12 @@ export default function SalesLoading() {
 
       <div className="card !p-0 overflow-x-auto" aria-hidden>
         <div className="lg:min-w-[46rem]">
-          <div className="hidden border-b border-line px-4 py-2 lg:grid lg:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] lg:items-center lg:gap-3">
-            <div className="skeleton h-3 w-16" />
+          <div
+            className={`hidden border-b border-line px-4 py-2 lg:grid lg:grid-cols-[7rem_1fr_3rem_7rem_7rem_8.5rem_8rem] lg:items-center lg:gap-3`}
+          >
+            {["w-12", "w-32", "w-4", "w-14", "w-14", "w-16", "w-10"].map((w, key) => (
+              <div key={key} className={`skeleton h-3 ${w}`} />
+            ))}
           </div>
           <div className="divide-y divide-line">
             {[0, 1, 2, 3, 4].map((key) => (

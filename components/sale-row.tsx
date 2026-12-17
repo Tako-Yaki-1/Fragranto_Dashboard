@@ -102,7 +102,7 @@ export function SaleRowItem({
         <DeleteButton
           id={sale.id}
           name={`${sale.productName} · ${sizeText(sale.kind, sale.sizeMl)}`}
-          description="This removes the sale and returns its stock. It cannot be undone."
+          description="This removes the sale and returns its stock. You can undo for a few seconds."
           action={deleteSaleAction}
           onSuccess={() => {
             toast.show({

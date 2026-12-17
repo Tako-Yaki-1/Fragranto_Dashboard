@@ -14,12 +14,18 @@ export default function AvailableLoading() {
         </div>
         <div className="mt-2 space-y-3">
           {[0, 1, 2].map((key) => (
-            <div key={key} className="flex items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="skeleton size-7 shrink-0 rounded-full" />
-                <div className="skeleton h-4 w-40 max-w-full" />
+            <div key={key} className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
+                <div className="skeleton mt-0.5 size-7 shrink-0 rounded-full" />
+                <div className="min-w-0">
+                  <div className="skeleton h-4 w-40 max-w-full" />
+                  <div className="skeleton mt-1.5 h-3 w-24" />
+                </div>
               </div>
-              <div className="skeleton h-9 w-20 shrink-0 rounded-lg" />
+              <div className="shrink-0 text-right">
+                <div className="skeleton h-4 w-16 rounded" />
+                <div className="skeleton mt-1.5 ml-auto h-3 w-14" />
+              </div>
             </div>
           ))}
         </div>

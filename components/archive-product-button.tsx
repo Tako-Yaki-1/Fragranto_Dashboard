@@ -22,7 +22,7 @@ export function ArchiveProductButton({
       const result = await action(prev, fd);
       if (result.ok && String(fd.get("archived")) === "true") {
         toast.show({
-          id: "archive-product",
+          id: `archive-product-${id}`,
           message: "Archived",
           undoLabel: "Undo",
           undo: () => {

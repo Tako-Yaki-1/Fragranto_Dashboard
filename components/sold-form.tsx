@@ -49,7 +49,6 @@ export function SoldForm({
     setProductId(String(prefill.productId));
     setVariantId(String(prefill.variantId));
     setPrice(prefill.price);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // A recorded sale keeps the form open: selection, buyer and date stay, ready for the next one.
@@ -70,7 +69,6 @@ export function SoldForm({
         });
       },
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   const unitCents = pesosToCentavos(price) ?? 0;

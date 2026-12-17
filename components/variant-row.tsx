@@ -68,7 +68,7 @@ export function VariantRow({
               },
         );
       } else if (result.error) {
-        toast.show({ message: result.error });
+        // The Manage fold shows the same message inline, right where the form is.
       }
       return result;
     },
@@ -105,7 +105,6 @@ export function VariantRow({
   // An edit is deliberate, so it only gets a plain confirmation.
   useEffect(() => {
     if (editState.ok) toast.show({ message: "Saved" });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editState]);
   const isBottle = variant.kind === "bottle";
   const canConvert = isBottle && !variant.archived && !productArchived && variant.stock >= 1;

@@ -9,6 +9,8 @@ export function KeyboardShortcuts() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      // Inside an open confirm dialog the keys belong to the dialog, not the page.
+      if (document.querySelector("dialog[open]")) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target;
       const typing =

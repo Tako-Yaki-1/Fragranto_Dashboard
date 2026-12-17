@@ -41,7 +41,6 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
       toast.show({ message: "Converted" });
       dialog.current?.close();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
   function pickSize(value: string) {

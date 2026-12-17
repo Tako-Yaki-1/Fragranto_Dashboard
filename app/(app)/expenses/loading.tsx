@@ -15,11 +15,17 @@ export default function ExpensesLoading() {
 
       <ul className="card divide-y divide-line" aria-hidden>
         {[0, 1, 2].map((key) => (
-          <li key={key} className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
+          <li
+            key={key}
+            className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0 sm:flex sm:flex-wrap sm:gap-3"
+          >
             <div className="skeleton h-4 w-24" />
-            <div className="skeleton h-4 min-w-0 flex-1" />
             <div className="skeleton h-4 w-16" />
-            <div className="ml-auto flex gap-2">
+            <div className="col-span-2 min-w-0 sm:order-2 sm:flex-1">
+              <div className="skeleton h-4 min-w-0 flex-1" />
+              <div className="skeleton mt-1.5 h-4 w-2/3" />
+            </div>
+            <div className="col-span-2 ml-auto flex gap-2 sm:order-4">
               <div className="skeleton h-11 w-14 rounded-lg" />
               <div className="skeleton h-11 w-16 rounded-lg" />
             </div>
