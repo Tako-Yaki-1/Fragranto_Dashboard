@@ -94,7 +94,7 @@ export function ExpenseRowItem({ expense }: { expense: ExpenseRow }) {
               />
             </label>
             <label>
-              <span className="label">What for (optional)</span>
+              <span className="label">Description (optional)</span>
               <input
                 name="note"
                 maxLength={80}

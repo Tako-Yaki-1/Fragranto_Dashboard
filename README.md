@@ -1,8 +1,8 @@
 # Fragranto
 
-A private stock-and-sales dashboard for a one-person perfume business: catalog with
-full bottles and decant sizes, per-batch stock and price, a Sold button, expenses, and
-revenue/profit charts by day, week, month and year.
+A private stock-and-sales dashboard for a one-person perfume business: a catalogue of
+full bottles and decant sizes, per-batch stock and pricing, bottle-to-decant conversion,
+one-tap selling, expenses, and a standard profit-and-loss dashboard.
 
 ## Prerequisites
 
@@ -33,32 +33,60 @@ npm run dev        # http://localhost:3000
 
 ## Screens
 
-- **Dashboard** (`/`) — revenue, profit, expenses and units for the chosen range, a
-  revenue/profit chart (Day / Week / Month / Year), and the low-stock list (stock ≤ 2
-  per size). Profit is net of recorded expenses.
-- **Products** (`/products`) — perfumes, their full bottles and their decant sizes. Each
-  purchase is its own batch with its own price, cost and stock, so adding the same size
-  again at a new price keeps the old batch intact. Adjust stock with + / −; add one photo
-  per perfume; archive a perfume or batch instead of deleting it.
-- **Sold** (`/sold`) — record a sale: perfume, batch, quantity, optional buyer, editable
-  unit price, optional shipping/packaging cost, and a sale date (today by default, past
-  allowed, future rejected). Stock drops and the sale appears everywhere at once.
-- **Sales** (`/sales`) — history, newest first. Edit a sale (buyer and shipping are
-  optional), or delete it to put its quantity back into stock.
-- **Expenses** (`/expenses`) — bank fees, transport, packaging and anything else spent
-  outside a sale. Expenses lower profit for the dashboard range; delete one to remove it.
+- **Dashboard** (`/`) — a profit-and-loss summary for the chosen range in statement
+  order: Revenue → − Cost of goods sold → Gross profit → − Sale costs →
+  − Operating expenses → Net profit, plus catalogue-and-stock cards (products,
+  available stock, out of stock, restock alerts, inventory value) and a
+  revenue/profit chart (Day / Week / Month / Year) beside the Restock list with
+  one-tap +1 restock. Every row also shows how it changed versus the previous period.
+- **Available** (`/available`) — what can be sold right now, one line per size with
+  price and stock, plus a Best sellers card for the last 30 days (tap a row for its
+  gross profit and margin). "Sell" on any size opens the Sold form preselected.
+- **Products** (`/products`) — perfumes, their full bottles and their decant sizes.
+  Each purchase is its own batch with its own price, cost and stock, so adding the
+  same size again at a new price keeps the old batch intact. Sold-out and archived
+  batches collapse behind "Show N older batches". A full bottle can be **Converted**
+  into decants: it consumes one bottle and splits its whole cost across the pieces
+  produced. Adjust stock with the − / + stepper; one photo per perfume; archive
+  instead of deleting anything with sales history.
+- **Sold** (`/sold`) — record a sale: perfume, batch, quantity, optional buyer,
+  editable unit price, optional shipping/packaging cost, and a sale date (today by
+  default, past allowed, future rejected). The form stays open for the next sale and
+  every recording can be undone for a few seconds. "Sell this" taps from Available
+  land here preselected.
+- **Sales** (`/sales`) — history, newest first, with a live totals bar that follows
+  the search box. Edit a sale (buyer and shipping are optional), or delete it to put
+  its quantity back into stock — also undoable for a few seconds.
+- **Expenses** (`/expenses`) — costs not already entered on a sale (bank fees,
+  transport, supplies). Delete is undoable for a few seconds.
 
-Money is shown in Philippine pesos and all dates group by Asia/Manila days.
+## Formulas
+
+- **Revenue** = Σ qty × selling price
+- **Cost of goods sold (COGS)** = Σ qty × unit cost — the inventory cost of what was sold
+- **Gross profit** = Revenue − COGS
+- **Sale costs** = Σ shipping/packaging paid on those sales
+- **Operating expenses** = the expenses ledger (bank fees, transport, supplies)
+- **Net profit** = Gross profit − Sale costs − Operating expenses
+- **Inventory value** = Σ stock × unit cost for active batches
+
+Each sale snapshots its own unit cost at sell time, so profit history stays correct
+even when the same size is later bought at different prices. Money is shown in
+Philippine pesos and all dates group by Asia/Manila days.
 
 Photos are downscaled in the browser and stored in Postgres, so `npm run db:backup`
 includes them and nothing extra needs to be uploaded when you deploy. After pulling a
 change that adds tables, run `npm run db:setup` once; it is safe to re-run.
 
-## Phone access
+## Phone access and install
 
 Run `ipconfig` and note the IPv4 address of the laptop, then open
 `http://<ip>:3000` on the phone (same Wi-Fi). Allow the Windows firewall prompt the
 first time. The layout is responsive; the Sold button sits in the bottom bar.
+
+The site is an installable PWA: on the phone, open the browser menu and choose
+"Install app" / "Add to Home Screen" — it then opens fullscreen with the Fragranto
+icon. Pages still need internet.
 
 ## Theme
 
@@ -86,7 +114,7 @@ Point `DATABASE_URL` at `fragranto_restore` to inspect it, then drop it again.
 ## Tests
 
 ```bash
-npm test           # unit tests: money, Manila dates, session signing
+npm test           # unit tests: money, Manila dates, sessions, availability, search
 npm run test:db    # database tests against fragranto_test (needs the db container)
 ```
 

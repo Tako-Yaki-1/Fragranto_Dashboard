@@ -40,7 +40,7 @@ export function BestSellers({ items }: { items: Item[] }) {
                       <span className="text-muted"> · {sizeText(item.kind, item.sizeMl)}</span>
                       {item.soldOut && (
                         <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-                          Sold out
+                          Out of stock
                         </span>
                       )}
                     </span>

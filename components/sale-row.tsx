@@ -185,7 +185,7 @@ export function SaleRowItem({
               />
             </label>
             <label>
-              <span className="label">Cost ₱</span>
+              <span className="label">Cost per piece ₱</span>
               <input
                 key={picked}
                 name="unitCost"

@@ -133,7 +133,7 @@ export function ConvertBottleButton({ bottleId, volumeMl, costCents, action, sel
             {under && (
               <p className="mt-1 text-ink">
                 Uses {producedMl} of {volumeMl} ml; the whole bottle cost still splits across the{" "}
-                {qtyNum} unit{qtyNum === 1 ? "" : "s"}.
+                {qtyNum} piece{qtyNum === 1 ? "" : "s"}.
               </p>
             )}
             {valid && producedMl === volumeMl && <p className="mt-1">Uses all {volumeMl} ml.</p>}

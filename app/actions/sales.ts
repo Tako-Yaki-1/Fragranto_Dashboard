@@ -21,7 +21,7 @@ export async function recordSale(_prev: FormState, fd: FormData): Promise<FormSt
 
   if (!variantId) return { error: "Choose a perfume and size." };
   if (!qty) return { error: "Quantity must be 1–100." };
-  if (unitSellCents === null) return { error: "Enter a valid amount." };
+  if (unitSellCents === null) return { error: "Enter a valid selling price." };
   if (extraCostCents === null) return { error: "Enter a valid shipping or packaging cost." };
   if (buyer.length > 80) return { error: "Buyer name must be 80 characters or fewer." };
   if (!soldAt) return { error: "That date is in the future or invalid." };

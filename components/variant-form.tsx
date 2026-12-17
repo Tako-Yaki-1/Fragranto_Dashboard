@@ -31,11 +31,11 @@ export function VariantForm({ productId, action, sizeMl }: Props) {
           )}
           <label>
             <span className="label">Sell ₱</span>
-            <input name="sell" inputMode="decimal" required placeholder="3500" className="field" />
+            <input name="sell" inputMode="decimal" required placeholder="250" className="field" />
           </label>
           <label>
-            <span className="label">Cost ₱</span>
-            <input name="cost" inputMode="decimal" required placeholder="2400" className="field" />
+            <span className="label">Cost per piece ₱</span>
+            <input name="cost" inputMode="decimal" required placeholder="150" className="field" />
           </label>
           <label>
             <span className="label">Stock</span>

@@ -28,7 +28,7 @@ export function RestockPlus({ batchId, label }: { batchId: number; label: string
       reset.current = window.setTimeout(() => (delta.current = 0), 6500);
       toast.show({
         id: `restock-${batchId}`,
-        message: `+${total} unit${total === 1 ? "" : "s"}`,
+        message: `+${total} piece${total === 1 ? "" : "s"}`,
         undoLabel: "Undo",
         undo: () => {
           const revert = delta.current;
@@ -49,7 +49,7 @@ export function RestockPlus({ batchId, label }: { batchId: number; label: string
     <button
       type="button"
       disabled={pending || undoing}
-      aria-label={`Restock 1 unit of ${label}`}
+      aria-label={`Restock 1 piece of ${label}`}
       className="btn btn-outline !min-h-9 !px-2.5 !text-xs"
       onClick={() => startUndo(() => action(fields(batchId, 1, "in")))}
     >

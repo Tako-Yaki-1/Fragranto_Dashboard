@@ -32,7 +32,7 @@ export function LoginForm() {
         disabled={pending}
         className="btn btn-primary !h-12 w-full !text-sm"
       >
-        {pending ? "Checking…" : "Enter"}
+        {pending ? "Checking…" : "Log in"}
       </button>
     </form>
   );

@@ -18,7 +18,7 @@ export function ExpenseForm({ action, today }: Props) {
         <input name="amount" inputMode="decimal" required placeholder="0.00" className="field" />
       </label>
       <label>
-        <span className="label">What for (optional)</span>
+        <span className="label">Description (optional)</span>
         <input name="note" maxLength={80} placeholder="BDO transfer fee" className="field" />
       </label>
       <label>

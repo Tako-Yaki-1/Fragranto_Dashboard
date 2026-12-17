@@ -16,7 +16,7 @@ export async function addExpenseAction(_prev: FormState, fd: FormData): Promise<
   const spentAt = manilaDateToTimestamp(String(fd.get("spentDate") ?? ""));
 
   if (amountCents === null || amountCents === 0) return { error: "Enter an amount above zero." };
-  if (note === undefined) return { error: "What for must be 80 characters or fewer." };
+  if (note === undefined) return { error: "Description must be 80 characters or fewer." };
   if (!spentAt) return { error: "That date is in the future or invalid." };
 
   await createExpense({ amountCents, note, spentAt });
@@ -34,7 +34,7 @@ export async function updateExpenseAction(_prev: FormState, fd: FormData): Promi
 
   if (!id) return { error: "Invalid expense." };
   if (amountCents === null || amountCents === 0) return { error: "Enter an amount above zero." };
-  if (note === undefined) return { error: "What for must be 80 characters or fewer." };
+  if (note === undefined) return { error: "Description must be 80 characters or fewer." };
   if (!spentAt) return { error: "That date is in the future or invalid." };
 
   await updateExpense(id, { amountCents, note, spentAt });
@@ -61,7 +61,7 @@ export async function recreateExpenseAction(_prev: FormState, fd: FormData): Pro
   const spentAt = manilaDateToTimestamp(String(fd.get("spentDate") ?? ""));
 
   if (amountCents === null || amountCents === 0) return { error: "Enter an amount above zero." };
-  if (note === undefined) return { error: "What for must be 80 characters or fewer." };
+  if (note === undefined) return { error: "Description must be 80 characters or fewer." };
   if (!spentAt) return { error: "That date is in the future or invalid." };
 
   await createExpense({ amountCents, note, spentAt });

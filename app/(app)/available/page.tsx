@@ -75,11 +75,11 @@ export default async function AvailablePage() {
                 <span className="flex shrink-0 items-center gap-2">
                   {row.soldOut ? (
                     <span className="whitespace-nowrap rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-                      Sold out
+                      Out of stock
                     </span>
                   ) : (
                     <span className="whitespace-nowrap text-xs tabular-nums text-muted">
-                      {row.pieces} unit{row.pieces === 1 ? "" : "s"}
+                      {row.pieces} piece{row.pieces === 1 ? "" : "s"}
                     </span>
                   )}
                   <svg
@@ -136,7 +136,7 @@ export default async function AvailablePage() {
       <header>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Available</h1>
         <p className="mt-1 text-sm text-muted">
-          {rows.length} perfume{rows.length === 1 ? "" : "s"} · {pieces} unit
+          {rows.length} perfume{rows.length === 1 ? "" : "s"} · {pieces} piece
           {pieces === 1 ? "" : "s"} on hand
           {soldOut > 0 && ` · ${soldOut} sold out`}
         </p>

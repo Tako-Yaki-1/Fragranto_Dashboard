@@ -52,7 +52,7 @@ export function VariantRow({
             ? { id: `stock-${variant.id}`, message: "Stock unchanged" }
             : {
                 id: `stock-${variant.id}`,
-                message: `${total > 0 ? "+" : "−"}${Math.abs(total)} unit${Math.abs(total) === 1 ? "" : "s"}`,
+                message: `${total > 0 ? "+" : "−"}${Math.abs(total)} piece${Math.abs(total) === 1 ? "" : "s"}`,
                 undoLabel: "Undo",
                 undo: () => {
                   const revert = pendingDelta.current;
@@ -205,7 +205,7 @@ export function VariantRow({
                 />
               </label>
               <label>
-                <span className="label">Cost ₱</span>
+                <span className="label">Cost per piece ₱</span>
                 <input
                   name="cost"
                   inputMode="decimal"

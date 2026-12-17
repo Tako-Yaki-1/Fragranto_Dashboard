@@ -21,7 +21,7 @@ export default async function SoldPage({
       <header>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Record a sale</h1>
         <p className="mt-1 text-sm text-muted">
-          One press records one item and takes it out of stock.
+          Records the sale and removes the quantity from stock.
         </p>
       </header>
 
@@ -38,7 +38,7 @@ export default async function SoldPage({
 
       {unsized.length > 0 && (
         <p className="text-sm text-muted">
-          Not in the list above, no size yet: {unsized.join(", ")}.{" "}
+          Not listed because they have no size yet: {unsized.join(", ")}.{" "}
           <Link href="/products" className="underline">
             Add a size
           </Link>

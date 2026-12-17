@@ -25,7 +25,7 @@ export default async function ExpensesPage({
         <p className="mt-1 text-sm text-muted">
           {expenses.length === 0
             ? "Nothing recorded yet."
-            : `${expenses.length} recorded · ${formatPeso(total)} total`}
+            : `${expenses.length} recorded · ${formatPeso(total)} all-time total`}
         </p>
       </header>
 
@@ -41,7 +41,7 @@ export default async function ExpensesPage({
       )}
 
       {expenses.length === 0 ? (
-        <EmptyState title="Bank fees, transport, packaging — anything you spent outside a sale." />
+        <EmptyState title="Bank fees, transport, supplies: costs not already entered on a sale." />
       ) : (
         <ul className="card divide-y divide-line">
           {expenses.map((expense) => (

@@ -41,7 +41,7 @@ type View = "overview" | "profit" | "units";
 const VIEWS: { key: View; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "profit", label: "Profit" },
-  { key: "units", label: "Units" },
+  { key: "units", label: "Pieces" },
 ];
 
 type Point = {
@@ -62,7 +62,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Tooltip
   if (!active || !point) return null;
   const rows = [
     { label: "Revenue", value: point.revenue },
-    { label: "− COGS", value: point.cogs },
+    { label: "− Cost of goods sold", value: point.cogs },
     { label: "Gross profit", value: point.grossProfit },
     { label: "− Sale costs", value: point.saleCosts },
     { label: "Operating expenses", value: point.expenses },
@@ -236,7 +236,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
         {hasExpenses && <ExpenseLegend />}
       </>
     ) : (
-      <BarLegend color="var(--chart-profit)" label="Units sold" />
+      <BarLegend color="var(--chart-profit)" label="Pieces sold" />
     );
 
   const cursor =
@@ -384,7 +384,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
             {view === "units" && (
               <Bar
                 dataKey="units"
-                name="Units sold"
+                name="Pieces sold"
                 fill={unitsFill}
                 radius={[4, 4, 0, 0]}
                 maxBarSize={28}
