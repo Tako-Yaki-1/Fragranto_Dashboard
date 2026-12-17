@@ -48,6 +48,23 @@ test("adjusting a missing variant is refused", async () => {
   assert.equal(result.ok, false);
 });
 
+test("adjusting an archived batch is refused, in either direction", async () => {
+  await resetDb();
+  const productId = await q.createProduct({ name: "Archived Batch", brand: null, notes: null });
+  const variantId = await q.addVariant({ productId, sizeMl: 10, sellCents: 100000, costCents: 50000, stock: 2 });
+  await q.archiveVariant(variantId, true);
+  const stockOf = async () =>
+    (await q.listProducts()).find((p) => p.id === productId)!.variants.find((v) => v.id === variantId)!.stock;
+
+  const added = await q.adjustStock(variantId, 3);
+  assert.equal(added.ok, false);
+  assert.equal(await stockOf(), 2);
+
+  const removed = await q.adjustStock(variantId, -1);
+  assert.equal(removed.ok, false);
+  assert.equal(await stockOf(), 2);
+});
+
 test("restocking at a new cost blends the price", async () => {
   const productId = await q.createProduct({ name: "Z Blend Test", brand: null, notes: null });
   const id = await q.addVariant({ productId, sizeMl: 30, sellCents: 100000, costCents: 30000, stock: 2 });

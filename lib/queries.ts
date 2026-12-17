@@ -171,7 +171,7 @@ export async function convertBottle(input: {
   }
 }
 
-/** Adds or removes stock; a restock may carry a new cost and sell price. */
+/** Adds or removes stock; a restock may carry a new cost and sell price. Archived batches are frozen. */
 export async function adjustStock(
   id: number,
   delta: number,
@@ -185,11 +185,18 @@ export async function adjustStock(
            WHEN $3::int IS NULL OR v.stock + $2 = 0 THEN v.cost_cents
            ELSE ROUND(($3::numeric * $2 + v.cost_cents::numeric * v.stock) / (v.stock + $2))::int
          END
-     WHERE v.id = $1 AND v.stock + $2 >= 0
+     WHERE v.id = $1 AND NOT v.archived AND v.stock + $2 >= 0
      RETURNING v.stock`,
     [id, delta, prices.costCents ?? null, prices.sellCents ?? null],
   );
-  if (rows.length === 0) return { ok: false, error: "Not enough stock to remove that many." };
+  if (rows.length === 0) {
+    const archived = await query<{ archived: boolean }>(
+      "SELECT archived FROM variants WHERE id = $1",
+      [id],
+    );
+    if (archived.rows[0]?.archived) return { ok: false, error: "This batch is archived. Restore it before adjusting stock." };
+    return { ok: false, error: "Not enough stock to remove that many." };
+  }
   return { ok: true, stock: rows[0].stock };
 }
 
