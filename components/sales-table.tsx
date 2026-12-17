@@ -53,7 +53,7 @@ export function SalesTable({
         <span>
           Revenue{" "}
           <span className="font-semibold text-ink">{formatPeso(revenueCents)}</span>
-          {" · "}Profit{" "}
+          {" · "}Profit after sale costs{" "}
           <span className={profitCents < 0 ? "font-semibold text-accent" : "font-semibold text-ink"}>
             {formatPeso(profitCents)}
           </span>

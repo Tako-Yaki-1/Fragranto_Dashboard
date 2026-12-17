@@ -209,7 +209,7 @@ export function SoldForm({
           Line total <AnimatedMoney cents={revenueCents} className="text-base font-semibold text-ink" />
           {selected && (
             <span className="ml-3">
-              Profit ≈{" "}
+              Profit after sale costs ≈{" "}
               <AnimatedMoney
                 cents={profitCents}
                 className={profitCents < 0 ? "font-semibold text-accent" : "font-semibold text-ink"}

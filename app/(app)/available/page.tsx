@@ -138,7 +138,7 @@ export default async function AvailablePage() {
         <p className="mt-1 text-sm text-muted">
           {rows.length} perfume{rows.length === 1 ? "" : "s"} · {pieces} piece
           {pieces === 1 ? "" : "s"} on hand
-          {soldOut > 0 && ` · ${soldOut} sold out`}
+          {soldOut > 0 && ` · ${soldOut} out of stock`}
         </p>
       </header>
 

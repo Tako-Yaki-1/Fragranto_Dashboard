@@ -38,7 +38,8 @@ npm run dev        # http://localhost:3000
   − Operating expenses → Net profit, plus catalogue-and-stock cards (products,
   available stock, out of stock, restock alerts, inventory value) and a
   revenue/profit chart (Day / Week / Month / Year) beside the Restock list with
-  one-tap +1 restock. Every row also shows how it changed versus the previous period.
+  one-tap +1 restock. Revenue, Gross profit and Net profit show how they changed
+  versus the previous period.
 - **Available** (`/available`) — what can be sold right now, one line per size with
   price and stock, plus a Best sellers card for the last 30 days (tap a row for its
   gross profit and margin). "Sell" on any size opens the Sold form preselected.

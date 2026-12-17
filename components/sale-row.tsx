@@ -84,7 +84,7 @@ export function SaleRowItem({
       <span
         className={`text-sm lg:text-right ${sale.profitCents < 0 ? "font-semibold text-accent" : "text-muted lg:text-ink"}`}
       >
-        <span className="text-muted lg:hidden">profit </span>
+        <span className="text-muted lg:hidden">profit after sale costs </span>
         {formatPeso(sale.profitCents)}
       </span>
 
