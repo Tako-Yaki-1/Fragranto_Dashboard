@@ -84,7 +84,7 @@ export function SaleRowItem({
         {formatPeso(sale.profitCents)}
       </span>
 
-      <span className="min-w-0 truncate text-sm text-muted">{sale.buyerName ?? "—"}</span>
+      <span className="min-w-0 truncate text-sm text-muted lg:pl-6">{sale.buyerName ?? "—"}</span>
 
       <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
         <button

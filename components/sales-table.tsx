@@ -68,7 +68,7 @@ export function SalesTable({
             <span className="text-right">Qty</span>
             <span className="text-right">SRP</span>
             <span className="text-right">Markup</span>
-            <span>Buyer</span>
+            <span className="lg:pl-6">Buyer</span>
             <span />
           </div>
 
