@@ -323,7 +323,7 @@ test("selling a converted decant books COGS at its saved unit cost, and history 
   const dash = await q.getDashboard("day", soldAt);
   assert.equal(dash.cogsCents, 21500);
   assert.equal(dash.grossProfitCents, 30000 - 21500);
-  assert.equal(dash.netProfitCents, 30000 - 21500);
+  assert.equal(dash.netProfitCents, 21500);
 
   // Inventory value drops by exactly the sold decant's allocated cost.
   assert.equal((await q.inventoryCounts()).inventoryValueCents, 9 * 21500);

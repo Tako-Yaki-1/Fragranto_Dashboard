@@ -89,7 +89,7 @@ export default async function DashboardPage({
             + Add expense
           </Link>
         </div>
-        {/* P&L order: Revenue − COGS = Gross profit; − Sale costs − Operating expenses = Net profit. */}
+        {/* P&L order: Revenue − COGS = Gross profit. Net profit = COGS − other operating expenses (owner's definition). */}
         <div className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
           <StatCard
             label="Revenue"
@@ -118,7 +118,7 @@ export default async function DashboardPage({
             animateCents={dash.saleCostsCents}
           />
           <StatCard
-            label="− Operating expenses"
+            label="− Other operating expenses"
             value={formatPeso(dash.expensesCents)}
             hint="Bills outside sales"
             tone="deduction"
@@ -127,7 +127,7 @@ export default async function DashboardPage({
           <StatCard
             label="Net profit"
             value={formatPeso(dash.netProfitCents)}
-            hint="Gross profit − sale & operating costs"
+            hint="COGS − other operating expenses"
             animateCents={dash.netProfitCents}
           />
         </div>

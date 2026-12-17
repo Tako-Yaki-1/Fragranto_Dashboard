@@ -76,7 +76,7 @@ export function BestSellers({ items }: { items: Item[] }) {
                     </div>
                     <div>
                       <dt className="text-[11px] font-medium tracking-[0.12em] text-muted uppercase">
-                        Margin
+                        Gross margin
                       </dt>
                       <dd
                         className={`mt-0.5 font-display text-lg font-semibold tabular-nums ${

@@ -622,7 +622,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
       grossProfitCents,
       saleCostsCents,
       expensesCents,
-      netProfitCents: grossProfitCents - saleCostsCents - expensesCents,
+      netProfitCents: Number(row.cogsCents) - expensesCents,
       units: Number(row.units),
     };
   });
@@ -631,7 +631,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
   const grossProfitCents = buckets.reduce((sum, b) => sum + b.grossProfitCents, 0);
   const saleCostsCents = buckets.reduce((sum, b) => sum + b.saleCostsCents, 0);
   const expensesCents = buckets.reduce((sum, b) => sum + b.expensesCents, 0);
-  const netProfitCents = grossProfitCents - saleCostsCents - expensesCents;
+  const netProfitCents = cogsCents - expensesCents;
   const units = buckets.reduce((sum, b) => sum + b.units, 0);
 
   // The same number of buckets immediately before the current window.
@@ -691,7 +691,7 @@ export async function getDashboard(range: Range, now: Date = new Date()): Promis
     grossProfitCents: previousGrossProfitCents,
     saleCostsCents: previousSaleCostsCents,
     expensesCents: previousExpensesCents,
-    netProfitCents: previousGrossProfitCents - previousSaleCostsCents - previousExpensesCents,
+    netProfitCents: Number(previousRow.cogsCents) - previousExpensesCents,
     units: Number(previousRow.units),
   };
 

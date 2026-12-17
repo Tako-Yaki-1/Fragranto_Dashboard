@@ -35,7 +35,7 @@ npm run dev        # http://localhost:3000
 
 - **Dashboard** (`/`) — a profit-and-loss summary for the chosen range in statement
   order: Revenue → − Cost of goods sold → Gross profit → − Sale costs →
-  − Operating expenses → Net profit, plus catalogue-and-stock cards (products,
+  − Other operating expenses → Net profit, plus catalogue-and-stock cards (products,
   available stock, out of stock, restock alerts, inventory value) and a
   revenue/profit chart (Day / Week / Month / Year) beside the Restock list with
   one-tap +1 restock. Revenue, Gross profit and Net profit show how they changed
@@ -71,7 +71,8 @@ npm run dev        # http://localhost:3000
 - **Gross profit** = Revenue − COGS
 - **Sale costs** = Σ shipping/packaging paid on those sales
 - **Operating expenses** = the expenses ledger (bank fees, transport, supplies)
-- **Net profit** = Gross profit − Sale costs − Operating expenses
+- **Net profit** = COGS − Operating expenses (the owner's chosen definition — not the
+  textbook formula, which would be Gross profit − Sale costs − Operating expenses)
 - **Inventory value** = Σ stock × unit cost for active batches
 
 Each sale snapshots its own unit cost at sell time, so profit history stays correct

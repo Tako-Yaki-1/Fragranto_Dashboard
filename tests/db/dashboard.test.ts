@@ -53,7 +53,7 @@ test("day buckets split sales by Manila day and total them", async () => {
     grossProfitCents: 130000,
     saleCostsCents: 5000,
     expensesCents: 0,
-    netProfitCents: 125000,
+    netProfitCents: 120000,
     units: 1,
   });
   assert.deepEqual(byLabel.get("2026-03-15"), {
@@ -63,7 +63,7 @@ test("day buckets split sales by Manila day and total them", async () => {
     grossProfitCents: 260000,
     saleCostsCents: 5000,
     expensesCents: 0,
-    netProfitCents: 255000,
+    netProfitCents: 240000,
     units: 2,
   });
   assert.deepEqual(byLabel.get("2026-03-01"), {
@@ -73,7 +73,7 @@ test("day buckets split sales by Manila day and total them", async () => {
     grossProfitCents: 130000,
     saleCostsCents: 5000,
     expensesCents: 0,
-    netProfitCents: 125000,
+    netProfitCents: 120000,
     units: 1,
   });
 
@@ -82,7 +82,7 @@ test("day buckets split sales by Manila day and total them", async () => {
   assert.equal(dash.grossProfitCents, 520000);
   assert.equal(dash.saleCostsCents, 15000);
   assert.equal(dash.expensesCents, 0);
-  assert.equal(dash.netProfitCents, 505000);
+  assert.equal(dash.netProfitCents, 480000);
   assert.equal(dash.units, 4);
 });
 
@@ -102,19 +102,19 @@ test("expenses lower net profit in their own bucket and the total", async () => 
   assert.equal(byLabel.get("2026-03-14")?.grossProfitCents, 130000);
   assert.equal(byLabel.get("2026-03-14")?.saleCostsCents, 5000);
   assert.equal(byLabel.get("2026-03-14")?.expensesCents, 1500);
-  assert.equal(byLabel.get("2026-03-14")?.netProfitCents, 123500);
+  assert.equal(byLabel.get("2026-03-14")?.netProfitCents, 118500);
   assert.equal(byLabel.get("2026-03-15")?.revenueCents, 500000);
   assert.equal(byLabel.get("2026-03-15")?.cogsCents, 240000);
   assert.equal(byLabel.get("2026-03-15")?.grossProfitCents, 260000);
   assert.equal(byLabel.get("2026-03-15")?.saleCostsCents, 5000);
   assert.equal(byLabel.get("2026-03-15")?.expensesCents, 25000);
-  assert.equal(byLabel.get("2026-03-15")?.netProfitCents, 230000);
+  assert.equal(byLabel.get("2026-03-15")?.netProfitCents, 215000);
   assert.equal(dash.revenueCents, 750000);
   assert.equal(dash.cogsCents, 360000);
   assert.equal(dash.grossProfitCents, 130000 + 260000);
   assert.equal(dash.saleCostsCents, 10000);
   assert.equal(dash.expensesCents, 26500);
-  assert.equal(dash.netProfitCents, 130000 + 260000 - 10000 - 26500);
+  assert.equal(dash.netProfitCents, 360000 - 26500);
 });
 
 test("other ranges use Monday weeks, months and years", async () => {
@@ -192,7 +192,7 @@ test("previous period covers the window immediately before the current buckets",
     grossProfitCents: 130000 + 260000,
     saleCostsCents: 10000,
     expensesCents: 4000,
-    netProfitCents: 130000 + 260000 - 10000 - 4000,
+    netProfitCents: 360000 - 4000,
     units: 3,
   });
 
@@ -211,7 +211,7 @@ test("previous period covers the window immediately before the current buckets",
     grossProfitCents: 2 * 130000,
     saleCostsCents: 10000,
     expensesCents: 3000,
-    netProfitCents: 2 * 130000 - 10000 - 3000,
+    netProfitCents: 240000 - 3000,
     units: 2,
   });
 });
