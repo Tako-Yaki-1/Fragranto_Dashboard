@@ -12,11 +12,9 @@ const dateFormat = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", d
 export function SalesTable({
   sales,
   variants,
-  highlightId,
 }: {
   sales: SaleRow[];
   variants: SellableVariant[];
-  highlightId?: number | null;
 }) {
   const { query } = useSearch();
   const entries = sales.map((sale) => ({
@@ -37,7 +35,6 @@ export function SalesTable({
         key={sale.id}
         sale={sale}
         variants={variants.filter((v) => v.productId === sale.productId)}
-        highlight={sale.id === highlightId}
       />
     ),
   }));

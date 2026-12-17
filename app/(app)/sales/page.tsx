@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ClearSaleHighlight } from "@/components/clear-sale-highlight";
 import { EmptyState } from "@/components/empty-state";
 import { SearchBox, SearchScope } from "@/components/list-search";
 import { SalesTable } from "@/components/sales-table";
@@ -12,7 +11,7 @@ const MAX = 1000;
 export default async function SalesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ new?: string; limit?: string }>;
+  searchParams: Promise<{ limit?: string }>;
 }) {
   await requireAuth();
   const params = await searchParams;
@@ -22,8 +21,6 @@ export default async function SalesPage({
   const limit = Number.isInteger(requested) && requested > STEP ? Math.min(requested, MAX) : STEP;
 
   const [sales, variants] = await Promise.all([listSales(limit), listSellableVariants()]);
-  const newId = Number(params.new);
-  const highlightId = Number.isInteger(newId) && newId > 0 ? newId : null;
   const maybeMore = sales.length === limit && limit < MAX;
 
   return (
@@ -38,8 +35,6 @@ export default async function SalesPage({
               : `${sales.length} recorded sale${sales.length === 1 ? "" : "s"} · newest first`}
         </p>
       </header>
-
-      <ClearSaleHighlight active={highlightId !== null} />
 
       {sales.length === 0 ? (
         <EmptyState title="Sell something and it shows up here.">
@@ -57,7 +52,7 @@ export default async function SalesPage({
               </p>
             )}
           </div>
-          <SalesTable sales={sales} variants={variants} highlightId={highlightId} />
+          <SalesTable sales={sales} variants={variants} />
         </SearchScope>
       )}
 

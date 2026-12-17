@@ -263,10 +263,6 @@
     animation: fade-in var(--dur-base) var(--ease-out) both;
   }
 
-  .sale-new {
-    animation: sale-highlight 1.8s var(--ease-out) both;
-  }
-
   /* Toast: arrives like it caught the action, shows its remaining time honestly, leaves faster. */
   .toast {
     animation: toast-in 240ms var(--ease-out) both;
@@ -406,15 +402,6 @@
   }
   to {
     transform: scaleX(0);
-  }
-}
-
-@keyframes sale-highlight {
-  from {
-    background-color: color-mix(in srgb, var(--gold) 24%, transparent);
-  }
-  to {
-    background-color: transparent;
   }
 }
 

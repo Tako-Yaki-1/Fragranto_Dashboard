@@ -29,11 +29,9 @@ function undoFields(sale: SaleRow): FormData {
 export function SaleRowItem({
   sale,
   variants,
-  highlight,
 }: {
   sale: SaleRow;
   variants: SellableVariant[];
-  highlight: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [picked, setPicked] = useState(sale.variantId);
@@ -66,9 +64,7 @@ export function SaleRowItem({
 
   return (
     <li
-      className={`sale-row flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 transition-opacity duration-200 last:border-0 ${ROW} ${
-        highlight ? "sale-new" : ""
-      }`}
+      className={`sale-row flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line px-4 py-3 transition-opacity duration-200 last:border-0 ${ROW}`}
     >
       <span className="text-sm font-medium">{dateFormat.format(new Date(sale.soldAt))}</span>
 
