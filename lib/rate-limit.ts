@@ -1,27 +1,33 @@
-/** Per-key failed-login limiter. Keys are client IPs; state is in memory. */
+/**
+ * Failed-login throttle: one budget for the whole login, because the only client
+ * address available is a client-controlled header.
+ */
+// shortcut: memory is per instance, so serverless replicas each get a fresh budget;
+// move to a shared store (DB/Upstash) if this ever needs to hold across instances.
 const MAX_FAILS = 5;
 const WINDOW_MS = 10 * 60 * 1000;
 
-type Entry = { fails: number; firstAt: number; blockedUntil: number };
-// shortcut: memory is per instance, so serverless replicas each get MAX_FAILS;
-// move to a shared store (DB/Upstash) if this ever needs to hold.
-const entries = new Map<string, Entry>();
+let fails = 0;
+let firstAt = 0;
+let blockedUntil = 0;
 
-export function isBlocked(key: string, now: number = Date.now()): boolean {
-  const entry = entries.get(key);
-  return entry !== undefined && entry.blockedUntil > now;
+export function isBlocked(now: number = Date.now()): boolean {
+  return blockedUntil > now;
 }
 
-export function recordFailure(key: string, now: number = Date.now()): void {
-  const entry = entries.get(key);
-  if (!entry || now - entry.firstAt > WINDOW_MS) {
-    entries.set(key, { fails: 1, firstAt: now, blockedUntil: 0 });
+export function recordFailure(now: number = Date.now()): void {
+  if (now - firstAt > WINDOW_MS) {
+    fails = 1;
+    firstAt = now;
+    blockedUntil = 0;
     return;
   }
-  entry.fails += 1;
-  if (entry.fails >= MAX_FAILS) entry.blockedUntil = now + WINDOW_MS;
+  fails += 1;
+  if (fails >= MAX_FAILS) blockedUntil = now + WINDOW_MS;
 }
 
-export function clearFailures(key: string): void {
-  entries.delete(key);
+export function clearFailures(): void {
+  fails = 0;
+  firstAt = 0;
+  blockedUntil = 0;
 }
