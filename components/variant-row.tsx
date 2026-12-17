@@ -75,7 +75,7 @@ export function VariantRow({
     {},
   );
   const [editState, editAction, editPending] = useActionState(updateVariantAction, {});
-  const [archiveState, archiveAction, archivePending] = useActionState(
+  const [, archiveAction, archivePending] = useActionState(
     async (_prev: FormState, fd: FormData): Promise<FormState> => {
       await archiveVariantAction(fd);
       if (String(fd.get("archived")) === "true") {
