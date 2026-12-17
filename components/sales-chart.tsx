@@ -41,7 +41,7 @@ type View = "overview" | "profit" | "units";
 const VIEWS: { key: View; label: string }[] = [
   { key: "overview", label: "Overview" },
   { key: "profit", label: "Profit" },
-  { key: "units", label: "Pieces" },
+  { key: "units", label: "Units" },
 ];
 
 type Point = {
@@ -236,7 +236,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
         {hasExpenses && <ExpenseLegend />}
       </>
     ) : (
-      <BarLegend color="var(--chart-profit)" label="Pieces sold" />
+      <BarLegend color="var(--chart-profit)" label="Units sold" />
     );
 
   const cursor =
@@ -384,7 +384,7 @@ export function SalesChart({ data, range }: { data: Bucket[]; range: Range }) {
             {view === "units" && (
               <Bar
                 dataKey="units"
-                name="Pieces sold"
+                name="Units sold"
                 fill={unitsFill}
                 radius={[4, 4, 0, 0]}
                 maxBarSize={28}

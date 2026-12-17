@@ -79,7 +79,7 @@ export default async function AvailablePage() {
                     </span>
                   ) : (
                     <span className="whitespace-nowrap text-xs tabular-nums text-muted">
-                      {row.pieces} piece{row.pieces === 1 ? "" : "s"}
+                      {row.pieces} unit{row.pieces === 1 ? "" : "s"}
                     </span>
                   )}
                   <svg
@@ -136,7 +136,7 @@ export default async function AvailablePage() {
       <header>
         <h1 className="font-display text-3xl font-semibold sm:text-4xl">Available</h1>
         <p className="mt-1 text-sm text-muted">
-          {rows.length} perfume{rows.length === 1 ? "" : "s"} · {pieces} piece
+          {rows.length} perfume{rows.length === 1 ? "" : "s"} · {pieces} unit
           {pieces === 1 ? "" : "s"} on hand
           {soldOut > 0 && ` · ${soldOut} sold out`}
         </p>

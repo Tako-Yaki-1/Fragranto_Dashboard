@@ -95,7 +95,7 @@ export default async function DashboardPage({
               This period
             </h2>
             <p className="text-xs text-muted">
-              {hint} · {dash.units} piece{dash.units === 1 ? "" : "s"} sold
+              {hint} · {dash.units} unit{dash.units === 1 ? "" : "s"} sold
             </p>
           </div>
           <Link
@@ -158,7 +158,7 @@ export default async function DashboardPage({
         </h2>
         <div className="summary-grid grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           <StatCard label="Products" value={String(counts.perfumes)} hint="In catalogue" />
-          <StatCard label="Available stock" value={String(counts.units)} hint="Pieces on hand" />
+          <StatCard label="Available stock" value={String(counts.units)} hint="Units on hand" />
           <StatCard label="Out of stock" value={String(counts.outOfStock)} hint="Products with none" />
           <StatCard
             label="Restock alerts"
